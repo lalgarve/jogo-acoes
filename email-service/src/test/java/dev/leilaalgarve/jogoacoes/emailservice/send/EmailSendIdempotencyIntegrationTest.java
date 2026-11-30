@@ -4,6 +4,7 @@ import dev.leilaalgarve.apikey.core.ApiKey;
 import dev.leilaalgarve.apikey.core.ApiKeyFormat;
 import dev.leilaalgarve.apikey.core.ApiKeyHasher;
 import dev.leilaalgarve.apikey.core.ApiKeyRepository;
+import dev.leilaalgarve.jogoacoes.emailservice.api.model.SendEmailRequest;
 import dev.leilaalgarve.jogoacoes.emailservice.common.testsupport.SendQueue;
 import dev.leilaalgarve.jogoacoes.emailservice.common.testsupport.TemplateCleanupHooks;
 import dev.leilaalgarve.jogoacoes.emailservice.template.EmailTemplateRepository;
@@ -33,6 +34,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Spec 05-059: POST /emails is idempotent with the Idempotency-Key header, scoped to the calling
@@ -41,6 +43,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>Rows are counted with plain SQL, by recipient: the test does not depend on the repository
  * methods the spec adds.
+ *
+ * <p>The cases after {@link #theRepeatOfAnAcceptedSendIgnoresASenderRemovedSince} came from the
+ * review of the generated code (revisao.md, items 1 and 2).
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class EmailSendIdempotencyIntegrationTest {
@@ -76,6 +81,9 @@ class EmailSendIdempotencyIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private EmailSendService sendService;
 
     private final List<Long> issuedKeyIds = new ArrayList<>();
 
@@ -228,6 +236,109 @@ class EmailSendIdempotencyIntegrationTest {
         } finally {
             pool.shutdownNow();
         }
+    }
+
+    /**
+     * The repeat answers what the first request got, even though the same body with a new key is
+     * now refused: the key is checked before the sender (plan.md, "Ordem das checagens").
+     */
+    @Test
+    void theRepeatOfAnAcceptedSendIgnoresASenderRemovedSince() {
+        String recipient = unique("sender-removed");
+        String key = UUID.randomUUID().toString();
+        String first = send(TEST_KEY, key, body("welcome", recipient, "Ada"))
+                .then().statusCode(202).extract().jsonPath().getString("id");
+        ClientSender sender = senderRepository.findById(CLIENT).orElseThrow();
+        senderRepository.deleteById(CLIENT);
+        try {
+            send(TEST_KEY, UUID.randomUUID().toString(), body("welcome", recipient, "Ada")).then().statusCode(409);
+
+            Response repeat = send(TEST_KEY, key, body("welcome", recipient, "Ada"));
+
+            assertThat(repeat.statusCode()).isEqualTo(202);
+            assertThat(repeat.jsonPath().getString("id")).isEqualTo(first);
+            assertThat(sendsTo(recipient)).isEqualTo(1);
+        } finally {
+            senderRepository.save(new ClientSender(CLIENT, sender.getAddress(), Instant.now()));
+        }
+    }
+
+    /** Same as above, with the recipient's domain on a disposable-domain list since (spec 05-048). */
+    @Test
+    void theRepeatOfAnAcceptedSendIgnoresADomainThatBecameDisposable() {
+        String recipient = unique("disposable");
+        String key = UUID.randomUUID().toString();
+        String first = send(TEST_KEY, key, body("welcome", recipient, "Ada"))
+                .then().statusCode(202).extract().jsonPath().getString("id");
+        Long sourceId = jdbcTemplate.queryForObject("INSERT INTO disposable_domain_source (url, description, created_at)"
+                        + " VALUES (?, 'spec 05-059 test', now()) RETURNING id", Long.class,
+                "https://lists.example/" + UUID.randomUUID());
+        jdbcTemplate.update("INSERT INTO disposable_domain (source_id, domain, last_seen_execution_id) VALUES (?, ?, 0)",
+                sourceId, recipient.substring(recipient.indexOf('@') + 1));
+        try {
+            send(TEST_KEY, UUID.randomUUID().toString(), body("welcome", recipient, "Ada")).then().statusCode(422);
+
+            Response repeat = send(TEST_KEY, key, body("welcome", recipient, "Ada"));
+
+            assertThat(repeat.statusCode()).isEqualTo(202);
+            assertThat(repeat.jsonPath().getString("id")).isEqualTo(first);
+            assertThat(sendsTo(recipient)).isEqualTo(1);
+        } finally {
+            jdbcTemplate.update("DELETE FROM disposable_domain_source WHERE id = ?", sourceId);
+        }
+    }
+
+    @Test
+    void anEmptyKeyIsMalformedAndRecordsNothing() {
+        String recipient = unique("emptykey");
+
+        Response response = send(TEST_KEY, "", body("welcome", recipient, "Ada"));
+
+        assertThat(response.statusCode()).isEqualTo(400);
+        assertThat(response.jsonPath().getString("message")).contains("Idempotency-Key");
+        assertThat(sendsTo(recipient)).isZero();
+    }
+
+    /** plan.md, "Chave em branco": refused, like an empty one. */
+    @Test
+    void aKeyOfOnlySpacesIsMalformedAndRecordsNothing() {
+        String recipient = unique("blankkey");
+
+        Response response = send(TEST_KEY, "   ", body("welcome", recipient, "Ada"));
+
+        assertThat(response.statusCode()).isEqualTo(400);
+        assertThat(response.jsonPath().getString("message")).contains("Idempotency-Key");
+        assertThat(sendsTo(recipient)).isZero();
+    }
+
+    /** A missing templateData is recorded as {} (contract), so the two are the same request. */
+    @Test
+    void aMissingTemplateDataAndAnEmptyOneAreTheSameRequest() {
+        String recipient = unique("nodata");
+        String key = UUID.randomUUID().toString();
+
+        String first = send(TEST_KEY, key, Map.of("templateName", "welcome", "recipientEmail", recipient))
+                .then().statusCode(202).extract().jsonPath().getString("id");
+        String second = send(TEST_KEY, key, Map.of("templateName", "welcome", "recipientEmail", recipient,
+                "templateData", Map.of())).then().statusCode(202).extract().jsonPath().getString("id");
+
+        assertThat(second).isEqualTo(first);
+        assertThat(sendsTo(recipient)).isEqualTo(1);
+    }
+
+    /** The class behind the 422 above: HTTP only shows its message (revisao.md, item 1). */
+    @Test
+    void theServiceRefusesTheSameKeyWithAnotherBodyWithItsOwnException() {
+        String recipient = unique("service");
+        String key = UUID.randomUUID().toString();
+        sendService.send(CLIENT, key, new SendEmailRequest().templateName("welcome").recipientEmail(recipient)
+                .templateData(Map.of("name", "Ada")));
+
+        assertThatThrownBy(() -> sendService.send(CLIENT, key, new SendEmailRequest().templateName("welcome")
+                .recipientEmail(recipient).templateData(Map.of("name", "Bia"))))
+                .isInstanceOf(IdempotencyKeyReusedException.class)
+                .hasMessage("Idempotency-Key already used with a different request");
+        assertThat(sendsTo(recipient)).isEqualTo(1);
     }
 
     private Response send(String apiKey, String idempotencyKey, Map<String, Object> body) {

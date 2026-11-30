@@ -17,7 +17,7 @@ As tarefas são acompanhadas como checklist na Issue
 | ~~T003~~ | `EmailServiceClientIntegrationTest` (`app`): duas chamadas com a mesma chave devolvem o mesmo `id`, contra o `email-service` real. Rodar e confirmar que falha hoje | T001 | [P] | #205 |
 | ~~T004~~ | Migration `V8__add_idempotency_key_to_email_send.sql` e campos em `EmailSend`; `EmailSendRepository.findByClientIdAndIdempotencyKey` | T002 | | #205 |
 | T005 | `EmailSendService.send(clientId, key, request)`: checagem da chave antes das outras, gravação num `TransactionTemplate` com `saveAndFlush` e tradução da violação do índice. `IdempotencyKeyReusedException` lançada e tratadores de `422`, header faltando e header inválido (`ConstraintViolationException`) no `ApiExceptionHandler`. Contrato: `pattern: '.*\S.*'` no header (decisão "Chave em branco" do `plan.md`). Confirmar T002 e T011 verdes e a suíte do `email-service` verde | T004, T011 | | #205 |
-| T011 | Reforço dos testes pedido na revisão (`revisao.md`, itens 1, 2.1 a 2.4), antes da T005: repetição depois de apagar o template e depois de o domínio deixar de valer; header vazio; chave só com espaços (`400`); `templateData` ausente e `{}` como o mesmo pedido; `EmailSendService.send` direto lança `IdempotencyKeyReusedException` (classe criada vazia antes, para o teste compilar). Rodar e confirmar que falham hoje | T004 | | #205 |
+| ~~T011~~ | Reforço dos testes pedido na revisão (`revisao.md`, itens 1, 2.1 a 2.4), antes da T005: repetição depois de remover o remetente do cliente e depois de o domínio virar descartável (o template não pode ser apagado: FK de `email_send.template_id` e nenhum `DELETE /templates`); header vazio; chave só com espaços (`400`); `templateData` ausente e `{}` como o mesmo pedido; `EmailSendService.send` direto lança `IdempotencyKeyReusedException` (classe criada vazia antes, para o teste compilar). Rodar e confirmar que falham hoje | T004 | | #205 |
 | T006 | `app`: `EmailServiceEmailSender` gera a chave por e-mail; `EmailServiceGateway.sendEmail` recebe a chave e passa a usar `retrying`; Javadoc e comentário do `422` atualizados; `idempotencyKey` nulo recusado como os outros argumentos (`revisao.md`, item 3), com teste. Confirmar T003 verde | T005 | | #205 |
 | T007 | Documentação: tabela "Operações usadas" de `specs/05-034-fronteira-sincrona-app-email-service/contracts/feign-client.md`; `README.md` (exemplo `curl` com o header, parágrafo sobre repetir o pedido) | T006 | [P] | #205 |
 | T008 | Critério de aceite de exceções (`memory/constitution.md`, "Critério de aceite: exceções e caminhos de erro exercitados por teste"): classe criada `IdempotencyKeyReusedException` (classe conferida pelo teste de serviço da T011; resposta `422` pela T002); caminhos novos: tradução da violação do índice (T002, pedidos simultâneos), `MissingRequestHeaderException` e `ConstraintViolationException` → `400` (T002, T011), `retrying` em `sendEmail` (coberto pelo mecanismo comum; se não houver teste de `retrying` com `sendEmail`, acrescentar um em `EmailServiceClientIntegrationTest` com o `email-service` parado). Registrar abaixo | T006 | | #205 |
@@ -217,3 +217,41 @@ Para derrubar: `docker compose down -v`.
   ```
 
   Os 2 pulados são cenários do `RunCucumberTest`, fora desta spec. O resto da suíte passa.
+
+### T011 (2026-11-30)
+
+- Pedida pela Leila depois da revisão do código gerado (`revisao.md`). Decisões tomadas com ela antes
+  de começar: a chave em branco é recusada (commit `decision:`, `plan.md`, "Chave em branco"); a
+  classe `IdempotencyKeyReusedException` foi criada vazia, sem ser lançada, num commit `feat:`
+  próprio, para o teste de serviço compilar; e o item 2.1 testa o remetente removido e o domínio
+  descartável em vez do template apagado. O template não pode ser apagado enquanto houver envio
+  (FK de `email_send.template_id`), e o contrato não tem `DELETE /templates`.
+- Testes novos em `EmailSendIdempotencyIntegrationTest`: `theRepeatOfAnAcceptedSendIgnoresASenderRemovedSince`,
+  `theRepeatOfAnAcceptedSendIgnoresADomainThatBecameDisposable`, `anEmptyKeyIsMalformedAndRecordsNothing`,
+  `aKeyOfOnlySpacesIsMalformedAndRecordsNothing`, `aMissingTemplateDataAndAnEmptyOneAreTheSameRequest`
+  e `theServiceRefusesTheSameKeyWithAnotherBodyWithItsOwnException`. Os dois do item 2.1 conferem
+  antes que a mudança tem efeito: o mesmo corpo com uma chave nova responde `409` (remetente) ou
+  `422` (domínio).
+- Ambiente: o mesmo da T004 (`db-email-service`, `localstack`, `dns`, `config-server`, sem o
+  container do `email-service`). Comando: `mvn -pl email-service -am test
+  -Dtest=EmailSendIdempotencyIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false`.
+- Resultado: `Tests run: 14, Failures: 12, Errors: 0`. Os 6 testes novos falham pela asserção
+  esperada (os outros 6 são os da T002, já registrados):
+
+  ```
+  theRepeatOfAnAcceptedSendIgnoresASenderRemovedSince:258           expected: 202 but was: 409
+  theRepeatOfAnAcceptedSendIgnoresADomainThatBecameDisposable:283   expected: 202 but was: 422
+  anEmptyKeyIsMalformedAndRecordsNothing:297                        expected: 400 but was: 500
+  aKeyOfOnlySpacesIsMalformedAndRecordsNothing:309                  expected: 400 but was: 500
+  aMissingTemplateDataAndAnEmptyOneAreTheSameRequest:323            Expected status code <202> but was <500>.
+  theServiceRefusesTheSameKeyWithAnotherBodyWithItsOwnException:339
+    Expecting actual throwable to be an instance of: ...IdempotencyKeyReusedException
+    but was: org.springframework.dao.DataIntegrityViolationException: ... duplicate key value
+    violates unique constraint "email_send_client_idempotency_key_uq"
+  ```
+
+- Observação para a T005: a chave vazia e a só com espaços dão o mesmo
+  `ConstraintViolationException` (`size must be between 1 and 255`) da chave longa. A chave
+  `"   "` chega ao controller como `""`, porque o Tomcat tira os espaços das pontas do valor do
+  header (OWS, RFC 9110). Com isso, o `pattern` da decisão "Chave em branco" não chega a ser
+  exercitado por HTTP: quem recusa a chave só com espaços é o `minLength: 1`.

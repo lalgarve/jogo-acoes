@@ -6,6 +6,11 @@ specs.
 
 Revisão feita depois da T004 (commits `df5821b`, `6eef36b`, `62ecdfb`).
 
+**Situação (2026-11-30):** os testes dos itens 1 e 2 entraram na T011, vermelhos antes da T005
+(registro em `tasks.md`). O item 2.3 foi decidido: a chave em branco é recusada (`plan.md`). O item 2.1
+testa o remetente removido e o domínio descartável, porque o template não pode ser apagado. O item 3
+fica para a T006.
+
 ## 1. Os testes conferem a mensagem e o código HTTP, mas não a classe da exceção
 
 **Encontrado.** `EmailSendIdempotencyIntegrationTest` confere o status (`422`, `400`) e o
