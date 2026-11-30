@@ -286,3 +286,28 @@ Para derrubar: `docker compose down -v`.
     como acontecer);
   - no `ApiExceptionHandler`, o nome de um parâmetro que não é header: só o header tem restrição
     hoje.
+
+### T006 (2026-11-30)
+
+- Fase vermelha: teste novo `sendingWithoutAnIdempotencyKeyIsRejectedBeforeCallingEmailService` em
+  `EmailServiceClientIntegrationTest` (`revisao.md`, item 3). A chave nula é recusada com
+  `IllegalArgumentException` antes de qualquer chamada, como já acontece com o nome do template.
+- Ambiente (README, etapa 1): `db` e `email-service` (imagem reconstruída com a T005) sobre o
+  ambiente da T005, e `./scripts/test-api-key.sh restore`. Comando: `mvn -pl app -am test
+  -Dtest=EmailServiceClientIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false`.
+- Resultado: `Tests run: 39, Failures: 3, Errors: 0`. O teste novo falha pelo motivo esperado:
+
+  ```
+  sendingWithoutAnIdempotencyKeyIsRejectedBeforeCallingEmailService:283
+    Expecting actual throwable to be an instance of: java.lang.IllegalArgumentException
+    but was: java.lang.NullPointerException: Cannot invoke "java.util.UUID.toString()" because "idempotencyKey" is null
+  ```
+
+  O teste da T003 (`repeatingASendWithTheSameKeyReturnsTheSameIdAndSendsOneEmail`) já passa: o
+  `email-service` da T005 basta, porque o teste chama o gateway duas vezes com a mesma chave.
+- As outras duas falhas não têm relação com a spec e passaram rodadas sozinhas logo depois
+  (`Tests run: 7, Failures: 0`):
+  - `previewWithIncompleteDataIsRejectedWithoutRetrying:234`, por tempo:
+    `Expecting actual: 0.242230788S to be less than: 0.2S`;
+  - `sendingRecordsEmailServiceIdAndReachesSesWithTheTemplate:339`, `no e-mail to success+send-...`:
+    a primeira entrega pela Lambda depois de quatro dias de ambiente parado.

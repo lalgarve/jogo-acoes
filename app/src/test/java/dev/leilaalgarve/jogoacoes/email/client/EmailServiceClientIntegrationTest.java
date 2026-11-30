@@ -275,6 +275,15 @@ class EmailServiceClientIntegrationTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    /** Spec 05-059 (revisao.md, item 3): the key also comes from app's own code. */
+    @Test
+    void sendingWithoutAnIdempotencyKeyIsRejectedBeforeCallingEmailService() {
+        assertThatThrownBy(() -> gateway.sendEmail(null, "login-link-invite", unique("nokey"),
+                completeLoginLinkInviteData()))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Idempotency key must not be null");
+    }
+
     @ParameterizedTest
     @MethodSource("missingNames")
     void previewingWithoutATemplateNameIsRejectedBeforeCallingEmailService(String name) {
