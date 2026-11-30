@@ -317,6 +317,13 @@ riscar a linha, que na prática não acontece, e a tabela fica dessincronizada d
   de um serviço externo via cliente Feign, não para reproduzir o que já está no OpenAPI.
 - `tasks.md` quebra `plan.md` em tarefas pequenas, espelhadas como Issues (ver
   "Rastreamento de trabalho via Issues" acima).
+- `revisao.md` registra os problemas que quem revisa encontrou no código gerado para a spec.
+  Nasce na primeira revisão com achados e recebe um item por problema, com três partes: o que foi
+  encontrado, o encaminhamento (correção e task que a recebe) e a lição para o processo. O
+  objetivo é melhorar o processo, não só o código. Escrever o achado não autoriza corrigi-lo
+  ("Nunca começar a implementar sem pedido explícito"). Uma decisão em aberto vira commit
+  `decision:` no `plan.md`, e uma lição que muda uma regra passa a valer só quando entra neste
+  arquivo. Exemplo: `specs/05-059-chave-idempotencia-envio-email/revisao.md`.
 
 ## Onde a documentação mora
 
@@ -325,7 +332,7 @@ Documentação de projeto tem plateias diferentes, e cada uma mora num lugar dif
 - **`memory/constitution.md`** (este arquivo) — princípios e convenções, agnósticos de
   feature específica.
 - **`specs/NN-NNN-slug/`** — a especificação viva de cada feature, a partir da Iteração 5
-  (`spec.md`, `plan.md`, `data-model.md`, `contracts/`, `tasks.md`). Serve quem está
+  (`spec.md`, `plan.md`, `data-model.md`, `contracts/`, `tasks.md`, `revisao.md`). Serve quem está
   desenvolvendo essa feature. Ver `specs/README.md`.
 - **Documentação de produto/arquitetura** (`docs/roadmap.md`, `docs/diagrams/`,
   `docs/openapi.yaml`) — destinada a quem avalia ou usa o projeto de fora. Pronta pra ser
