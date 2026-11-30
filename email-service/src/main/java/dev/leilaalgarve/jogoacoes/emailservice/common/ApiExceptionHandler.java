@@ -142,7 +142,8 @@ public class ApiExceptionHandler {
                             .getMethodParameters()[node.as(Path.ParameterNode.class).getParameterIndex()]
                             .getParameterAnnotation(RequestHeader.class);
                     if (header != null) {
-                        name = (header.name().isEmpty() ? header.value() : header.name()) + " header";
+                        // Synthesized by Spring: name() already resolves its alias value().
+                        name = header.name() + " header";
                     }
                 }
             }

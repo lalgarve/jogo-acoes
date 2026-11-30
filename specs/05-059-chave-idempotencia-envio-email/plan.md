@@ -86,6 +86,21 @@ O `ArchitectureTest` dos dois serviços não é afetado: nenhuma dependência no
 - **E-mail de um link desfeito.** Continua possível (05-056, "Riscos"): a chave evita o segundo
   e-mail numa repetição, não o primeiro e-mail de um pedido que o `app` desfez depois.
 
+## Caminhos de erro sem teste
+
+Exceção explícita ao critério de aceite de `memory/constitution.md` ("Critério de aceite: exceções
+e caminhos de erro exercitados por teste"), registrada na T008. Nenhum desses caminhos pode ser
+provocado no ambiente de teste nem por um cliente:
+
+- `EmailSendService.requestHash`, `catch (NoSuchAlgorithmException)`: toda plataforma Java é obrigada
+  a ter SHA-256 (Javadoc de `MessageDigest`). O `catch` existe só porque a exceção é verificada.
+- `ApiExceptionHandler.parameterName`, `method == null`: o método é procurado na própria classe que
+  a violação traz (`getRootBeanClass`), com os tipos de parâmetro que o validador registrou. Não há
+  como ele não existir.
+- `ApiExceptionHandler.parameterName`, nó que não é `METHOD` nem `PARAMETER`: esses nós aparecem em
+  restrições de retorno ou de vários parâmetros juntos, e as interfaces geradas do contrato não têm
+  nenhuma. O nome de um parâmetro que não é header, esse sim, é coberto por `ApiExceptionHandlerTest`.
+
 ## Decisões em aberto
 
 Nenhuma.

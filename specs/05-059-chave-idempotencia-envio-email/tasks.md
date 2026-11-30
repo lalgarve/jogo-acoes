@@ -20,7 +20,7 @@ As tarefas são acompanhadas como checklist na Issue
 | ~~T011~~ | Reforço dos testes pedido na revisão (`revisao.md`, itens 1, 2.1 a 2.4), antes da T005: repetição depois de remover o remetente do cliente e depois de o domínio virar descartável (o template não pode ser apagado: FK de `email_send.template_id` e nenhum `DELETE /templates`); header vazio; chave só com espaços (`400`); `templateData` ausente e `{}` como o mesmo pedido; `EmailSendService.send` direto lança `IdempotencyKeyReusedException` (classe criada vazia antes, para o teste compilar). Rodar e confirmar que falham hoje | T004 | | #205 |
 | ~~T006~~ | `app`: `EmailServiceEmailSender` gera a chave por e-mail; `EmailServiceGateway.sendEmail` recebe a chave e passa a usar `retrying`; Javadoc e comentário do `422` atualizados; `idempotencyKey` nulo recusado como os outros argumentos (`revisao.md`, item 3), com teste. Confirmar T003 verde | T005 | | #205 |
 | ~~T007~~ | Documentação: tabela "Operações usadas" de `specs/05-034-fronteira-sincrona-app-email-service/contracts/feign-client.md`; `README.md` (exemplo `curl` com o header, parágrafo sobre repetir o pedido) | T006 | [P] | #205 |
-| T008 | Critério de aceite de exceções (`memory/constitution.md`, "Critério de aceite: exceções e caminhos de erro exercitados por teste"): classe criada `IdempotencyKeyReusedException` (classe conferida pelo teste de serviço da T011; resposta `422` pela T002); caminhos novos: tradução da violação do índice (T002, pedidos simultâneos), `MissingRequestHeaderException` e `ConstraintViolationException` → `400` (T002, T011), `retrying` em `sendEmail` (coberto pelo mecanismo comum; se não houver teste de `retrying` com `sendEmail`, acrescentar um em `EmailServiceClientIntegrationTest` com o `email-service` parado). Registrar abaixo | T006 | | #205 |
+| ~~T008~~ | Critério de aceite de exceções (`memory/constitution.md`, "Critério de aceite: exceções e caminhos de erro exercitados por teste"): classe criada `IdempotencyKeyReusedException` (classe conferida pelo teste de serviço da T011; resposta `422` pela T002); caminhos novos: tradução da violação do índice (T002, pedidos simultâneos), `MissingRequestHeaderException` e `ConstraintViolationException` → `400` (T002, T011), `retrying` em `sendEmail` (coberto pelo mecanismo comum; se não houver teste de `retrying` com `sendEmail`, acrescentar um em `EmailServiceClientIntegrationTest` com o `email-service` parado). Registrar abaixo | T006 | | #205 |
 | T009 | Rodar as suítes do `email-service` e do `app` (`mvn -pl email-service,app -am verify`) com o ambiente de pé e a chave de teste restaurada (`README.md`), e a suíte `blackbox-tests/`. Se o container da sessão não rodar algum teste, registrar qual e fechar pelo CI da PR para `development` | T006 | | #205 |
 | T010 | Verificação manual (Leila): rodar o roteiro "Verificação manual (T010)" abaixo e conferir os resultados esperados | T009 | | #205 |
 
@@ -347,3 +347,52 @@ Para derrubar: `docker compose down -v`.
   `{"status": "QUEUED"}` e que a falha ao publicar na fila dá `503`. Desde a spec 05-046 a
   resposta é `PENDING` e a publicação é feita em segundo plano. Os dois parágrafos da seção foram
   ajustados (a resposta conferida acima já mostra `PENDING`).
+
+### T008 (2026-11-30)
+
+Critério de aceite de exceções, caminho por caminho:
+
+| Caminho | Teste |
+|---|---|
+| `IdempotencyKeyReusedException` lançada (classe conferida) | `theServiceRefusesTheSameKeyWithAnotherBodyWithItsOwnException` (T011) |
+| `IdempotencyKeyReusedException` → `422` | `theSameKeyWithAnotherBodyIsRejectedAndRecordsNothing` (T002) |
+| Violação do índice único traduzida em repetição | `simultaneousRequestsWithTheSameKeyRecordOneSend` (T002) |
+| Outra violação de `email_send` relançada | `aViolationOfAnotherConstraintIsNotTakenForARepeat` (novo) |
+| `MissingRequestHeaderException` → `400` | `withoutTheHeaderTheRequestIsMalformedAndRecordsNothing` (T002) |
+| `ConstraintViolationException` → `400`, nome do header | chave longa (T002), vazia e só com espaços (T011) |
+| `ConstraintViolationException` → `400`, parâmetro que não é header | `ApiExceptionHandlerTest` (novo) |
+| `sendEmail` com chave nula → `IllegalArgumentException` | `sendingWithoutAnIdempotencyKeyIsRejectedBeforeCallingEmailService` (T006) |
+| `retrying` em `sendEmail` | `sendingIsRetriedWhileEmailServiceIsUnreachable` (novo) |
+| `422` de domínio dentro do `retrying` | `aRecipientDomainEmailServiceRejectsBecomesItsOwnException` (já existia) |
+
+- Testes novos, num commit `test:` próprio. Os três passaram de primeira, porque cobrem código que
+  entrou na T005 e na T006. A T008 confere a cobertura depois do código, como o próprio `tasks.md`
+  previa. Cada um prova o caminho que cobre:
+  - `sendingIsRetriedWhileEmailServiceIsUnreachable` monta um gateway com
+    `FeignClientBuilder` apontado para `http://localhost:9/api`. A T008 pedia o `email-service`
+    parado; um endereço onde nada escuta é o que o gateway vê nesse caso, sem parar o serviço para o
+    resto da classe (mesmo recurso do `appFailsFastWhenEmailServiceIsUnreachable`). Cada tentativa
+    falha na hora, então o tempo vem só das esperas: levou 0,457 s, acima dos 0,4 s mínimos para três
+    tentativas. Sem `retrying`, levaria alguns milissegundos e o teste falharia.
+  - `aViolationOfAnotherConstraintIsNotTakenForARepeat` chama `EmailSendService.send` com um
+    destinatário de 332 caracteres (`recipient_email` é `VARCHAR(320)`) e confere que o
+    `DataIntegrityViolationException` (`value too long`) é relançado, sem linha gravada. Por HTTP, o
+    `format: email` barra esse endereço antes (64 caracteres no máximo antes do `@`).
+  - `ApiExceptionHandlerTest` roda o Bean Validation de verdade num método de teste com `@Size` e
+    confere `name size must be between 1 and 10`.
+- Código: o ternário `name()`/`value()` do `@RequestHeader` no `ApiExceptionHandler` saiu, porque
+  um dos lados nunca era usado. O Spring já entrega a anotação sintetizada, com `name()` resolvendo
+  o alias `value()`. Os testes da chave longa e da vazia continuam vendo `Idempotency-Key` na
+  mensagem.
+- Sem teste, com justificativa no `plan.md` ("Caminhos de erro sem teste"): `NoSuchAlgorithmException`
+  do SHA-256, `method == null` e nós que não são `PARAMETER` no `ApiExceptionHandler`. **Avisar no
+  chat ao abrir a PR.**
+- Fora desta spec: o JaCoCo mostra sem teste os tratadores `TemplateRejectedBySesException`,
+  `TemplateRenderFailedException` e `HttpMessageNotReadableException` do `ApiExceptionHandler`, que
+  vêm de specs anteriores.
+- Verificação:
+  - `mvn -pl email-service -am verify`, sem o container do `email-service` → `Tests run: 185,
+    Failures: 0, Errors: 0, Skipped: 2`;
+  - `mvn -pl app -am test -Dtest=EmailServiceClientIntegrationTest
+    -Dsurefire.failIfNoSpecifiedTests=false`, com o `email-service` de pé e a chave restaurada →
+    `Tests run: 40, Failures: 0, Errors: 0`.
