@@ -16,7 +16,7 @@ As tarefas são acompanhadas como checklist na Issue
 | ~~T002~~ | `EmailSendIdempotencyIntegrationTest` (pacote `send` do `email-service`), com os casos da decisão "Testes do `email-service`" do `plan.md`. Rodar e confirmar que falham hoje (segunda linha gravada, `400` sem corpo `Error`) | T001 | [P] | #205 |
 | ~~T003~~ | `EmailServiceClientIntegrationTest` (`app`): duas chamadas com a mesma chave devolvem o mesmo `id`, contra o `email-service` real. Rodar e confirmar que falha hoje | T001 | [P] | #205 |
 | ~~T004~~ | Migration `V8__add_idempotency_key_to_email_send.sql` e campos em `EmailSend`; `EmailSendRepository.findByClientIdAndIdempotencyKey` | T002 | | #205 |
-| T005 | `EmailSendService.send(clientId, key, request)`: checagem da chave antes das outras, gravação num `TransactionTemplate` com `saveAndFlush` e tradução da violação do índice. `IdempotencyKeyReusedException` lançada e tratadores de `422`, header faltando e header inválido (`ConstraintViolationException`) no `ApiExceptionHandler`. Contrato: `pattern: '.*\S.*'` no header (decisão "Chave em branco" do `plan.md`). Confirmar T002 e T011 verdes e a suíte do `email-service` verde | T004, T011 | | #205 |
+| ~~T005~~ | `EmailSendService.send(clientId, key, request)`: checagem da chave antes das outras, gravação num `TransactionTemplate` com `saveAndFlush` e tradução da violação do índice. `IdempotencyKeyReusedException` lançada e tratadores de `422`, header faltando e header inválido (`ConstraintViolationException`) no `ApiExceptionHandler`. Contrato: `pattern: '.*\S.*'` no header (decisão "Chave em branco" do `plan.md`). Confirmar T002 e T011 verdes e a suíte do `email-service` verde | T004, T011 | | #205 |
 | ~~T011~~ | Reforço dos testes pedido na revisão (`revisao.md`, itens 1, 2.1 a 2.4), antes da T005: repetição depois de remover o remetente do cliente e depois de o domínio virar descartável (o template não pode ser apagado: FK de `email_send.template_id` e nenhum `DELETE /templates`); header vazio; chave só com espaços (`400`); `templateData` ausente e `{}` como o mesmo pedido; `EmailSendService.send` direto lança `IdempotencyKeyReusedException` (classe criada vazia antes, para o teste compilar). Rodar e confirmar que falham hoje | T004 | | #205 |
 | T006 | `app`: `EmailServiceEmailSender` gera a chave por e-mail; `EmailServiceGateway.sendEmail` recebe a chave e passa a usar `retrying`; Javadoc e comentário do `422` atualizados; `idempotencyKey` nulo recusado como os outros argumentos (`revisao.md`, item 3), com teste. Confirmar T003 verde | T005 | | #205 |
 | T007 | Documentação: tabela "Operações usadas" de `specs/05-034-fronteira-sincrona-app-email-service/contracts/feign-client.md`; `README.md` (exemplo `curl` com o header, parágrafo sobre repetir o pedido) | T006 | [P] | #205 |
@@ -255,3 +255,34 @@ Para derrubar: `docker compose down -v`.
   `"   "` chega ao controller como `""`, porque o Tomcat tira os espaços das pontas do valor do
   header (OWS, RFC 9110). Com isso, o `pattern` da decisão "Chave em branco" não chega a ser
   exercitado por HTTP: quem recusa a chave só com espaços é o `minLength: 1`.
+
+### T005 (2026-11-30)
+
+- Contrato: `pattern: '.*\S.*'` no header `Idempotency-Key` e "blank" na descrição do `400`.
+  Regenerado com `mvn -pl email-service,app -am generate-sources`: o parâmetro ganhou `@Pattern`.
+- `EmailSendService.send` deixou de ser `@Transactional`. Agora ele:
+  1. calcula o hash e procura (cliente, chave) antes de qualquer outra checagem: hash igual
+     devolve o `id` já gravado, hash diferente lança `IdempotencyKeyReusedException`;
+  2. num pedido novo, roda as checagens de antes e grava com `saveAndFlush`, dentro de um
+     `TransactionTemplate`;
+  3. se o índice único recusar (`DataIntegrityViolationException`), lê a linha do outro pedido
+     fora da transação e responde como repetição. Sem essa linha, relança a violação.
+- `ApiExceptionHandler`:
+  - `IdempotencyKeyReusedException` → `422`;
+  - `MissingRequestHeaderException` → `400` (`Missing Idempotency-Key header`);
+  - `ConstraintViolationException` → `400`. A mensagem cita o header pelo nome HTTP (lido do
+    `@RequestHeader` da interface gerada, com `AnnotatedMethod`), por exemplo
+    `Idempotency-Key header size must be between 1 and 255`.
+- Ambiente: o mesmo da T004/T011. Comandos e resultados:
+  - `mvn -pl email-service -am test -Dtest=EmailSendIdempotencyIntegrationTest
+    -Dsurefire.failIfNoSpecifiedTests=false` → `Tests run: 14, Failures: 0, Errors: 0`. T002 e T011
+    verdes.
+  - `mvn -pl email-service -am verify` → `Tests run: 183, Failures: 0, Errors: 0, Skipped: 2`,
+    `BUILD SUCCESS`. Os 2 pulados são os mesmos cenários do `RunCucumberTest` de antes.
+- Cobertura (JaCoCo, `EmailSendService`), para a T008: o `catch` da violação do índice é exercitado
+  pelo teste de pedidos simultâneos. Ficam parcialmente cobertos ou descobertos:
+  - o `orElseThrow(() -> e)` de uma violação que não é da chave (parcial);
+  - o `NoSuchAlgorithmException` do SHA-256 (todo Java tem SHA-256, então esse caminho não tem
+    como acontecer);
+  - no `ApiExceptionHandler`, o nome de um parâmetro que não é header: só o header tem restrição
+    hoje.

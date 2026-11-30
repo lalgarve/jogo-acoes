@@ -302,6 +302,8 @@ paths:
             type: string
             minLength: 1
             maxLength: 255
+            # At least one character that is not a space (spec 05-059, plan.md "Chave em branco").
+            pattern: '.*\S.*'
           description: >
             Chosen by the client, one per e-mail it wants sent, and sent unchanged on every
             attempt of that e-mail (e.g. a UUID). Unique per calling client.
@@ -321,8 +323,8 @@ paths:
         '400':
           description: >
             Malformed request -- e.g. missing templateName/recipientEmail, recipientEmail
-            not a syntactically valid address, or the Idempotency-Key header missing, empty or
-            longer than 255 characters
+            not a syntactically valid address, or the Idempotency-Key header missing, empty, blank
+            or longer than 255 characters
           content:
             application/json:
               schema:
