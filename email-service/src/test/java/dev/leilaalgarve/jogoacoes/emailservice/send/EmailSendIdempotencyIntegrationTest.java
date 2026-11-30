@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import software.amazon.awssdk.services.ses.SesClient;
 
@@ -339,6 +340,22 @@ class EmailSendIdempotencyIntegrationTest {
                 .isInstanceOf(IdempotencyKeyReusedException.class)
                 .hasMessage("Idempotency-Key already used with a different request");
         assertThat(sendsTo(recipient)).isEqualTo(1);
+    }
+
+    /**
+     * The catch for the unique index rethrows any other violation of email_send instead of
+     * taking it for a repeat. Called on the service: over HTTP, format: email keeps such an
+     * address out (64 characters at most before the @).
+     */
+    @Test
+    void aViolationOfAnotherConstraintIsNotTakenForARepeat() {
+        String recipient = "a".repeat(320) + "@example.com";
+
+        assertThatThrownBy(() -> sendService.send(CLIENT, UUID.randomUUID().toString(), new SendEmailRequest()
+                .templateName("welcome").recipientEmail(recipient).templateData(Map.of("name", "Ada"))))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("value too long");
+        assertThat(sendsTo(recipient)).isZero();
     }
 
     private Response send(String apiKey, String idempotencyKey, Map<String, Object> body) {

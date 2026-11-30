@@ -5,6 +5,8 @@ import dev.leilaalgarve.jogoacoes.email.EmailSender;
 import dev.leilaalgarve.jogoacoes.email.OutgoingEmail;
 import dev.leilaalgarve.jogoacoes.email.SentEmail;
 import dev.leilaalgarve.jogoacoes.email.SentEmailRepository;
+import dev.leilaalgarve.jogoacoes.email.client.api.EmailsApiClient;
+import dev.leilaalgarve.jogoacoes.email.client.api.TemplatesApiClient;
 import dev.leilaalgarve.jogoacoes.email.exception.EmailServiceAuthenticationException;
 import dev.leilaalgarve.jogoacoes.email.exception.EmailServiceRejectedException;
 import dev.leilaalgarve.jogoacoes.email.exception.EmailServiceUnavailableException;
@@ -19,6 +21,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.cloud.openfeign.FeignClientBuilder;
+import org.springframework.context.ApplicationContext;
 import org.springframework.test.annotation.DirtiesContext;
 
 import java.io.IOException;
@@ -75,6 +79,9 @@ class EmailServiceClientIntegrationTest {
 
     @Autowired
     private EmailTemplateSynchronizer synchronizer;
+
+    @Autowired
+    private ApplicationContext context;
 
     @Test
     void startingAppRegistersEveryTemplateInEmailService() {
@@ -273,6 +280,27 @@ class EmailServiceClientIntegrationTest {
     void sendingWithoutATemplateNameIsRejectedBeforeCallingEmailService(String name) {
         assertThatThrownBy(() -> gateway.sendEmail(UUID.randomUUID(), name, unique("noname"), completeLoginLinkInviteData()))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    /**
+     * Spec 05-059: POST /emails is retried like the other idempotent calls. Against an address
+     * nothing listens on (the gateway sees the same as with email-service stopped, without
+     * stopping it for the rest of this class): every attempt fails at once, so only the waits
+     * between attempts make the time.
+     */
+    @Test
+    void sendingIsRetriedWhileEmailServiceIsUnreachable() {
+        FeignClientBuilder clients = new FeignClientBuilder(context);
+        EmailServiceGateway unreachable = new EmailServiceGateway(
+                clients.forType(TemplatesApiClient.class, "unreachable-templates").url("http://localhost:9/api").build(),
+                clients.forType(EmailsApiClient.class, "unreachable-emails").url("http://localhost:9/api").build());
+        Instant start = Instant.now();
+
+        assertThatThrownBy(() -> unreachable.sendEmail(UUID.randomUUID(), "login-link-invite", unique("down"),
+                completeLoginLinkInviteData()))
+                .isInstanceOf(EmailServiceUnavailableException.class);
+        assertThat(Duration.between(start, Instant.now())).isGreaterThanOrEqualTo(
+                Duration.ofMillis((EmailServiceGateway.MAX_ATTEMPTS - 1) * EmailServiceGateway.RETRY_WAIT_MILLIS));
     }
 
     /** Spec 05-059 (revisao.md, item 3): the key also comes from app's own code. */
