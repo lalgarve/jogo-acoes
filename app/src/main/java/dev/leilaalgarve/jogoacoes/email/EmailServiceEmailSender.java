@@ -32,9 +32,15 @@ class EmailServiceEmailSender implements EmailSender {
         this.sentEmailRecorder = sentEmailRecorder;
     }
 
+    /**
+     * Spec 05-059: one Idempotency-Key per e-mail, made here, outside the gateway's retries, so
+     * every attempt of this e-mail carries the same key and email-service records it once.
+     */
     @Override
     public void send(OutgoingEmail email) {
-        UUID emailServiceId = gateway.sendEmail(UUID.randomUUID(), email.templateName(), email.recipient(), email.templateData());
+        UUID idempotencyKey = UUID.randomUUID();
+        UUID emailServiceId = gateway.sendEmail(idempotencyKey, email.templateName(), email.recipient(),
+                email.templateData());
         sentEmailRecorder.record(email, emailServiceId);
     }
 }
