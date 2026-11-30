@@ -577,10 +577,13 @@ Contrato completo: [`docs/openapi-email-service.yaml`](docs/openapi-email-servic
 
 Spec [05-031](specs/05-031-servico-email-envio/spec.md): `POST /emails` pede o envio de um
 e-mail a partir de um template já cadastrado pelo próprio cliente. O serviço confere o pedido,
-grava o envio (`email_send`), publica uma mensagem na fila `jogo-acoes-email-commands` e
-responde `202` na hora, com o `id` do envio. Quem envia de fato é a Lambda de e-mail
-(`email-lambda`), com `SendTemplatedEmail` do SES: o SES renderiza o template no envio, e o `id`
-vai junto como *message tag* `correlationId`. O `202` quer dizer "na fila", não "entregue".
+grava o envio (`email_send`) como `PENDING` e responde `202` na hora, com o `id` do envio. Desde a
+spec [05-046](specs/05-046-publicacao-na-fila-em-segundo-plano/spec.md), quem publica na fila
+`jogo-acoes-email-commands` é o próprio `email-service`, em segundo plano: o envio passa a `QUEUED`
+quando é publicado, e uma fila fora do ar só adia a publicação, sem afetar o pedido. Quem envia de
+fato é a Lambda de e-mail (`email-lambda`), com `SendTemplatedEmail` do SES: o SES renderiza o
+template no envio, e o `id` vai junto como *message tag* `correlationId`. O `202` quer dizer
+"aceito e gravado", não "na fila" nem "entregue".
 
 **O remetente é fixo por cliente e definido por operações**, não pela API — o pedido não tem
 campo `from`. Enquanto o cliente não tiver remetente, `POST /emails` responde `409`. O endereço
@@ -608,10 +611,10 @@ curl -X POST http://localhost:8082/api/emails \
   -d '{"templateName": "welcome", "recipientEmail": "success@simulator.amazonses.com", "templateData": {"name": "Ada"}}'
 ```
 
-Resposta: `202 {"id": "<uuid>", "status": "QUEUED"}`. Template inexistente (ou de outro
-cliente) dá `404`, pedido malformado dá `400`, domínio do destinatário que não recebe e-mail dá
-`422` (ver abaixo) e falha ao publicar na fila dá `503` (nada é enviado nem gravado; pode
-repetir).
+Resposta: `202 {"id": "<uuid>", "status": "PENDING"}`. Template inexistente (ou de outro
+cliente) dá `404`, pedido malformado dá `400` e domínio do destinatário que não recebe e-mail dá
+`422` (ver abaixo). A fila fora do ar não muda a resposta: o envio fica `PENDING` até ser
+publicado.
 
 **O header `Idempotency-Key` é obrigatório** (spec
 [05-059](specs/05-059-chave-idempotencia-envio-email/spec.md)): o cliente escolhe uma chave por

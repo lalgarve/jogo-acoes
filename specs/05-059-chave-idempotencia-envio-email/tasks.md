@@ -343,6 +343,7 @@ Para derrubar: `docker compose down -v`.
   {"message":"Missing Idempotency-Key header"} [400]   (sem o header)
   ```
 
-- Fora desta spec, anotado e não corrigido: o README ainda diz que a resposta é
+- Fora desta spec, corrigido a pedido da Leila: o README ainda dizia que a resposta é
   `{"status": "QUEUED"}` e que a falha ao publicar na fila dá `503`. Desde a spec 05-046 a
-  resposta é `PENDING` e a publicação é feita em segundo plano.
+  resposta é `PENDING` e a publicação é feita em segundo plano. Os dois parágrafos da seção foram
+  ajustados (a resposta conferida acima já mostra `PENDING`).
