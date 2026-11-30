@@ -19,7 +19,7 @@ As tarefas são acompanhadas como checklist na Issue
 | ~~T005~~ | `EmailSendService.send(clientId, key, request)`: checagem da chave antes das outras, gravação num `TransactionTemplate` com `saveAndFlush` e tradução da violação do índice. `IdempotencyKeyReusedException` lançada e tratadores de `422`, header faltando e header inválido (`ConstraintViolationException`) no `ApiExceptionHandler`. Contrato: `pattern: '.*\S.*'` no header (decisão "Chave em branco" do `plan.md`). Confirmar T002 e T011 verdes e a suíte do `email-service` verde | T004, T011 | | #205 |
 | ~~T011~~ | Reforço dos testes pedido na revisão (`revisao.md`, itens 1, 2.1 a 2.4), antes da T005: repetição depois de remover o remetente do cliente e depois de o domínio virar descartável (o template não pode ser apagado: FK de `email_send.template_id` e nenhum `DELETE /templates`); header vazio; chave só com espaços (`400`); `templateData` ausente e `{}` como o mesmo pedido; `EmailSendService.send` direto lança `IdempotencyKeyReusedException` (classe criada vazia antes, para o teste compilar). Rodar e confirmar que falham hoje | T004 | | #205 |
 | ~~T006~~ | `app`: `EmailServiceEmailSender` gera a chave por e-mail; `EmailServiceGateway.sendEmail` recebe a chave e passa a usar `retrying`; Javadoc e comentário do `422` atualizados; `idempotencyKey` nulo recusado como os outros argumentos (`revisao.md`, item 3), com teste. Confirmar T003 verde | T005 | | #205 |
-| T007 | Documentação: tabela "Operações usadas" de `specs/05-034-fronteira-sincrona-app-email-service/contracts/feign-client.md`; `README.md` (exemplo `curl` com o header, parágrafo sobre repetir o pedido) | T006 | [P] | #205 |
+| ~~T007~~ | Documentação: tabela "Operações usadas" de `specs/05-034-fronteira-sincrona-app-email-service/contracts/feign-client.md`; `README.md` (exemplo `curl` com o header, parágrafo sobre repetir o pedido) | T006 | [P] | #205 |
 | T008 | Critério de aceite de exceções (`memory/constitution.md`, "Critério de aceite: exceções e caminhos de erro exercitados por teste"): classe criada `IdempotencyKeyReusedException` (classe conferida pelo teste de serviço da T011; resposta `422` pela T002); caminhos novos: tradução da violação do índice (T002, pedidos simultâneos), `MissingRequestHeaderException` e `ConstraintViolationException` → `400` (T002, T011), `retrying` em `sendEmail` (coberto pelo mecanismo comum; se não houver teste de `retrying` com `sendEmail`, acrescentar um em `EmailServiceClientIntegrationTest` com o `email-service` parado). Registrar abaixo | T006 | | #205 |
 | T009 | Rodar as suítes do `email-service` e do `app` (`mvn -pl email-service,app -am verify`) com o ambiente de pé e a chave de teste restaurada (`README.md`), e a suíte `blackbox-tests/`. Se o container da sessão não rodar algum teste, registrar qual e fechar pelo CI da PR para `development` | T006 | | #205 |
 | T010 | Verificação manual (Leila): rodar o roteiro "Verificação manual (T010)" abaixo e conferir os resultados esperados | T009 | | #205 |
@@ -322,3 +322,27 @@ Para derrubar: `docker compose down -v`.
 - Verificação (mesmo ambiente da fase vermelha): `mvn -pl app -am verify` → `Tests run: 308,
   Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`. A classe `EmailServiceClientIntegrationTest`
   passou inteira (39 testes), inclusive o teste novo e o da T003.
+
+### T007 (2026-11-30)
+
+- `specs/05-034-fronteira-sincrona-app-email-service/contracts/feign-client.md`: na tabela
+  "Operações usadas", o `POST /emails` passa a ser idempotente com o header e repetido pelo `app`
+  com a mesma chave. Um parágrafo novo explica quem gera a chave e por que a repetição não manda
+  dois e-mails.
+- `README.md`, seção "Envio de e-mail pelo Serviço de E-mail": o `curl` de exemplo ganhou o header
+  `Idempotency-Key`. O parágrafo que dizia "idempotência fica para a Etapa 4" deu lugar às regras da
+  chave: obrigatória, repetição com o mesmo `id`, `422` com outro corpo, `400` sem a chave ou com ela
+  inválida, pedido recusado não guarda a chave, escopo por cliente.
+- Exemplo conferido contra o `email-service` de pé (imagem da T005), com o template `welcome`
+  cadastrado como no próprio README:
+
+  ```
+  {"id":"0a279a55-625a-43f7-864b-5c89feff9b57","status":"PENDING"} [202]
+  {"id":"0a279a55-625a-43f7-864b-5c89feff9b57","status":"PENDING"} [202]   (mesmo curl de novo)
+  {"message":"Idempotency-Key already used with a different request"} [422]   (mesma chave, "Bia")
+  {"message":"Missing Idempotency-Key header"} [400]   (sem o header)
+  ```
+
+- Fora desta spec, anotado e não corrigido: o README ainda diz que a resposta é
+  `{"status": "QUEUED"}` e que a falha ao publicar na fila dá `503`. Desde a spec 05-046 a
+  resposta é `PENDING` e a publicação é feita em segundo plano.

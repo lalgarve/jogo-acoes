@@ -603,6 +603,7 @@ Enviar um e-mail a partir do template `welcome` cadastrado acima:
 ```
 curl -X POST http://localhost:8082/api/emails \
   -H "X-API-Key: dak_IpfF8aaAizW6r1rSC59yi6BwMs4ox3GQDPiAWamRucU" \
+  -H "Idempotency-Key: 3f6c2a1e-8d4b-4c7a-9e21-5b0d7f4a6c13" \
   -H "Content-Type: application/json" \
   -d '{"templateName": "welcome", "recipientEmail": "success@simulator.amazonses.com", "templateData": {"name": "Ada"}}'
 ```
@@ -610,8 +611,18 @@ curl -X POST http://localhost:8082/api/emails \
 Resposta: `202 {"id": "<uuid>", "status": "QUEUED"}`. Template inexistente (ou de outro
 cliente) dá `404`, pedido malformado dá `400`, domínio do destinatário que não recebe e-mail dá
 `422` (ver abaixo) e falha ao publicar na fila dá `503` (nada é enviado nem gravado; pode
-repetir). Repetir o mesmo pedido gera dois e-mails: idempotência fica
-para a Etapa 4.
+repetir).
+
+**O header `Idempotency-Key` é obrigatório** (spec
+[05-059](specs/05-059-chave-idempotencia-envio-email/spec.md)): o cliente escolhe uma chave por
+e-mail (um UUID, por exemplo) e manda a mesma em todas as tentativas desse e-mail. Repetir o pedido
+com a mesma chave e o mesmo corpo responde `202` com o mesmo `id`, sem gravar nem enviar outro
+e-mail, mesmo que o remetente, o template ou o domínio mudem no meio. Por isso dá para repetir com
+segurança quando a resposta se perdeu. A mesma chave com outro corpo dá `422`
+(`Idempotency-Key already used with a different request`). Sem o header, ou com ele vazio, em
+branco ou com mais de 255 caracteres, a resposta é `400`. Um pedido recusado não guarda a chave:
+repetido com a mesma chave, ele é avaliado de novo. A chave vale por cliente, então dois clientes
+podem usar a mesma.
 
 A Lambda só aceita mensagens com template.
 
