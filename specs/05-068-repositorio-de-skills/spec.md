@@ -1,0 +1,76 @@
+# Spec: repositório de skills
+
+**Status:** rascunho
+**Issue:** —
+**Iteração:** iteration-5
+
+## Resumo
+
+Cria um repositório próprio, reutilizável entre projetos, com: a constitution agnóstica, as
+skills do processo, e o check de Checkstyle de given/when/then. As skills ficam em português, com
+um link no topo para a versão em inglês. O conteúdo parte da análise de repositórios públicos
+de skills, adaptando o que combina com as regras deste processo.
+
+## Motivação
+
+- A constitution sempre quis ser agnóstica e já foi copiada entre `jogo-acoes`,
+  `deployo-template-java` e `deployo-api-key`. Cópia diverge; um repositório único com versão
+  resolve.
+- A spec [05-065](../05-065-constitution-enxuta/spec.md) marca os procedimentos que viram skill,
+  mas eles precisam de um lugar que sirva a vários projetos.
+- O check de given/when/then (spec [05-066](../05-066-processo-de-testes/spec.md)) é ferramenta
+  de build, não código de produção: não pode ficar em `app/` nem em `email-service/`
+  (constitution, "Código de teste/dev nunca dentro da aplicação").
+
+## Cenários (comportamento esperado)
+
+Novo repositório; não há `.feature` neste.
+
+## Requisitos funcionais
+
+1. **Análise das referências**, registrada no `plan.md`, uma linha por skill relevante:
+   licença, o que faz, se combina com as regras daqui, decisão (adotar / adaptar / descartar).
+   Referências:
+   - <https://github.com/ForceInjection/domain-driven-design-skills>
+   - <https://github.com/rrezartprebreza/spring-boot-skills>
+   - <https://github.com/AutomationPanda/gherkin-guidelines-for-ai/blob/main/gherkin-guidelines.md>
+   - <https://github.com/addyosmani/agent-skills>
+
+   Pontos de conflito a conferir: "Testes: preferir real a fake" e "nenhum teste sobe
+   container" (skills de Spring Boot costumam recomendar Testcontainers), Gherkin em inglês,
+   contract-first.
+2. **Skills do processo**, vindas da tabela de destino da spec 05-065: `commit`, `abrir-pr`,
+   `issue-epico`, `nova-spec`, `fase-vermelha`, `inventario-excecoes`, `verificacao-manual`,
+   `validar-mermaid`, e a skill do verification loop (spec
+   [05-067](../05-067-ci-em-dois-niveis/spec.md)), que chama o script do projeto.
+3. **Constitution agnóstica** no repositório de skills. O `jogo-acoes` passa a referenciar a
+   versão dela e mantém só o que é deste projeto.
+4. **Duas línguas.** Cada skill tem a versão em português (principal) com um link no topo para a
+   versão em inglês. Uma checagem na CI do repositório falha se uma skill não tem o par, e toda
+   mudança atualiza as duas no mesmo commit.
+5. **Check de Checkstyle de given/when/then**, como módulo Java com testes próprios, publicado
+   como artefato Maven que o `jogo-acoes` consome (spec 05-067).
+6. **Distribuição como plugin/marketplace do Claude Code**, com versão; cada projeto fixa a
+   versão que usa.
+7. **Atribuição** das fontes adaptadas, conforme a licença de cada uma.
+
+## Requisitos não-funcionais
+
+- Uma skill não cria obrigação nova: a obrigação está na constitution, e a skill ensina a
+  cumprir (spec 05-065, `plan.md`).
+- Funciona em sessões na nuvem (repositório acessível na sessão).
+
+## Fora de escopo
+
+- O artigo sobre o check de Checkstyle (Issue no repositório do site, criada pela Leila).
+- Adotar as skills no `deployo-template-java` (fica para depois; esta spec só deixa possível).
+- Analisar o código do `jogo-acoes` com as skills (spec 05-069).
+
+## Decisões em aberto
+
+1. **Nome e visibilidade do repositório.**
+2. **Como publicar o check de Checkstyle**: Maven Central (como a lib `api-key`, spec 05-062),
+   GitHub Packages ou JitPack.
+3. **Nome do arquivo em inglês** dentro da pasta da skill (ex.: `SKILL.en.md`), sabendo que o
+   Claude Code carrega o `SKILL.md`.
+4. **A constitution agnóstica entra como skill, como arquivo referenciado, ou os dois.**
