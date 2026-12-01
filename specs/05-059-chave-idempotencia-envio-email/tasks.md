@@ -21,7 +21,7 @@ As tarefas são acompanhadas como checklist na Issue
 | ~~T006~~ | `app`: `EmailServiceEmailSender` gera a chave por e-mail; `EmailServiceGateway.sendEmail` recebe a chave e passa a usar `retrying`; Javadoc e comentário do `422` atualizados; `idempotencyKey` nulo recusado como os outros argumentos (`revisao.md`, item 3), com teste. Confirmar T003 verde | T005 | | #205 |
 | ~~T007~~ | Documentação: tabela "Operações usadas" de `specs/05-034-fronteira-sincrona-app-email-service/contracts/feign-client.md`; `README.md` (exemplo `curl` com o header, parágrafo sobre repetir o pedido) | T006 | [P] | #205 |
 | ~~T008~~ | Critério de aceite de exceções (`memory/constitution.md`, "Critério de aceite: exceções e caminhos de erro exercitados por teste"): classe criada `IdempotencyKeyReusedException` (classe conferida pelo teste de serviço da T011; resposta `422` pela T002); caminhos novos: tradução da violação do índice (T002, pedidos simultâneos), `MissingRequestHeaderException` e `ConstraintViolationException` → `400` (T002, T011), `retrying` em `sendEmail` (coberto pelo mecanismo comum; se não houver teste de `retrying` com `sendEmail`, acrescentar um em `EmailServiceClientIntegrationTest` com o `email-service` parado). Registrar abaixo | T006 | | #205 |
-| T009 | Rodar as suítes do `email-service` e do `app` (`mvn -pl email-service,app -am verify`) com o ambiente de pé e a chave de teste restaurada (`README.md`), e a suíte `blackbox-tests/`. Se o container da sessão não rodar algum teste, registrar qual e fechar pelo CI da PR para `development` | T006 | | #205 |
+| ~~T009~~ | Rodar as suítes do `email-service` e do `app` (`mvn -pl email-service,app -am verify`) com o ambiente de pé e a chave de teste restaurada (`README.md`), e a suíte `blackbox-tests/`. Se o container da sessão não rodar algum teste, registrar qual e fechar pelo CI da PR para `development` | T006 | | #205 |
 | T010 | Verificação manual (Leila): rodar o roteiro "Verificação manual (T010)" abaixo e conferir os resultados esperados | T009 | | #205 |
 
 - **[P]** marca tarefas que não dependem umas das outras e podem ser feitas em qualquer
@@ -396,3 +396,29 @@ Critério de aceite de exceções, caminho por caminho:
   - `mvn -pl app -am test -Dtest=EmailServiceClientIntegrationTest
     -Dsurefire.failIfNoSpecifiedTests=false`, com o `email-service` de pé e a chave restaurada →
     `Tests run: 40, Failures: 0, Errors: 0`.
+
+### T009 (2026-11-30)
+
+Suítes no WSL, na ordem do README ("Como rodar os testes"), com o código do commit `f659f82`:
+
+1. **`app`** (etapa 1): `db`, `db-email-service`, `localstack`, `dns`, `config-server`, `restore`,
+   `email-service` (imagem reconstruída), `restore`. Comando: `mvn -pl app -am verify` → `Tests
+   run: 309, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`.
+   - A primeira tentativa não compilou os testes: `bad class file ... NoSuchFileException:
+     app/target/classes/.../LoginEmailTemplates.class`. A extensão Java do VS Code (jdtls), aberta
+     no WSL, recompilou `app/target/classes` (22:11:17) no meio do build do Maven. Rodado de novo
+     sem mudar nada, passou.
+2. **`email-service` e `email-lambda`** (etapa 2): `docker compose down -v` (rodado pela Leila; o
+   modo automático da sessão bloqueia o comando), depois `docker compose up -d --wait
+   db-email-service localstack dns config-server` e `./scripts/test-api-key.sh restore`.
+   - `mvn -pl email-service -am verify` → `Tests run: 185, Failures: 0, Errors: 0, Skipped: 2`,
+     `BUILD SUCCESS`. Os 2 pulados são os cenários do `RunCucumberTest` de sempre.
+   - `mvn -pl email-lambda -am verify` → `Tests run: 12, Failures: 0, Errors: 0, Skipped: 0`,
+     `BUILD SUCCESS`.
+3. **`blackbox-tests/`**: `./scripts/docker-up.sh` (modelo `docker-up.conf.example`: overlay
+   `blackbox`, `BUILD=true`, `TOOLS=true`), e a suíte preparada como no `blackbox-tests/README.md`.
+   O venv foi criado com `python3.11`: o `python3` do WSL é 3.10, e o projeto pede `>=3.11`.
+   - `behave` → `2 features passed, 0 failed, 0 skipped`, `11 steps passed`;
+   - `pytest -q` → `29 passed`.
+
+Todas as suítes rodaram no WSL; nenhuma ficou para o CI.
