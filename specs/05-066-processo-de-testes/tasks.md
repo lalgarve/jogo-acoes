@@ -16,7 +16,7 @@ ver `plan.md`).
 | ~~T002~~ | ~~`templates/tests-template.md`~~ | T001 | | #219 |
 | ~~T003~~ | ~~`plan-template.md`, `tasks-template.md` e `specs/README.md` apontando para o `tests.md`~~ | T002 | | #219 |
 | ~~T004~~ | ~~Constitution, seção de testes: `tests.md`, categorias de teste, given/when/then, critério para mock (no formato da spec 05-065)~~ | T001 | [P] | #219 |
-| T005 | Conferir que só `memory/`, `templates/` e `specs/` mudaram (`git diff --stat origin/development`); registrar abaixo | T002–T004 | | #219 |
+| ~~T005~~ | ~~Conferir que só `memory/`, `templates/` e `specs/` mudaram (`git diff --stat origin/development`); registrar abaixo~~ | T002–T004 | | #219 |
 
 ## Registro
 
@@ -49,3 +49,20 @@ ver `plan.md`).
     da T002) e usa "persistência" no lugar de "JPA".
   - A conferência dos títulos citados (`chk.py`, da spec 05-065) dá o mesmo resultado de antes:
     nenhuma referência nova quebrada.
+- 2026-12-02, T005: `git diff --stat origin/development` (base `446e902`), antes deste commit:
+
+  ```
+   memory/constitution.md                   | 66 ++++++++++++++++++++++++++++++--
+   memory/processo/ambiente-de-teste.md     | 20 +++++++++-
+   memory/processo/procedimentos.md         |  7 ++--
+   specs/05-066-processo-de-testes/plan.md  |  1 +
+   specs/05-066-processo-de-testes/spec.md  | 13 ++++---
+   specs/05-066-processo-de-testes/tasks.md | 46 ++++++++++++++++++----
+   specs/README.md                          |  1 +
+   templates/plan-template.md               |  6 +++
+   templates/tasks-template.md              |  9 +++--
+   templates/tests-template.md              | 45 ++++++++++++++++++++++
+   10 files changed, 191 insertions(+), 23 deletions(-)
+  ```
+
+  Só `memory/`, `templates/` e `specs/` mudaram: requisito não-funcional da spec atendido.
