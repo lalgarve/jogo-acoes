@@ -16,13 +16,14 @@ Traduz `spec.md` em decisões técnicas. Valida contra `memory/constitution.md`.
 |---|---|---|---|
 | Duas estratégias (arquivos de detalhe e skills) ou uma só? | As duas, cada uma para um tipo de conteúdo: princípio na constitution, detalhe do projeto em arquivo, procedimento em skill | resolvida (Leila, 2026-12-01) | Detalhe e procedimento têm ciclos de vida diferentes; misturá-los foi o que inchou o arquivo |
 | As skills nascem nesta spec? | Não. Esta spec só marca o destino; o texto fica nos arquivos de detalhe até a 05-067 | resolvida (Leila, 2026-12-01) | O repositório de skills ainda não existe; extrair antes deixaria o texto sem lugar |
-| Onde mora o detalhe | Ver decisão em aberto 1 da `spec.md` | em aberto | Precisa ficar fora da varredura do site |
+| Onde mora o detalhe | Proposta: `memory/processo/` (ver `spec.md`, "Decisões em aberto", item 1, "Local dos arquivos de detalhe") | em aberto | Precisa ficar fora da varredura do site |
 | Meta de tamanho | Cerca de 200 linhas | resolvida (proposta aceita em 2026-12-01) | Tamanho de leitura de uma sentada; é meta, não limite rígido |
 
 ## Destino proposto de cada seção
 
-C = fica na constitution (resumida); D = detalhe vai para o diretório da decisão em aberto 1
-da `spec.md`; S = procedimento vira skill na 05-067 (até lá, fica em D).
+C = fica na constitution (resumida); D = detalhe vai para os arquivos de detalhe, proposta
+`memory/processo/` (`spec.md`, "Decisões em aberto", item 1); S = procedimento vira skill na
+05-067 (até lá, fica em D).
 
 | Seção atual | Destino | Arquivo / skill |
 |---|---|---|
@@ -55,7 +56,7 @@ da `spec.md`; S = procedimento vira skill na 05-067 (até lá, fica em D).
 
 ```
 memory/constitution.md          # princípios, ~200 linhas, agnóstica
-<local da decisão 1>/
+memory/processo/                # proposta; local em aberto (spec.md, "Decisões em aberto", item 1)
   sdd.md
   documentacao.md
   ambientes.md
