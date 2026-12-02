@@ -16,7 +16,7 @@ Traduz `spec.md` em decisões técnicas. Valida contra `memory/constitution.md`.
 |---|---|---|---|
 | Duas estratégias (arquivos de detalhe e skills) ou uma só? | As duas, cada uma para um tipo de conteúdo: princípio na constitution, detalhe do projeto em arquivo, procedimento em skill | resolvida (Leila, 2026-12-01) | Detalhe e procedimento têm ciclos de vida diferentes; misturá-los foi o que inchou o arquivo |
 | As skills nascem nesta spec? | Não. Esta spec só marca o destino; o texto fica nos arquivos de detalhe até a 05-067 | resolvida (Leila, 2026-12-01) | O repositório de skills ainda não existe; extrair antes deixaria o texto sem lugar |
-| Onde mora o detalhe | `memory/processo/` | resolvida (Leila, 2026-12-02) | Ao lado da constitution e fora da varredura do site, sem regra no site e sem misturar com o diário de `docs/context/` |
+| Onde mora o detalhe | `memory/processo/` | resolvida (Leila, 2026-12-02) | Junto da constitution, de onde o texto sai, sem misturar com o diário de `docs/context/`. O site não publica mais `docs/` automaticamente: a publicação é organizada à mão |
 | Princípio × procedimento × detalhe | Critério e tabela da seção seguinte | resolvida (Leila, 2026-12-02) | A revisão consegue apontar a violação de um princípio; o resto é como fazer ou valor do projeto |
 | Meta de tamanho | Cerca de 200 linhas | resolvida (proposta aceita em 2026-12-01) | Tamanho de leitura de uma sentada; é meta, não limite rígido |
 

@@ -82,10 +82,10 @@ Mudança só de documentação de processo; não há `.feature`.
 
 Nenhuma. As duas decisões abaixo foram tomadas pela Leila em 2026-12-02 e estão no `plan.md`:
 
-1. **Local dos arquivos de detalhe:** `memory/processo/`, ao lado da constitution e fora de
-   `docs/`, que o site publica. Descartadas: `docs/context/processo/` (misturaria processo com o
-   diário de iteração) e `docs/processo/` com regra de exclusão no site (exigiria mudar outro
-   repositório).
+1. **Local dos arquivos de detalhe:** `memory/processo/`, junto da constitution, de onde o texto
+   sai. Descartada: `docs/context/processo/` (misturaria processo com o diário de iteração). O
+   site deixou de publicar `docs/` automaticamente; a publicação passa a ser organizada à mão, e
+   o lugar do arquivo não decide mais o que é publicado (Leila, 2026-12-02).
 2. **Princípio × procedimento × detalhe:** o critério e a tabela das seções de fronteira do
    `plan.md`, seção "Critério: princípio × procedimento × detalhe". Na "Fase vermelha", a
    exigência da prova (commit `test:` antes do código e saída da falha no `Registro`) fica na

@@ -14,7 +14,7 @@ de skills, adaptando o que combina com as regras deste processo.
 ## Motivação
 
 - A constitution sempre quis ser agnóstica e já foi copiada entre `jogo-acoes`,
-  `deployo-template-java` e `deployo-api-key`. Cópia diverge; um repositório único com versão
+  `template-java` e `api-key`. Cópia diverge; um repositório único com versão
   resolve.
 - A spec [05-065](../05-065-constitution-enxuta/spec.md) marca os procedimentos que viram skill,
   mas eles precisam de um lugar que sirva a vários projetos.
@@ -65,7 +65,7 @@ Novo repositório; não há `.feature` neste.
 ## Fora de escopo
 
 - O artigo sobre o check de Checkstyle (Issue no repositório do site, criada pela Leila).
-- Adotar as skills no `deployo-template-java` (fica para depois; esta spec só deixa possível).
+- Adotar as skills no `template-java` (fica para depois; esta spec só deixa possível).
 - Analisar o código do `jogo-acoes` com as skills (spec 05-068).
 
 ## Decisões em aberto

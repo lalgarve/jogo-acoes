@@ -35,14 +35,14 @@ estado atual deste projeto (status pré-produção e baseline Java), que não é
 
 | # | Seção / trecho (linhas) | Destino | O que fica na constitution | O que vai para fora |
 |---|---|---|---|---|
-| R01 | Introdução (1–14) | C + D `sdd.md` | O que o documento é e que é agnóstico de projeto (2–3 linhas) | A história da consolidação com `deployo-template-java` e `deployo-api-key` |
+| R01 | Introdução (1–14) | C + D `sdd.md` | O que o documento é e que é agnóstico de projeto (2–3 linhas) | A história da consolidação com o template, citando os repositórios pelos nomes atuais (`template-java` e `api-key`, antes `deployo-template-java` e `deployo-api-key`) |
 | R02 | Nota histórica (16–20) | D `sdd.md` | — | O texto inteiro |
 | R03 | Idioma (22–35) | C | Tabela e porquê, como está | — |
 | R04 | Status do sistema: pré-produção (37–58) | C + D `projeto.md` | Princípio: o status do sistema (pré-produção ou produção) é declarado, e ele decide se as specs precisam tratar migração de dado, compatibilidade de contrato e rollback | O status atual (pré-produção na Iteração 5), as quatro consequências com os exemplos (`NOT NULL`, `openapi.yaml`, Flyway) e o "quando isso muda" |
 | R05 | Nunca desviar de uma diretiva sem perguntar, regra (60–70) | C | Regra e "conferir antes de concluir que é impossível" | — |
 | R06 | Nunca desviar, "Por quê" (72–76) | C + CLAUDE.md | Porquê em uma frase | O caso das specs 05-057 a 05-060 (já está no `CLAUDE.md`) |
 | R07 | Adoção do spec-kit, parágrafo 1 (80–86) | C | `specs/NN-NNN-slug/` com `spec.md`, `plan.md` e `tasks.md` a partir de `templates/` | O histórico "desde a Iteração 1" |
-| R08 | Adoção do spec-kit, comparação com o template e tabela `iteracao-N` × `specs/` (88–100) | D `sdd.md` | — | O texto e a tabela |
+| R08 | Adoção do spec-kit, comparação com o template e tabela `iteracao-N` × `specs/` (88–100) | D `sdd.md` | — | O texto e a tabela, com `template-java` no lugar de `deployo-template-java` |
 | R09 | Adoção do spec-kit, granularidade `NN-NNN` (102–108) | C + S `nova-spec` | Uma linha: `NN` = iteração, `NNN` = sequência dentro dela | Como numerar e criar a pasta (já está em `specs/README.md`) |
 | R10 | Adoção do spec-kit, `.feature` como contrato de aceite (110–112) | C | Regra em uma linha | O caminho `app/src/test/resources/features` vai para `sdd.md` |
 | R11 | Nunca começar a implementar sem pedido explícito, regra (116–121) | C | Regra | — |
@@ -53,7 +53,7 @@ estado atual deste projeto (status pré-produção e baseline Java), que não é
 | R16 | Commits: tipos como labels de Issue (172–173) | C | Uma linha | — |
 | R17 | Commits: corpo da mensagem e exemplo real (175–206) | S `commit` | — | O texto inteiro |
 | R18 | Commits: pequenos e focados (208–209) | C | Uma linha | — |
-| R19 | Commits: enforcement por hook (211–223) | S `commit` | — | O texto inteiro, com o exemplo dos repositórios `deployo-*` |
+| R19 | Commits: enforcement por hook (211–223) | S `commit` | — | O texto inteiro, sem o exemplo dos repositórios `deployo-website` e `deployo-infra`, que estão inativos (o `jogo-acoes` não tem `.githooks/`) |
 | R20 | Branches e PRs: um branch por linha de trabalho, nunca direto no principal, uma PR por branch (227–231) | C | As três regras | — |
 | R21 | Branches e PRs: título e descrição em inglês (232–237) | C | Regra e porquê (merge commit) em duas linhas | O erro das primeiras PRs da Iteração 4/5 (já está no `CLAUDE.md`) |
 | R22 | Branches e PRs: reaproveitar o branch e continuidade entre sessões e ferramentas (238–248) | C | Regra em duas linhas | O detalhe de sessões e ferramentas vai para `procedimentos.md` |
@@ -65,8 +65,8 @@ estado atual deste projeto (status pré-produção e baseline Java), que não é
 | R28 | Issues: marcar a task como feita na mesma PR (280–284) | C | Regra e porquê em duas linhas | — |
 | R29 | Documentação viva por fase/iteração (286–302) | C | Os cinco itens, encurtados | — |
 | R30 | Documentação viva por feature (304–319) | C + S `nova-spec` | Os papéis de `spec.md`, `plan.md`, `tasks.md` e `contracts/` | Copiar os templates e a lista de arquivos de `templates/` |
-| R31 | Onde a documentação mora: as quatro categorias e o porquê (321–344) | C | As categorias e o porquê, encurtados, com `memory/processo/` acrescentado como lugar do detalhe de processo | — |
-| R32 | Onde a documentação mora: o site Hugo/Docsy, a tabela de caminhos e "novo documento nasce em `docs/context/`" (346–360) | D `documentacao.md` | — | O texto e a tabela |
+| R31 | Onde a documentação mora: as quatro categorias e o porquê (321–344) | C | As categorias e o porquê, encurtados, com `memory/processo/` acrescentado como lugar do detalhe de processo. A publicação é organizada à mão: a categoria diz o que pode ser publicado, não o que é publicado automaticamente | — |
+| R32 | Onde a documentação mora: o site Hugo/Docsy, a tabela de caminhos e "novo documento nasce em `docs/context/`" (346–360) | D `documentacao.md` + removido | — | A tabela de caminhos, com a coluna "Publicado?" trocada por "Pode ser publicado?", e a regra do novo documento em `docs/context/`. O exemplo do site sai: ele não publica mais `docs/` automaticamente |
 | R33 | Mermaid: validar a renderização de verdade (364–370) | C | Princípio | — |
 | R34 | Mermaid: exemplo do `mermaid-cli` e do Puppeteer (372–381) | S `validar-mermaid` | — | O texto inteiro |
 | R35 | Nomenclatura de ambientes: princípio (385–388) | C | Princípio | — |
@@ -101,10 +101,12 @@ estado atual deste projeto (status pré-produção e baseline Java), que não é
 | R64 | CI e cobertura: os cinco princípios (655–673) | C | Os princípios | — |
 | R65 | CI e cobertura: subseções "Java" e "Python" (675–688) | D `ci.md` | — | As duas subseções |
 
-Nenhuma regra é removida. Os únicos textos que saem sem ir para outro arquivo são o caso que
-motivou "Nunca desviar" (R06), o de "Nunca começar a implementar" (R12) e o das PRs em português
-(R21), porque já estão no `CLAUDE.md`, e a menção ao `tasks-template.md` (R58), que perde o
-sentido com a T006.
+Nenhuma regra é removida. Os únicos textos que saem sem ir para outro arquivo são:
+- o caso que motivou "Nunca desviar" (R06), o de "Nunca começar a implementar" (R12) e o das PRs
+  em português (R21), porque já estão no `CLAUDE.md`;
+- a menção ao `tasks-template.md` (R58), que perde o sentido com a T006;
+- o exemplo dos repositórios `deployo-website` e `deployo-infra` (R19), inativos;
+- o exemplo do site que publicava `docs/` (R32), que não publica mais automaticamente.
 
 ## Registro
 

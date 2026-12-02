@@ -63,6 +63,7 @@ Só análise; nenhum código muda. Não há `.feature`.
 
 ## Decisões em aberto
 
-1. **Onde fica o documento.** Proposta: `specs/05-068-.../analise.md`, fora da varredura do site.
-   Alternativa: `docs/`, publicado como material da disciplina.
+1. **Onde fica o documento.** Proposta: `specs/05-068-.../analise.md`, junto da spec.
+   Alternativa: `docs/`, como material que pode ser publicado (por exemplo, para a disciplina).
+   A publicação é organizada à mão, então o lugar não decide o que é publicado.
 2. **Quais skills da 05-067 entram** (depende da análise das referências).
