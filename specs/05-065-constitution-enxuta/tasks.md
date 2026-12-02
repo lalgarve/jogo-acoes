@@ -14,7 +14,7 @@ explícito"). Esta spec não tem código, então não tem fase vermelha.
 | ~~T001~~ | ~~Resolver as decisões em aberto da `spec.md` (local do detalhe; fronteira princípio × procedimento) num commit `decision:`~~ | — | | #217 |
 | ~~T002~~ | ~~Tabela de rastreio abaixo: cada seção e subseção atual → destino (C/D/S/removida), revisada pela Leila antes de mover qualquer texto~~ | T001 | | #217 |
 | ~~T003~~ | ~~Criar os arquivos de detalhe com o texto movido da constitution, sem reescrever regra~~ | T002 | | #217 |
-| T004 | Reescrever a constitution: princípio + porquê + link, sem exemplos do projeto | T003 | | #217 |
+| ~~T004~~ | ~~Reescrever a constitution: princípio + porquê + link, sem exemplos do projeto~~ | T003 | | #217 |
 | T005 | Enxugar o `CLAUDE.md`: só o já violado, com links, e o mapa "onde procurar o quê" | T004 | [P] | #217 |
 | T006 | Templates (`templates/*.md`) citam a regra pelo nome, sem copiar o texto | T004 | [P] | #217 |
 | T007 | Conferir links: buscar `constitution` e cada título de seção citado em `specs/`, `docs/`, `templates/`, `README.md` e `CLAUDE.md`; corrigir os quebrados. Registrar o comando e o resultado abaixo | T004–T006 | | #217 |
@@ -121,3 +121,10 @@ Nenhuma regra é removida. Os únicos textos que saem sem ir para outro arquivo 
   constitution", frases que começavam no meio, rótulos repetidos). Acréscimos: a linha
   `memory/processo/*.md` na tabela de `documentacao.md` e a nota de que a publicação é manual.
   A constitution ainda não mudou: até a T004, o texto existe nos dois lugares.
+- **T004** (2026-12-02): `memory/constitution.md` reescrita com os trechos C da tabela: princípio,
+  porquê e link para `memory/processo/*.md`. Passou de 688 para 320 linhas (`wc -l`), acima das
+  ~200 previstas: as tabelas de idioma, commits e Issues e as listas de módulos/serviços ficaram
+  inteiras, porque a regra não pode mudar. Os títulos de seção `##` são os mesmos de antes
+  (`diff` dos títulos sem diferença); as subseções `### Corpo da mensagem`, `### Enforcement`,
+  `### Java` e `### Python` saíram com o texto para `procedimentos.md` e `ci.md`, o que a T007
+  confere nas referências. Todos os links para `processo/` apontam para arquivos existentes.
