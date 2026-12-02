@@ -55,7 +55,7 @@ Novo repositório; não há `.feature` neste.
    versão em inglês. Uma checagem na CI do repositório falha se uma skill não tem o par, e toda
    mudança atualiza as duas no mesmo commit.
 5. **Check de Checkstyle de given/when/then**, como módulo Java com testes próprios, publicado
-   como artefato Maven que o `jogo-acoes` consome (spec 05-071).
+   no Maven Central como artefato que o `jogo-acoes` consome (spec 05-071).
 6. **Distribuição como plugin/marketplace do Claude Code**, com versão; cada projeto fixa a
    versão que usa.
 7. **Atribuição** das fontes adaptadas, conforme a licença de cada uma.
@@ -74,16 +74,15 @@ Novo repositório; não há `.feature` neste.
 
 ## Decisões em aberto
 
-1. **Como publicar o check de Checkstyle**: Maven Central (como a lib `api-key`, spec 05-062),
-   GitHub Packages ou JitPack.
-2. **Nome do arquivo em inglês** dentro da pasta da skill (ex.: `SKILL.en.md`), sabendo que o
-   Claude Code carrega o `SKILL.md`.
-3. **A constitution agnóstica entra como skill, como arquivo referenciado, ou os dois.**
-4. **Licença do `dev-process`.** O repositório foi criado sem `LICENSE`, e sem ela ninguém pode
+1. **Licença do `dev-process`.** O repositório foi criado sem `LICENSE`, e sem ela ninguém pode
    reutilizar o conteúdo, mesmo público. A licença tem que ser compatível com a das fontes
    adaptadas (requisito 7), ainda a conferir na análise das referências do `plan.md`. Candidatas
    comuns para skills e para uma lib Maven: MIT ou Apache-2.0.
 
-Resolvida pela Leila em 2026-12-02 e registrada no `plan.md`: o repositório se chama
-`dev-process` e é público. Criado pela Leila em 2026-12-02:
-<https://github.com/lalgarve/dev-process> (só `README.md` e `.gitignore`).
+Resolvidas pela Leila em 2026-12-02 e registradas no `plan.md`:
+
+- **Repositório:** `dev-process`, público. Criado pela Leila em 2026-12-02:
+  <https://github.com/lalgarve/dev-process> (só `README.md` e `.gitignore`).
+- **Publicação do check de Checkstyle:** Maven Central, como a lib `api-key` (spec 05-062).
+- **Nome do arquivo em inglês:** `SKILL.en.md`, na mesma pasta do `SKILL.md`.
+- **Constitution agnóstica:** entra como arquivo referenciado e como skill.
