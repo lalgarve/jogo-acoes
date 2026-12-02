@@ -12,8 +12,8 @@ explícito"). Esta spec não tem código, então não tem fase vermelha.
 | ID | Descrição | Depende de | Paralelizável | Issue |
 |---|---|---|---|---|
 | ~~T001~~ | ~~Resolver as decisões em aberto da `spec.md` (local do detalhe; fronteira princípio × procedimento) num commit `decision:`~~ | — | | #217 |
-| T002 | Tabela de rastreio abaixo: cada seção e subseção atual → destino (C/D/S/removida), revisada pela Leila antes de mover qualquer texto | T001 | | #217 |
-| T003 | Criar os arquivos de detalhe com o texto movido da constitution, sem reescrever regra | T002 | | #217 |
+| ~~T002~~ | ~~Tabela de rastreio abaixo: cada seção e subseção atual → destino (C/D/S/removida), revisada pela Leila antes de mover qualquer texto~~ | T001 | | #217 |
+| ~~T003~~ | ~~Criar os arquivos de detalhe com o texto movido da constitution, sem reescrever regra~~ | T002 | | #217 |
 | T004 | Reescrever a constitution: princípio + porquê + link, sem exemplos do projeto | T003 | | #217 |
 | T005 | Enxugar o `CLAUDE.md`: só o já violado, com links, e o mapa "onde procurar o quê" | T004 | [P] | #217 |
 | T006 | Templates (`templates/*.md`) citam a regra pelo nome, sem copiar o texto | T004 | [P] | #217 |
@@ -110,4 +110,14 @@ Nenhuma regra é removida. Os únicos textos que saem sem ir para outro arquivo 
 
 ## Registro
 
-<comandos rodados e resultados>
+- **T002** (2026-12-02): tabela revisada pela Leila. Ajustes da revisão: nomes atuais dos
+  repositórios (`template-java`, `api-key`), exemplo do hook sem os repositórios inativos
+  `deployo-website` e `deployo-infra`, e o exemplo do site que publicava `docs/` retirado, porque
+  a publicação passou a ser organizada à mão.
+- **T003** (2026-12-02): criados os dez arquivos de `memory/processo/` (`sdd.md`, `projeto.md`,
+  `documentacao.md`, `ambientes.md`, `ambiente-de-teste.md`, `banco-de-dados.md`, `servicos.md`,
+  `ci.md`, `issues.md`, `procedimentos.md`), com o texto dos trechos D e S da tabela. Mudanças
+  de redação só para o texto fazer sentido fora da constitution ("este arquivo" virou "a
+  constitution", frases que começavam no meio, rótulos repetidos). Acréscimos: a linha
+  `memory/processo/*.md` na tabela de `documentacao.md` e a nota de que a publicação é manual.
+  A constitution ainda não mudou: até a T004, o texto existe nos dois lugares.
