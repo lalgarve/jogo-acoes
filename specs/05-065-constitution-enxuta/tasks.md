@@ -15,7 +15,7 @@ explícito"). Esta spec não tem código, então não tem fase vermelha.
 | ~~T002~~ | ~~Tabela de rastreio abaixo: cada seção e subseção atual → destino (C/D/S/removida), revisada pela Leila antes de mover qualquer texto~~ | T001 | | #217 |
 | ~~T003~~ | ~~Criar os arquivos de detalhe com o texto movido da constitution, sem reescrever regra~~ | T002 | | #217 |
 | ~~T004~~ | ~~Reescrever a constitution: princípio + porquê + link, sem exemplos do projeto~~ | T003 | | #217 |
-| T005 | Enxugar o `CLAUDE.md`: só o já violado, com links, e o mapa "onde procurar o quê" | T004 | [P] | #217 |
+| ~~T005~~ | ~~Enxugar o `CLAUDE.md`: só o já violado, com links, e o mapa "onde procurar o quê"~~ | T004 | [P] | #217 |
 | T006 | Templates (`templates/*.md`) citam a regra pelo nome, sem copiar o texto | T004 | [P] | #217 |
 | T007 | Conferir links: buscar `constitution` e cada título de seção citado em `specs/`, `docs/`, `templates/`, `README.md` e `CLAUDE.md`; corrigir os quebrados. Registrar o comando e o resultado abaixo | T004–T006 | | #217 |
 | T008 | Conferir a tabela da T002 de ponta a ponta: cada regra antiga encontrada no lugar novo. Registrar abaixo | T007 | | #217 |
@@ -128,3 +128,11 @@ Nenhuma regra é removida. Os únicos textos que saem sem ir para outro arquivo 
   (`diff` dos títulos sem diferença); as subseções `### Corpo da mensagem`, `### Enforcement`,
   `### Java` e `### Python` saíram com o texto para `procedimentos.md` e `ci.md`, o que a T007
   confere nas referências. Todos os links para `processo/` apontam para arquivos existentes.
+- **T005** (2026-12-02): `CLAUDE.md` passou de 141 para 77 linhas (`wc -l`). Ficaram as regras já
+  violadas, cada uma com o caso que a motivou e o nome da seção da constitution: idioma, nunca
+  implementar sem pedido, nunca desviar (com a fase vermelha), nunca abrir PR (com a exceção da
+  Issue-épico e o `settings.json`) e código de teste fora da aplicação (Issues #84/#87). Ficaram
+  também a seção da sessão de nuvem, que não existe na constitution, e o mapa "onde procurar o
+  quê", agora com `memory/processo/`. Saíram, por repetirem a constitution sem caso de violação
+  registrado: "Baseline Java e upgrades de LTS" e a lista "Lembretes rápidos de convenção"
+  (commit, branch, Issue-épico, testes, exceções, verificação manual, banco, serviços).
