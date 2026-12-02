@@ -7,7 +7,7 @@
 ## Resumo
 
 Última da sequência: vem depois da refatoração (spec
-[05-070](../05-070-refatoracao-guiada-pela-analise/spec.md)), que já deixa os testes separados no
+[05-069](../05-069-refatoracao-guiada-pela-analise/spec.md)), que já deixa os testes separados no
 build, e monta a CI sobre o código já refatorado (decisão da Leila, 2026-12-02).
 
 A CI passa a ter dois níveis. PRs para `development` rodam a verificação rápida: unidade em
@@ -34,7 +34,7 @@ Mudança de CI e de processo; não há `.feature`.
 
 1. **Pipeline de `development`** (PR com base `development`):
    - compilação e `mvn test` (unidade, Mockito, ArchUnit) em todos os módulos;
-   - JPA e integração (`*IT`, separados na spec 05-070) **só dos módulos tocados** pelo PR, com a infraestrutura que cada um precisa;
+   - JPA e integração (`*IT`, separados na spec 05-069) **só dos módulos tocados** pelo PR, com a infraestrutura que cada um precisa;
    - cobertura de código novo pelo `diff-cover` sobre o XML do JaCoCo, com piso próprio;
    - comentário de cobertura na PR, como hoje.
 2. **Pipeline de `master`** (PR com base `master`):
@@ -49,7 +49,7 @@ Mudança de CI e de processo; não há `.feature`.
 4. **Verification loop**, em camadas, da mais barata para a mais cara:
    1. compilação + `mvn test` do módulo tocado;
    2. `*IT` do módulo tocado, com a infraestrutura de pé;
-   3. conferência contra o plano: `check-tests-md.sh` (spec 05-070, se aprovado na análise),
+   3. conferência contra o plano: `check-tests-md.sh` (spec 05-069, se aprovado na análise),
       cada linha do `tests.md` verde, constitution respeitada (idioma, commit `test:` antes do `feat:`/`fix:`);
    4. autorrevisão do diff (`/code-review`);
    5. verificação manual, quando a spec tiver.
@@ -70,9 +70,10 @@ Mudança de CI e de processo; não há `.feature`.
 
 ## Fora de escopo
 
+- A CI do repositório do e-mail: adota o mesmo modelo, com spec no próprio repositório.
 - O `tests.md` e as convenções de teste (spec 05-066).
 - Renomes, separação de unidade e integração no build e demais mudanças de teste (refatoração,
-  spec 05-070).
+  spec 05-069).
 - O código do check de given/when/then (spec 05-067). Até ele existir, o Checkstyle roda só com
   as regras padrão escolhidas.
 - Deploy.
@@ -84,7 +85,7 @@ Mudança de CI e de processo; não há `.feature`.
    reportar nas primeiras semanas).
 3. **Regras padrão do Checkstyle** (Google, Sun ou um conjunto mínimo próprio) e se começa como
    aviso (proposta: conjunto mínimo, como aviso, virando erro depois).
-4. **Dependência entre módulos no "módulo tocado".** Um PR que toca só o `app` precisa do
-   `email-service` de pé para os `*IT` do `app`. Proposta: o job do `app` sobe o `email-service`
-   como hoje, mas não roda os testes dele.
+4. **Dependência de serviço no "módulo tocado".** Depois da spec 05-070, os `*IT` do `app`
+   precisam do `email-service` como imagem publicada. Proposta: o job do `app` sobe a imagem
+   com versão fixa.
 5. **Onde o histórico do PIT fica guardado** (cache do Actions por branch, ou artefato).

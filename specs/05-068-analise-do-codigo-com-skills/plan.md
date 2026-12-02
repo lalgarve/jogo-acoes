@@ -4,7 +4,8 @@ Traduz `spec.md` em decisões técnicas. Valida contra `memory/constitution.md`.
 
 ## Contexto técnico
 
-- Depende da spec 05-067 (skills disponíveis e versão fixada no `jogo-acoes`).
+- Depende da spec 05-067 (skills disponíveis). As skills são usadas a partir do repositório de
+  skills, sem instalar nada no `jogo-acoes`: a instalação do plugin é feita depois, na spec 05-069.
 - Regras já automatizadas por ArchUnit em `app` e `email-service` (camadas, ciclos, isolamento de
   repositories, fronteira entre serviços): achados que elas já cobririam não se repetem.
 
@@ -12,8 +13,8 @@ Traduz `spec.md` em decisões técnicas. Valida contra `memory/constitution.md`.
 
 | Pergunta | Decisão | Status | Raciocínio |
 |---|---|---|---|
-| Classificação de cada achado | Severidade, esforço, decisão fazer / adiar / não fazer com motivo | resolvida (proposta aceita em 2026-12-01) | Torna rastreável o "não precisa seguir 100%" da 05-070 |
-| Escopo inclui o e-mail? | Sim na análise; onde o e-mail é refatorado depende da ordem entre a refatoração e o repositório do e-mail | em aberto (a ordem foi sugestão da sessão em 2026-12-01, não decisão da Leila) | — |
+| Classificação de cada achado | Severidade, esforço, decisão fazer / adiar / não fazer com motivo | resolvida (proposta aceita em 2026-12-01) | Torna rastreável o "não precisa seguir 100%" da 05-069 |
+| Escopo inclui o e-mail? | Sim; refatorado na 05-069, antes de ir para o repositório próprio (05-070) | resolvida (Leila, 2026-12-02) | — |
 | Critérios por skill | <preencher quando a 05-067 fechar a lista> | em aberto | — |
 | Local do documento | Ver `spec.md` | em aberto | — |
 

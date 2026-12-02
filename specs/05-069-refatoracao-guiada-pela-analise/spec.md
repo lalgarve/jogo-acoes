@@ -25,13 +25,14 @@ achado que exija mudar comportamento sai desta spec e vira spec própria.
 
 ## Requisitos funcionais
 
-1. **Uma task por achado "fazer"** de `app` e `config-server`, citando o identificador do
+1. **Uma task por achado "fazer"** de qualquer módulo, citando o identificador do
    `analise.md`.
 2. **Achado adiado durante a refatoração** (mudança maior que o previsto): a sessão **para e
    pergunta** antes de adiar (constitution, "Nunca desviar de uma diretiva sem perguntar"); com
    o aval da Leila, o `analise.md` é atualizado com o motivo e vira Issue.
-3. **Testes separados no build**, pré-requisito da CI em dois níveis (spec [05-071](../05-071-ci-em-dois-niveis/spec.md)), conforme o que a
-   análise da 05-068 marcar como "fazer" (adiados pela spec
+3. **Testes separados no build**, pré-requisito da CI em dois níveis (spec
+   [05-071](../05-071-ci-em-dois-niveis/spec.md)), conforme o que a análise da 05-068 marcar
+   como "fazer" (adiados pela spec
    [05-066](../05-066-processo-de-testes/spec.md)):
    - renomear as classes de teste fora da convenção, em commit só de rename;
    - unidade no surefire (`mvn test`, sem infraestrutura) e o resto no failsafe (`*IT`), ou a
@@ -42,10 +43,17 @@ achado que exija mudar comportamento sai desta spec e vira spec própria.
    O número de testes executados por `mvn verify` e a cobertura não diminuem com a separação
    (antes e depois no `Registro`).
 4. **Demais mudanças de teste adiadas pela spec 05-066** (conversão dos testes existentes para
-   given/when/then, Mockito trocado por dependência real) entram aqui só se a análise as marcar
+   given/when/then, Mockito trocado por dependência real, `ArchitectureTest` da `email-lambda`
+   como `@QuarkusTest`) entram aqui só se a análise as marcar
    como "fazer", como qualquer outro achado.
-5. **Achados do e-mail** ficam para o repositório do serviço de e-mail (spec
-   [05-069](../05-069-repositorio-do-servico-de-email/spec.md)).
+5. **Todos os módulos**, incluindo `email-service` e `email-lambda`: a refatoração acontece antes
+   de o e-mail ir para o repositório próprio (spec
+   [05-070](../05-070-repositorio-do-servico-de-email/spec.md)), que recebe o código já
+   refatorado e com os testes separados no build.
+6. **Plugin de skills no `jogo-acoes`**: instalado com versão fixa, e a constitution passa a
+   referenciar a versão do repositório de skills (spec
+   [05-067](../05-067-repositorio-de-skills/spec.md)). É a primeira modificação depois da
+   análise, não antes.
 
 ## Requisitos não-funcionais
 
@@ -55,7 +63,7 @@ achado que exija mudar comportamento sai desta spec e vira spec própria.
 ## Fora de escopo
 
 - Achados "adiar" e "não fazer".
-- O código do e-mail.
+- Mover o e-mail para outro repositório (spec 05-070).
 
 ## Decisões em aberto
 

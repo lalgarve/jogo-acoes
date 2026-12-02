@@ -3,7 +3,7 @@
 Quebra `plan.md` em tarefas pequenas, ordenadas, prontas para virar Issues (ver
 "Rastreamento de trabalho via Issues" em `memory/constitution.md`).
 
-Depende da refatoração (spec 05-070), que deixa os testes separados no build. Nenhuma task começa sem pedido explícito.
+Depende da refatoração (spec 05-069), que deixa os testes separados no build. Nenhuma task começa sem pedido explícito.
 
 | ID | Descrição | Depende de | Paralelizável | Issue |
 |---|---|---|---|---|

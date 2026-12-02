@@ -9,7 +9,7 @@
 Analisa o código do `jogo-acoes` com as skills adotadas na spec
 [05-067](../05-067-repositorio-de-skills/spec.md) (DDD, Spring Boot, Gherkin e as de processo) e
 produz um documento de achados, incluindo uma análise detalhada das classes de teste. Cada
-achado sai com severidade, esforço e decisão. O documento é a referência da refatoração (spec [05-070](../05-070-refatoracao-guiada-pela-analise/spec.md)).
+achado sai com severidade, esforço e decisão. O documento é a referência da refatoração (spec [05-069](../05-069-refatoracao-guiada-pela-analise/spec.md)).
 
 ## Motivação
 
@@ -26,8 +26,9 @@ Só análise; nenhum código muda. Não há `.feature`.
 1. **Critérios definidos antes da análise**, no `plan.md`: quais skills, quais módulos, quais
    perguntas cada skill responde.
 2. **Escopo:** `app`, `email-service`, `email-lambda`, `config-server`, os `.feature` e os testes.
-   O e-mail é analisado aqui, mas refatorado no repositório novo (spec
-   [05-069](../05-069-repositorio-do-servico-de-email/spec.md)).
+   O e-mail é analisado e refatorado (spec
+   [05-069](../05-069-refatoracao-guiada-pela-analise/spec.md)) antes de ir para o repositório
+   próprio (spec [05-070](../05-070-repositorio-do-servico-de-email/spec.md)).
 3. **Documento de achados** (`analise.md` nesta pasta). Cada achado tem:
    - identificador, módulo, local (`Classe` ou arquivo);
    - descrição e qual skill/critério o aponta;
@@ -48,7 +49,7 @@ Só análise; nenhum código muda. Não há `.feature`.
    - conversão dos testes existentes para given/when/then;
    - `ArchitectureTest` da `email-lambda` como `@QuarkusTest`.
 5. **Decisão da Leila.** A sessão propõe a decisão; a Leila confirma. Achado "adiar" vira Issue
-   na spec 05-070.
+   na spec 05-069.
 
 ## Requisitos não-funcionais
 
@@ -57,7 +58,7 @@ Só análise; nenhum código muda. Não há `.feature`.
 
 ## Fora de escopo
 
-- Mudar código (spec 05-070).
+- Mudar código (spec 05-069).
 - Analisar `blackbox-tests/` em profundidade (só o necessário para os `.feature`).
 
 ## Decisões em aberto

@@ -91,7 +91,7 @@ Mudança só de documentação de processo; não há `.feature`.
 
 A análise da 05-068 avalia esses pontos com o levantamento acima como ponto de partida, e o que
 for decidido como "fazer" é implementado depois dela, na refatoração (spec
-[05-070](../05-070-refatoracao-guiada-pela-analise/spec.md)).
+[05-069](../05-069-refatoracao-guiada-pela-analise/spec.md)).
 
 ## Decisões em aberto
 

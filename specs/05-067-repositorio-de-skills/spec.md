@@ -44,7 +44,9 @@ Novo repositório; não há `.feature` neste.
    `validar-mermaid`, e a skill do verification loop (spec
    [05-071](../05-071-ci-em-dois-niveis/spec.md)), que chama o script do projeto.
 3. **Constitution agnóstica** no repositório de skills. O `jogo-acoes` passa a referenciar a
-   versão dela e mantém só o que é deste projeto.
+   versão dela e manter só o que é deste projeto na spec
+   [05-069](../05-069-refatoracao-guiada-pela-analise/spec.md), depois da análise: esta spec não
+   modifica o `jogo-acoes`.
 4. **Duas línguas.** Cada skill tem a versão em português (principal) com um link no topo para a
    versão em inglês. Uma checagem na CI do repositório falha se uma skill não tem o par, e toda
    mudança atualiza as duas no mesmo commit.

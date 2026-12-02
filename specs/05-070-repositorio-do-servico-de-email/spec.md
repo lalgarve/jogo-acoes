@@ -48,8 +48,9 @@ passando contra a imagem publicada.
 
 ## Fora de escopo
 
-- Refatorar o código do e-mail (fica no repositório novo, a partir dos achados da spec
-  [05-068](../05-068-analise-do-codigo-com-skills/spec.md)).
+- Refatorar o código do e-mail: já feito antes, na spec
+  [05-069](../05-069-refatoracao-guiada-pela-analise/spec.md); esta spec move o código já
+  refatorado, com os testes separados no build.
 - Mudar o contrato.
 
 ## Decisões em aberto

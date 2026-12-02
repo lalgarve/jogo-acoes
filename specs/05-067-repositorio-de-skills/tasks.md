@@ -16,7 +16,6 @@ código do check).
 | T005 | Skills do processo, uma por commit, pt + en | T002, T003, 05-065 | | — |
 | T006 | Skill do verification loop, chamando o script da spec 05-071 | T005, 05-071 | | — |
 | T007 | Check de Checkstyle: testes com arquivos de exemplo (vermelho), depois o check; publicação | T001, T003 | [P] | — |
-| T008 | `jogo-acoes`: instalar o plugin com versão fixa e apontar a constitution para a versão do repositório | T004–T006 | | — |
 
 ## Registro
 
