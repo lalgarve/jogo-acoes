@@ -8,9 +8,10 @@ o texto fica aqui. A obrigação de cada um continua na constitution: aqui está
 ## Nova spec (skill `nova-spec`)
 
 - Cada feature nasce a partir de `templates/` (`spec-template.md`, `plan-template.md`,
-  `tasks-template.md`, `data-model-template.md`, `contracts-template.md`) — copiar o
-  template para `specs/NN-NNN-slug/` (`NN` = iteração, `NNN` = sequência dentro dela), não
-  escrever do zero.
+  `tests-template.md`, `tasks-template.md`, `data-model-template.md`,
+  `contracts-template.md`) — copiar o template para `specs/NN-NNN-slug/` (`NN` = iteração,
+  `NNN` = sequência dentro dela), não escrever do zero. O `tests.md` só existe se a spec tiver
+  código testável.
 
 A numeração `NN-NNN` e a estrutura de cada pasta estão em `specs/README.md`.
 

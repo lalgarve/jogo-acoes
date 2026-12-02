@@ -14,7 +14,7 @@ ver `plan.md`).
 |---|---|---|---|---|
 | ~~T001~~ | ~~Resolver a decisão em aberto da `spec.md` num commit `decision:`~~ | — | | #219 |
 | ~~T002~~ | ~~`templates/tests-template.md`~~ | T001 | | #219 |
-| T003 | `plan-template.md`, `tasks-template.md` e `specs/README.md` apontando para o `tests.md` | T002 | | #219 |
+| ~~T003~~ | ~~`plan-template.md`, `tasks-template.md` e `specs/README.md` apontando para o `tests.md`~~ | T002 | | #219 |
 | T004 | Constitution, seção de testes: `tests.md`, categorias de teste, given/when/then, critério para mock (no formato da spec 05-065) | T001 | [P] | #219 |
 | T005 | Conferir que só `memory/`, `templates/` e `specs/` mudaram (`git diff --stat origin/development`); registrar abaixo | T002–T004 | | #219 |
 
@@ -29,3 +29,11 @@ ver `plan.md`).
   duas tabelas. O template diz quando o arquivo é dispensado (decisão da T001). A coluna
   "Categoria" cita as categorias da constitution sem nome de seção: a seção nasce na T004, e o
   template passa a citá-la pelo nome quando ela existir.
+- 2026-12-02, T003:
+  - `plan-template.md`: seção "Testes" apontando para o `tests.md`.
+  - `tasks-template.md`: a task do critério de exceções virou a conferência do `tests.md` (todas
+    as linhas verdes, caminhos de erro incluídos); os testes de cada task são os do `tests.md`;
+    spec sem código testável diz isso acima da tabela.
+  - `specs/README.md`: `tests.md` na árvore da pasta.
+  - Fora da lista da task, pela mesma razão: `memory/processo/procedimentos.md`, "Nova spec",
+    passa a listar o `tests-template.md`.
