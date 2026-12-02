@@ -11,14 +11,15 @@ arquivo e dizer isso no `tasks.md`.
 
 | Requisito / caminho de erro | Categoria | Teste | Status |
 |---|---|---|---|
-| R1: <requisito do `spec.md`> | <unidade / JPA / integração / aceitação / black-box> | `<Classe>#<método>` | planejado |
+| R1: <requisito do `spec.md`> | <unidade / persistência / integração / aceitação / black-box> | `<Classe>#<método>` | planejado |
 | R2: <requisito do `spec.md`> | aceitação | `<arquivo>.feature`: "<nome do cenário>" | planejado |
 | E1: <caminho de erro, da seção abaixo> | <categoria> | `<Classe>#<método>` | planejado |
 
 - **Requisito / caminho de erro:** `R<n>` é o requisito funcional `n` do `spec.md`; `E<n>` é um
   item de "Caminhos de erro previstos". Um requisito pode ter mais de uma linha.
-- **Categoria:** uma das categorias de teste da constitution, com a infraestrutura que cada uma
-  pode usar.
+- **Categoria:** constitution, "Categorias de teste" (o que cada uma pode usar de
+  infraestrutura). Teste com mock segue "Critério para mock"; a estrutura dentro do teste segue
+  "Estrutura do teste: given/when/then".
 - **Teste:** `Classe#método` para JUnit; arquivo `.feature` e nome do cenário para Cucumber e
   black-box.
 - **Status:** `planejado` → `vermelho` → `verde`.

@@ -15,7 +15,7 @@ ver `plan.md`).
 | ~~T001~~ | ~~Resolver a decisão em aberto da `spec.md` num commit `decision:`~~ | — | | #219 |
 | ~~T002~~ | ~~`templates/tests-template.md`~~ | T001 | | #219 |
 | ~~T003~~ | ~~`plan-template.md`, `tasks-template.md` e `specs/README.md` apontando para o `tests.md`~~ | T002 | | #219 |
-| T004 | Constitution, seção de testes: `tests.md`, categorias de teste, given/when/then, critério para mock (no formato da spec 05-065) | T001 | [P] | #219 |
+| ~~T004~~ | ~~Constitution, seção de testes: `tests.md`, categorias de teste, given/when/then, critério para mock (no formato da spec 05-065)~~ | T001 | [P] | #219 |
 | T005 | Conferir que só `memory/`, `templates/` e `specs/` mudaram (`git diff --stat origin/development`); registrar abaixo | T002–T004 | | #219 |
 
 ## Registro
@@ -37,3 +37,15 @@ ver `plan.md`).
   - `specs/README.md`: `tests.md` na árvore da pasta.
   - Fora da lista da task, pela mesma razão: `memory/processo/procedimentos.md`, "Nova spec",
     passa a listar o `tests-template.md`.
+- 2026-12-02, T004: constitution com 397 linhas (eram 338).
+  - "Documentação viva por feature": item `tests.md` (requisitos 1 e 2 da spec, com o porquê).
+  - Seções novas: "Categorias de teste" (unidade, persistência (JPA), integração, aceitação,
+    black-box), "Estrutura do teste: given/when/then" e "Critério para mock" (logo depois de
+    "Testes: preferir real a fake", que ele detalha).
+  - "Critério de aceite: exceções…": os caminhos de erro são planejados no `tests.md`.
+  - `memory/processo/ambiente-de-teste.md`: tabela "Categorias de teste neste projeto" (anotação
+    e infraestrutura de cada categoria) e os desvios do levantamento, encaminhados à 05-068.
+  - `templates/tests-template.md`: a coluna "Categoria" cita as seções novas pelo nome (pendência
+    da T002) e usa "persistência" no lugar de "JPA".
+  - A conferência dos títulos citados (`chk.py`, da spec 05-065) dá o mesmo resultado de antes:
+    nenhuma referência nova quebrada.
