@@ -1,7 +1,7 @@
 # Spec: constitution enxuta
 
 **Status:** aprovada (Leila, 2026-12-02)
-**Issue:** —
+**Issue:** [#217](https://github.com/lalgarve/jogo-acoes/issues/217)
 **Iteração:** iteration-5
 
 ## Resumo
