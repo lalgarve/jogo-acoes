@@ -13,7 +13,7 @@ Traduz `spec.md` em decisões técnicas. Valida contra `memory/constitution.md`.
 
 | Pergunta | Decisão | Status | Raciocínio |
 |---|---|---|---|
-| Ordem em relação à refatoração | Antes da 05-071 | resolvida (Leila, 2026-12-01) | Evita refatorar o e-mail e depois movê-lo |
+| Ordem em relação à refatoração | Antes da 05-070 | resolvida (Leila, 2026-12-01) | Evita refatorar o e-mail e depois movê-lo |
 | Incluir a Lambda | Sim, junto com o `email-service` | resolvida (Leila, 2026-12-01) | É parte do mesmo serviço |
 | Preservar histórico | `git filter-repo` nos diretórios do e-mail | proposta | Mantém blame e commits das specs |
 | Registry da imagem | GHCR | proposta | Mesmo provedor do código, sem conta nova |

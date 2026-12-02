@@ -12,7 +12,7 @@ Traduz `spec.md` em decisões técnicas. Valida contra `memory/constitution.md`.
 
 | Pergunta | Decisão | Status | Raciocínio |
 |---|---|---|---|
-| Classificação de cada achado | Severidade, esforço, decisão fazer / adiar / não fazer com motivo | resolvida (proposta aceita em 2026-12-01) | Torna rastreável o "não precisa seguir 100%" da 05-071 |
+| Classificação de cada achado | Severidade, esforço, decisão fazer / adiar / não fazer com motivo | resolvida (proposta aceita em 2026-12-01) | Torna rastreável o "não precisa seguir 100%" da 05-070 |
 | Escopo inclui o e-mail? | Sim na análise; a refatoração do e-mail fica no repositório novo | resolvida (Leila, 2026-12-01, trocando a ordem da 070 e da 071) | Evita refatorar e mover |
 | Critérios por skill | <preencher quando a 05-067 fechar a lista> | em aberto | — |
 | Local do documento | Ver `spec.md` | em aberto | — |

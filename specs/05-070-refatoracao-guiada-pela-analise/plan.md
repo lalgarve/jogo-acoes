@@ -5,16 +5,18 @@ Traduz `spec.md` em decisões técnicas. Valida contra `memory/constitution.md`.
 ## Contexto técnico
 
 - Entrada: `specs/05-068-analise-do-codigo-com-skills/analise.md`.
-- Rede de segurança: separação unidade × integração e CI em dois níveis com PIT e
-  `diff-cover` (05-069).
-- Depois da 05-070, o reator do `jogo-acoes` não tem mais os módulos do e-mail.
+- Rede de segurança: a suíte atual e o piso do JaCoCo. A CI em dois níveis (PIT, `diff-cover`)
+  vem depois, na spec 05-071.
+- Depois da 05-069, o reator do `jogo-acoes` não tem mais os módulos do e-mail.
 
 ## Decisões de arquitetura
 
 | Pergunta | Decisão | Status | Raciocínio |
 |---|---|---|---|
 | Seguir a análise 100%? | Não; adiar o que for grande demais, com motivo e Issue | resolvida (Leila, 2026-12-01) | — |
-| Ordem em relação ao repositório do e-mail | Depois da 05-070 | resolvida (Leila, 2026-12-01) | — |
+| Ordem em relação ao repositório do e-mail | Depois da 05-069 | resolvida (Leila, 2026-12-01) | — |
+| Ordem em relação à CI em dois níveis | Antes da 05-071 | resolvida (Leila, 2026-12-02) | A CI é montada sobre o código já refatorado |
+| Separação dos testes no build | Primeira parte desta spec (requisito 3), antes dos achados de código | proposta | Os achados seguintes já rodam com `mvn test` rápido |
 | Ordem das tasks | Severidade alta primeiro; esforço P antes de G dentro da mesma severidade | proposta | Ganho cedo, risco controlado |
 | Limite para adiar | Ver `spec.md` | em aberto | — |
 

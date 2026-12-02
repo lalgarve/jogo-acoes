@@ -75,7 +75,7 @@ Mudança só de documentação de processo; não há `.feature`.
 ## Fora de escopo
 
 - Criar as skills e o repositório delas (spec 05-067).
-- Regras novas de teste e de CI (specs 05-066 e 05-069).
+- Regras novas de teste e de CI (specs 05-066 e 05-071).
 - Reescrever `docs/context/iteracao-2.md` a `iteracao-5.md`.
 
 ## Decisões em aberto

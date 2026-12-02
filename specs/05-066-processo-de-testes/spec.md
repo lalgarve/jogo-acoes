@@ -72,7 +72,7 @@ Mudança só de documentação de processo; não há `.feature`.
    aplica a regras ArchUnit nem a steps do Cucumber. Vale para teste escrito a partir da
    aprovação desta spec. A verificação automática (check de Checkstyle) é da spec
    [05-067](../05-067-repositorio-de-skills/spec.md), ligada na CI pela
-   [05-069](../05-069-ci-em-dois-niveis/spec.md).
+   [05-071](../05-071-ci-em-dois-niveis/spec.md).
 6. **Critério para mock** escrito na constitution: quando Mockito é aceitável e quando o teste
    deve usar a dependência real.
 
@@ -90,9 +90,8 @@ Mudança só de documentação de processo; não há `.feature`.
 - O `ArchitectureTest` da `email-lambda` como `@QuarkusTest`.
 
 A análise da 05-068 avalia esses pontos com o levantamento acima como ponto de partida, e o que
-for decidido como "fazer" é implementado depois dela: renomes, separação no build, regra
-ArchUnit e script na spec [05-069](../05-069-ci-em-dois-niveis/spec.md); o resto na refatoração
-(spec [05-071](../05-071-refatoracao-guiada-pela-analise/spec.md)).
+for decidido como "fazer" é implementado depois dela, na refatoração (spec
+[05-070](../05-070-refatoracao-guiada-pela-analise/spec.md)).
 
 ## Decisões em aberto
 

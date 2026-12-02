@@ -31,7 +31,8 @@ passando contra a imagem publicada.
 3. **Contrato `docs/openapi-email-service.yaml`** passa a ser do repositório novo. O `app` gera o
    cliente Feign a partir de uma versão fixa dele (decisão em aberto 2).
 4. **Infraestrutura de cada lado:** o repositório novo tem o próprio `docker-compose`, a própria
-   CI (nos dois níveis da spec [05-069](../05-069-ci-em-dois-niveis/spec.md)) e a própria
+   CI (a atual, replicada; os dois níveis da spec
+   [05-071](../05-071-ci-em-dois-niveis/spec.md) chegam depois) e a própria
    constitution (a do repositório de skills, spec
    [05-067](../05-067-repositorio-de-skills/spec.md)).
 5. **Nada do e-mail fica para trás no `jogo-acoes`:** módulos removidos do reator Maven, CI sem

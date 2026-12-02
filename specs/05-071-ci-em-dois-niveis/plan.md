@@ -6,8 +6,8 @@ Traduz `spec.md` em decisões técnicas. Valida contra `memory/constitution.md`.
 
 - `.github/workflows/ci.yml`: um job, sobe Postgres, LocalStack, DNS, `config-server`,
   `email-service`; roda `mvn verify` por módulo; comenta cobertura com `madrapps/jacoco-report`.
-- Depois do requisito 0 (separação aprovada na análise da 05-068): `mvn test` não precisa de
-  infraestrutura; `*IT` roda no failsafe.
+- Depois da refatoração (spec 05-070): `mvn test` não precisa de infraestrutura; `*IT` roda no
+  failsafe (ou a alternativa aprovada na análise da 05-068).
 - `blackbox-tests/`: Python (`behave` + `pytest`), roda contra o ambiente com o overlay
   `docker-compose.blackbox.yml`; hoje fora da CI.
 
