@@ -16,6 +16,7 @@ Traduz `spec.md` em decisões técnicas. Valida contra `memory/constitution.md`.
 |---|---|---|---|
 | Repositório próprio ou pasta no `jogo-acoes`? | Repositório próprio | resolvida (Leila, 2026-12-01) | Serve a vários projetos |
 | Idioma | Português principal, link no topo para o inglês | resolvida (Leila, 2026-12-01) | — |
+| Nome das skills | Inglês (`open-pr`, `red-phase`...); só o conteúdo tem as duas línguas | resolvida (Leila, 2026-12-02) | O nome vira comando (`/<plugin>:<skill>`), e código é em inglês; nomes misturados não ficam padrão |
 | Onde fica o check de given/when/then | Neste repositório | resolvida (Leila, 2026-12-01) | Ferramenta reutilizável, fora dos módulos de produção |
 | Constitution agnóstica aqui | Sim | resolvida (Leila, 2026-12-01, aceitando a sugestão) | Fonte única para os projetos |
 | Distribuição | Plugin/marketplace com versão | resolvida (Leila, 2026-12-01, aceitando a sugestão) | Cada projeto fixa a versão |

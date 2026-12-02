@@ -5,7 +5,7 @@ Procedimentos passo a passo movidos de `memory/constitution.md` (spec
 repositório de skills (spec [05-067](../../specs/05-067-repositorio-de-skills/spec.md)); até lá,
 o texto fica aqui. A obrigação de cada um continua na constitution: aqui está só o como.
 
-## Nova spec (skill `nova-spec`)
+## Nova spec (skill `new-spec`)
 
 - Cada feature nasce a partir de `templates/` (`spec-template.md`, `plan-template.md`,
   `tests-template.md`, `tasks-template.md`, `data-model-template.md`,
@@ -62,7 +62,7 @@ Ativar uma vez por clone/sessão:
 git config core.hooksPath .githooks
 ```
 
-## Branch e PR (skill `abrir-pr`)
+## Branch e PR (skill `open-pr`)
 
 A regra de reaproveitar o branch não tem exceção por tipo de mudança nem por onde a sessão está
 rodando: uma continuação pequena, só de documentação, ou uma correção de CI ainda pertence à
@@ -72,7 +72,7 @@ da linha de trabalho, não da sessão nem da ferramenta que a executa. Antes de 
 checar se já existe um branch/PR abordando a mesma iteração e reaproveitar esse em vez de abrir
 outro.
 
-## Fase vermelha (skill `fase-vermelha`)
+## Fase vermelha (skill `red-phase`)
 
 1. **Commit próprio dos testes, antes do código**: `test: <resumo> (spec NN-NNN)`, seguido do
    commit `feat:`/`fix:` com o código. Uma PR com `feat:` sem o `test:` antes dele denuncia que a
@@ -82,14 +82,14 @@ outro.
    que já passava antes do código também é registrado, com o porquê (ex.: protege um
    comportamento que já existia).
 
-## Verificação manual (skill `verificacao-manual`)
+## Verificação manual (skill `manual-verification`)
 
 - Só os serviços que a verificação usa; `--build` sempre que o código mudou, para não testar a
   imagem antiga; `docker compose down -v` antes quando o estado anterior atrapalha.
 
 A sequência de subida deste projeto está em `ambiente-de-teste.md`.
 
-## Validar Mermaid (skill `validar-mermaid`)
+## Validar Mermaid (skill `validate-mermaid`)
 
 Exemplo deste projeto: `npx @mermaid-js/mermaid-cli` (mesmo motor que o GitHub
 embute pra renderizar blocos ```` ```mermaid ```` em Markdown) rodando localmente reproduziu,

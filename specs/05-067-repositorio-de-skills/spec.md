@@ -39,10 +39,13 @@ Novo repositório; não há `.feature` neste.
    Pontos de conflito a conferir: "Testes: preferir real a fake" e "nenhum teste sobe
    container" (skills de Spring Boot costumam recomendar Testcontainers), Gherkin em inglês,
    contract-first.
-2. **Skills do processo**, vindas da tabela de destino da spec 05-065: `commit`, `abrir-pr`,
-   `issue-epico`, `nova-spec`, `fase-vermelha`, `inventario-excecoes`, `verificacao-manual`,
-   `validar-mermaid`. A skill do verification loop entra no mesmo repositório, mas é escrita na
-   spec [05-071](../05-071-ci-em-dois-niveis/spec.md), junto do script que ela chama.
+2. **Skills do processo**, vindas da tabela de destino da spec 05-065, com nome em inglês
+   (constitution, "Idioma"): `commit`, `open-pr`, `epic-issue`, `new-spec`, `red-phase`,
+   `exception-inventory`, `manual-verification`, `validate-mermaid`. Na tabela da 05-065 elas
+   aparecem com o nome antigo em português (`abrir-pr`, `issue-epico`, `nova-spec`,
+   `fase-vermelha`, `inventario-excecoes`, `verificacao-manual`, `validar-mermaid`). A skill do
+   verification loop entra no mesmo repositório, mas é escrita na spec
+   [05-071](../05-071-ci-em-dois-niveis/spec.md), junto do script que ela chama.
 3. **Constitution agnóstica** no repositório de skills. O `jogo-acoes` passa a referenciar a
    versão dela e manter só o que é deste projeto na spec
    [05-069](../05-069-refatoracao-guiada-pela-analise/spec.md), depois da análise: esta spec não

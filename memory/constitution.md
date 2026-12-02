@@ -11,13 +11,15 @@ história deste arquivo: [`processo/sdd.md`](processo/sdd.md).
 | O quê | Idioma |
 |---|---|
 | Código: identificadores, comentários, nomes de arquivo de código | Inglês |
+| Nomes de skill, de plugin e de repositório | Inglês |
 | Mensagens de commit | Inglês |
 | Especificações de comportamento (Gherkin, `.feature`) | Inglês |
 | Issues e Pull Requests (título e descrição) | Inglês |
 | Documentação de projeto (`README.md`, `docs/*.md`, `specs/**/*.md`) | Português |
 
 Código em inglês porque é o padrão do ecossistema (bibliotecas, mensagens de erro,
-convenções da linguagem). Documentação em português porque é o idioma da equipe — não faz
+convenções da linguagem). Nome de skill, de plugin e de repositório segue o código: vira comando
+(`/<plugin>:<skill>`) e identificador, mesmo quando o conteúdo da skill é em português. Documentação em português porque é o idioma da equipe — não faz
 sentido traduzir decisões e raciocínio para um idioma que não é o nativo de quem escreve e
 lê.
 
