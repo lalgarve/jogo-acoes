@@ -58,8 +58,10 @@ Mudança de CI e de processo; não há `.feature`.
    (constitution, "Nunca desviar de uma diretiva sem perguntar"). O resultado de cada camada vai
    para o `Registro` do `tasks.md`.
 5. **Script único** (`scripts/verify.sh` ou equivalente) com as camadas 1 a 3, usado pela sessão
-   e pelas pipelines, para o loop e a CI não divergirem. A skill que guia o loop é escrita na
-   spec 05-067 e chama esse script.
+   e pelas pipelines, para o loop e a CI não divergirem. A skill que guia o loop também é
+   escrita nesta spec, no repositório de skills (spec
+   [05-067](../05-067-repositorio-de-skills/spec.md)), em português e inglês, e chama esse
+   script.
 
 ## Requisitos não-funcionais
 

@@ -14,8 +14,7 @@ código do check).
 | T003 | Criar o repositório (pela Leila) e o esqueleto: marketplace, CI de pares pt/en | T001 | | — |
 | T004 | Mover a constitution agnóstica (saída da spec 05-065) | T003, 05-065 | | — |
 | T005 | Skills do processo, uma por commit, pt + en | T002, T003, 05-065 | | — |
-| T006 | Skill do verification loop, chamando o script da spec 05-071 | T005, 05-071 | | — |
-| T007 | Check de Checkstyle: testes com arquivos de exemplo (vermelho), depois o check; publicação | T001, T003 | [P] | — |
+| T006 | Check de Checkstyle: testes com arquivos de exemplo (vermelho), depois o check; publicação | T001, T003 | [P] | — |
 
 ## Registro
 

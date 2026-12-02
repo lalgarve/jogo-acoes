@@ -21,7 +21,7 @@ Traduz `spec.md` em decisões técnicas. Valida contra `memory/constitution.md`.
 | Teste de mutação | PIT com `withHistory` | resolvida (Leila, 2026-12-01) | Incremental; só reprocessa o que mudou |
 | Análise estática | Checkstyle | resolvida (Leila, 2026-12-01) | É onde o check de given/when/then entra |
 | Branch protection | Já existe em `development` e `master`; só trocar os checks exigidos | resolvida (Leila, 2026-12-01) | — |
-| Onde fica o verification loop | Nesta spec: script no repositório; skill na 05-067 | proposta | Loop e CI usam o mesmo script |
+| Onde fica o verification loop | Nesta spec: script no `jogo-acoes`; skill no repositório de skills | resolvida (Leila, 2026-12-02, skill movida da 05-067) | Loop e CI usam o mesmo script |
 | Detecção de módulo tocado | `git diff --name-only origin/<base>...HEAD` mapeado para módulos; `paths-filter` ou script | proposta | Sem dependência nova obrigatória |
 | Pisos e regras | Ver decisões em aberto da `spec.md` | em aberto | — |
 
