@@ -15,7 +15,7 @@
 ## Cenários (comportamento esperado)
 
 Este projeto já escreve os cenários de aceite como Gherkin executável em
-`app/src/test/resources/features` (ver `memory/constitution.md`) — não duplicar aqui.
+`app/src/test/resources/features` (constitution, "Adoção do spec-kit") — não duplicar aqui.
 Referenciar o(s) arquivo(s) `.feature` correspondentes:
 
 - `app/src/test/resources/features/<nome>.feature`

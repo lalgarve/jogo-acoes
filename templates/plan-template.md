@@ -12,8 +12,8 @@ Traduz `spec.md` em decisões técnicas. Valida contra `memory/constitution.md`.
 |---|---|---|---|
 | <ex.: qual algoritmo de hash usar?> | <ex.: Argon2id> | resolvida / em aberto | <por quê, alternativas consideradas> |
 
-Decisões marcadas "em aberto" viram commit `decision:` quando resolvidas (ver
-`memory/constitution.md`), atualizando esta tabela no mesmo commit.
+Decisões marcadas "em aberto" seguem a constitution, "Commits semânticos" (tipo `decision`),
+atualizando esta tabela no mesmo commit.
 
 ## Estrutura de módulos/pacotes
 

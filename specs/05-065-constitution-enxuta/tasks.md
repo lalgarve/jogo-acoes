@@ -16,7 +16,7 @@ explícito"). Esta spec não tem código, então não tem fase vermelha.
 | ~~T003~~ | ~~Criar os arquivos de detalhe com o texto movido da constitution, sem reescrever regra~~ | T002 | | #217 |
 | ~~T004~~ | ~~Reescrever a constitution: princípio + porquê + link, sem exemplos do projeto~~ | T003 | | #217 |
 | ~~T005~~ | ~~Enxugar o `CLAUDE.md`: só o já violado, com links, e o mapa "onde procurar o quê"~~ | T004 | [P] | #217 |
-| T006 | Templates (`templates/*.md`) citam a regra pelo nome, sem copiar o texto | T004 | [P] | #217 |
+| ~~T006~~ | ~~Templates (`templates/*.md`) citam a regra pelo nome, sem copiar o texto~~ | T004 | [P] | #217 |
 | T007 | Conferir links: buscar `constitution` e cada título de seção citado em `specs/`, `docs/`, `templates/`, `README.md` e `CLAUDE.md`; corrigir os quebrados. Registrar o comando e o resultado abaixo | T004–T006 | | #217 |
 | T008 | Conferir a tabela da T002 de ponta a ponta: cada regra antiga encontrada no lugar novo. Registrar abaixo | T007 | | #217 |
 
@@ -136,3 +136,9 @@ Nenhuma regra é removida. Os únicos textos que saem sem ir para outro arquivo 
   quê", agora com `memory/processo/`. Saíram, por repetirem a constitution sem caso de violação
   registrado: "Baseline Java e upgrades de LTS" e a lista "Lembretes rápidos de convenção"
   (commit, branch, Issue-épico, testes, exceções, verificação manual, banco, serviços).
+- **T006** (2026-12-02): os cinco templates citam a seção da constitution pelo nome em vez de
+  "(ver `memory/constitution.md`)" genérico ou de copiar a regra. `tasks-template.md` perdeu as
+  cópias do critério de exceções, da verificação manual, da fase vermelha e dos labels de Issue
+  (cada item agora é o nome da seção, mais o link para `memory/processo/` quando há detalhe do
+  projeto) e ganhou a seção `## Registro`, que a fase vermelha e as tasks de verificação exigem e
+  que o template não trazia.
