@@ -13,7 +13,7 @@ ver `plan.md`).
 | ID | Descrição | Depende de | Paralelizável | Issue |
 |---|---|---|---|---|
 | ~~T001~~ | ~~Resolver a decisão em aberto da `spec.md` num commit `decision:`~~ | — | | #219 |
-| T002 | `templates/tests-template.md` | T001 | | #219 |
+| ~~T002~~ | ~~`templates/tests-template.md`~~ | T001 | | #219 |
 | T003 | `plan-template.md`, `tasks-template.md` e `specs/README.md` apontando para o `tests.md` | T002 | | #219 |
 | T004 | Constitution, seção de testes: `tests.md`, categorias de teste, given/when/then, critério para mock (no formato da spec 05-065) | T001 | [P] | #219 |
 | T005 | Conferir que só `memory/`, `templates/` e `specs/` mudaram (`git diff --stat origin/development`); registrar abaixo | T002–T004 | | #219 |
@@ -23,3 +23,9 @@ ver `plan.md`).
 - 2026-12-02, T001: decisão da Leila, `tests.md` dispensado quando a spec não tem código
   testável. Registrada na `spec.md` (requisito 1 e "Decisões em aberto") e no `plan.md`; spec
   marcada como aprovada. Issue-épico criada: #219.
+- 2026-12-02, T002: `templates/tests-template.md` criado, com o esqueleto do `plan.md` (tabela
+  requisito/categoria/teste/status) e as seções "Caminhos de erro previstos" e "O que não será
+  testado, e por quê". Ids `R<n>` (requisito do `spec.md`) e `E<n>` (caminho de erro) ligam as
+  duas tabelas. O template diz quando o arquivo é dispensado (decisão da T001). A coluna
+  "Categoria" cita as categorias da constitution sem nome de seção: a seção nasce na T004, e o
+  template passa a citá-la pelo nome quando ela existir.
