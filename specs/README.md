@@ -18,6 +18,7 @@ specs/
     data-model.md         # só se a feature tiver dados persistentes não cobertos pelo DER geral
     contracts/
       feign-client.md       # ou queue-message.md, etc. — só para interfaces não-REST
+    tests.md                # plano de testes, antes do tasks.md; só se houver código testável
     tasks.md                # tarefas, espelhadas como Issues no GitHub
     revisao.md              # só se a revisão do código gerado encontrar problemas
   05-002-servico-email-envio/

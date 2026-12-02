@@ -134,6 +134,12 @@ deste projeto: [`processo/issues.md`](processo/issues.md).
 
 - `spec.md`: requisitos e critérios de aceite, o quê e por quê.
 - `plan.md`: traduz o `spec.md` em decisões técnicas, validadas contra esta constitution.
+- `tests.md`: o plano de testes, escrito depois do `plan.md` e antes do `tasks.md`. Liga cada
+  requisito do `spec.md` e cada caminho de erro previsto no `plan.md` ao teste que o prova, com a
+  categoria e o status (`planejado` → `vermelho` → `verde`; a linha é riscada no verde), e diz o
+  que não terá teste e por quê, decidido antes da implementação. Spec sem código testável (só
+  documentação, processo ou CI) não tem `tests.md`. **Por quê**: teste decidido antes do código
+  é planejado, não conferido no fim, e cada requisito fica com uma prova que dá para achar.
 - `tasks.md`: quebra o `plan.md` em tarefas pequenas, espelhadas como Issues.
 - `contracts/`: só para interfaces não-REST ou o consumo de um serviço externo; contrato REST
   fica no OpenAPI, contract-first.
@@ -226,6 +232,37 @@ contrato mostrem, e o acoplamento só aparece quando um dos lados muda. Retry de
 idempotente transforma falha de rede em efeito em dobro. Como é verificado neste projeto:
 [`processo/servicos.md`](processo/servicos.md).
 
+## Categorias de teste
+
+Todo teste pertence a uma categoria, que diz o que ele pode usar de infraestrutura:
+
+- **Unidade**: uma classe ou função, sem infraestrutura e sem subir a aplicação. Inclui teste com
+  mock (ver "Critério para mock") e regras de arquitetura sobre o código.
+- **Persistência (JPA)**: só a camada de acesso ao banco, contra o banco real do ambiente, sem o
+  resto da aplicação.
+- **Integração**: a aplicação de pé dentro do teste, com a infraestrutura real do ambiente (banco,
+  fila, outros serviços).
+- **Aceitação**: os cenários Gherkin executáveis, com a mesma infraestrutura da integração, dentro
+  do build.
+- **Black-box**: fora do build, contra a aplicação rodando como no deploy, só pela interface
+  pública; não conhece o código.
+
+**Por quê**: sem categorias escritas, cada spec decide sozinha o que é "unidade" e o que é
+"integração", e o nome do teste não diz o que ele precisa para rodar nem o que uma falha
+significa. Como cada categoria aparece neste projeto:
+[`processo/ambiente-de-teste.md`](processo/ambiente-de-teste.md).
+
+## Estrutura do teste: given/when/then
+
+Cada teste marca as suas partes com os comentários `// given`, `// when` e `// then`, nessa
+ordem, com um único `// when`. O `// given` pode faltar quando não há preparação. Não se aplica a
+regras de arquitetura nem a steps do Cucumber, que já têm estrutura própria. Vale para teste
+escrito a partir da spec 05-066; converter os antigos não é obrigação.
+
+**Por quê**: quem lê acha de cara a ação sob teste e o que é preparação, e um único `// when`
+obriga o teste a provar uma coisa só. A verificação automática é um check de Checkstyle (spec
+05-067), ligado na CI (spec 05-071).
+
 ## Testes: preferir real a fake sempre que der
 
 Sempre que uma dependência externa puder rodar de verdade no teste automatizado, preferir isso a
@@ -233,6 +270,28 @@ um mock/stub: um teste que passa contra uma simulação que não bate com o sist
 confiança. Stub/fake só quando a alternativa real não existe ou não é viável (ex.: envio de
 e-mail de verdade), e mesmo assim o stub registra o que faria (ex.: grava numa tabela) para o
 teste checar por asserção, em vez de só confiar que o método foi chamado.
+
+## Critério para mock
+
+Mock (Mockito ou equivalente) só em teste de unidade, e só quando:
+
+- **o que se testa é a lógica da própria classe** (decisão, tradução de erro, retry, ordem de
+  chamadas), e não a conversa com a dependência; ou
+- **o caminho de erro é difícil de provocar com a dependência real** (timeout, falha de rede,
+  resposta inválida de um serviço externo).
+
+Nunca:
+
+- **em teste de persistência, integração ou aceitação**: nessas categorias a dependência é real;
+- **no lugar da integração que precisa ser provada**: mockar o repositório ou o cliente HTTP não
+  prova que a consulta ou a chamada funcionam; essa prova é um teste de outra categoria;
+- **só para conferir que um método foi chamado**, quando existe um efeito observável que dá para
+  checar por asserção.
+
+O comportamento do mock reproduz o da dependência real (o contrato dela), não o que o teste
+gostaria que ela fizesse. **Por quê**: mock que diverge do real dá a falsa confiança de "Testes:
+preferir real a fake"; usado dentro dessas condições, isola a lógica sem fingir que a integração
+foi testada. As classes de teste que já usam mock são avaliadas na análise da spec 05-068.
 
 ## Fase vermelha: testes antes do código, com prova
 
@@ -275,9 +334,10 @@ Nenhuma task que cria ou altera código é aceita sem:
 - **Todo branch de exceção é exercitado ao menos uma vez**: `catch`, `@ExceptionHandler`,
   tradução de erro de um cliente, retry, fallback.
 
-Quando for muito difícil exercitar um caso, a exceção à regra é explícita, nunca silenciosa: (1) justificar por
-escrito no `plan.md` (ou no registro do `tasks.md`) qual exceção/branch ficou sem teste e por
-quê; (2) avisar no chat, ao abrir a PR, listando esses casos, para que a decisão seja de quem
+Os caminhos de erro são planejados no `tests.md` da spec, cada um com o seu teste, antes da
+implementação. Quando for muito difícil exercitar um caso, a exceção à regra é explícita, nunca
+silenciosa: (1) justificar por escrito no `plan.md` (ou no registro do `tasks.md`) qual
+exceção/branch ficou sem teste e por quê; (2) avisar no chat, ao abrir a PR, listando esses casos, para que a decisão seja de quem
 revisa.
 
 **Por quê**: os caminhos de erro são os que menos aparecem no uso normal e os que mais custam em
