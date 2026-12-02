@@ -1,6 +1,6 @@
 # Spec: chave de idempotência no pedido de envio de e-mail
 
-**Status:** rascunho
+**Status:** implementada e verificada (verificação manual T010 em 2026-12-01, ver `tasks.md`)
 **Issue:** [#205](https://github.com/lalgarve/jogo-acoes/issues/205), parte do item 4 da [#117](https://github.com/lalgarve/jogo-acoes/issues/117)
 **Iteração:** iteration-5
 

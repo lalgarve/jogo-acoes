@@ -5,6 +5,8 @@ import dev.leilaalgarve.jogoacoes.email.EmailSender;
 import dev.leilaalgarve.jogoacoes.email.OutgoingEmail;
 import dev.leilaalgarve.jogoacoes.email.SentEmail;
 import dev.leilaalgarve.jogoacoes.email.SentEmailRepository;
+import dev.leilaalgarve.jogoacoes.email.client.api.EmailsApiClient;
+import dev.leilaalgarve.jogoacoes.email.client.api.TemplatesApiClient;
 import dev.leilaalgarve.jogoacoes.email.exception.EmailServiceAuthenticationException;
 import dev.leilaalgarve.jogoacoes.email.exception.EmailServiceRejectedException;
 import dev.leilaalgarve.jogoacoes.email.exception.EmailServiceUnavailableException;
@@ -19,6 +21,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.cloud.openfeign.FeignClientBuilder;
+import org.springframework.context.ApplicationContext;
 import org.springframework.test.annotation.DirtiesContext;
 
 import java.io.IOException;
@@ -76,6 +80,9 @@ class EmailServiceClientIntegrationTest {
     @Autowired
     private EmailTemplateSynchronizer synchronizer;
 
+    @Autowired
+    private ApplicationContext context;
+
     @Test
     void startingAppRegistersEveryTemplateInEmailService() {
         // The synchronizer already ran on ApplicationReadyEvent, while this context started.
@@ -126,7 +133,7 @@ class EmailServiceClientIntegrationTest {
 
     @Test
     void sendingWithEveryVariableReturnsEmailServiceId() {
-        assertThat(gateway.sendEmail("login-link-invite", unique("data"), completeLoginLinkInviteData())).isNotNull();
+        assertThat(gateway.sendEmail(UUID.randomUUID(), "login-link-invite", unique("data"), completeLoginLinkInviteData())).isNotNull();
     }
 
     @Test
@@ -134,13 +141,32 @@ class EmailServiceClientIntegrationTest {
         Map<String, Object> data = completeLoginLinkInviteData();
         data.put("notInTheTemplate", "ignored");
 
-        assertThat(gateway.sendEmail("login-link-invite", unique("data"), data)).isNotNull();
+        assertThat(gateway.sendEmail(UUID.randomUUID(), "login-link-invite", unique("data"), data)).isNotNull();
+    }
+
+    /**
+     * Spec 05-059: the second call is what the gateway sends when the first 202 was lost -- the
+     * same key and the same body. email-service answers with the send it already has, and the
+     * recipient gets one e-mail.
+     */
+    @Test
+    void repeatingASendWithTheSameKeyReturnsTheSameIdAndSendsOneEmail() throws Exception {
+        String recipient = unique("repeat");
+        UUID key = UUID.randomUUID();
+
+        UUID first = gateway.sendEmail(key, "login-link-invite", recipient, completeLoginLinkInviteData());
+        UUID second = gateway.sendEmail(key, "login-link-invite", recipient, completeLoginLinkInviteData());
+
+        assertThat(second).isEqualTo(first);
+        assertThat(sentToSes(recipient, Duration.ofSeconds(30))).isPresent();
+        Thread.sleep(Duration.ofSeconds(5));
+        assertThat(countSentToSes(recipient)).isEqualTo(1);
     }
 
     /** Spec 05-047: missing.test has no record in the test DNS (docker/dns/test.zone). */
     @Test
     void aRecipientDomainEmailServiceRejectsBecomesItsOwnException() {
-        assertThatThrownBy(() -> gateway.sendEmail("login-link-invite",
+        assertThatThrownBy(() -> gateway.sendEmail(UUID.randomUUID(), "login-link-invite",
                 "jogador-" + UUID.randomUUID() + "@missing.test", completeLoginLinkInviteData()))
                 .isInstanceOf(RecipientDomainRejectedException.class)
                 .hasMessageContaining("missing.test");
@@ -163,7 +189,7 @@ class EmailServiceClientIntegrationTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource("incompleteTemplateData")
     void sendingWithIncompleteDataIsStillAcceptedByEmailService(String description, Map<String, Object> data) {
-        assertThat(gateway.sendEmail("login-link-invite", unique("data"), data)).isNotNull();
+        assertThat(gateway.sendEmail(UUID.randomUUID(), "login-link-invite", unique("data"), data)).isNotNull();
     }
 
     @Test
@@ -252,8 +278,38 @@ class EmailServiceClientIntegrationTest {
     @ParameterizedTest
     @MethodSource("missingNames")
     void sendingWithoutATemplateNameIsRejectedBeforeCallingEmailService(String name) {
-        assertThatThrownBy(() -> gateway.sendEmail(name, unique("noname"), completeLoginLinkInviteData()))
+        assertThatThrownBy(() -> gateway.sendEmail(UUID.randomUUID(), name, unique("noname"), completeLoginLinkInviteData()))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    /**
+     * Spec 05-059: POST /emails is retried like the other idempotent calls. Against an address
+     * nothing listens on (the gateway sees the same as with email-service stopped, without
+     * stopping it for the rest of this class): every attempt fails at once, so only the waits
+     * between attempts make the time.
+     */
+    @Test
+    void sendingIsRetriedWhileEmailServiceIsUnreachable() {
+        FeignClientBuilder clients = new FeignClientBuilder(context);
+        EmailServiceGateway unreachable = new EmailServiceGateway(
+                clients.forType(TemplatesApiClient.class, "unreachable-templates").url("http://localhost:9/api").build(),
+                clients.forType(EmailsApiClient.class, "unreachable-emails").url("http://localhost:9/api").build());
+        Instant start = Instant.now();
+
+        assertThatThrownBy(() -> unreachable.sendEmail(UUID.randomUUID(), "login-link-invite", unique("down"),
+                completeLoginLinkInviteData()))
+                .isInstanceOf(EmailServiceUnavailableException.class);
+        assertThat(Duration.between(start, Instant.now())).isGreaterThanOrEqualTo(
+                Duration.ofMillis((EmailServiceGateway.MAX_ATTEMPTS - 1) * EmailServiceGateway.RETRY_WAIT_MILLIS));
+    }
+
+    /** Spec 05-059 (revisao.md, item 3): the key also comes from app's own code. */
+    @Test
+    void sendingWithoutAnIdempotencyKeyIsRejectedBeforeCallingEmailService() {
+        assertThatThrownBy(() -> gateway.sendEmail(null, "login-link-invite", unique("nokey"),
+                completeLoginLinkInviteData()))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Idempotency key must not be null");
     }
 
     @ParameterizedTest
@@ -316,23 +372,35 @@ class EmailServiceClientIntegrationTest {
 
     /** Polls LocalStack's own SES store: email-lambda sends asynchronously, off the queue. */
     private static Optional<JSONObject> sentToSes(String recipient, Duration timeout) throws Exception {
-        HttpClient http = HttpClient.newHttpClient();
-        URI uri = URI.create(SES_STORE + "?email=" + URLEncoder.encode(SENDER, StandardCharsets.UTF_8));
         Instant deadline = Instant.now().plus(timeout);
         while (Instant.now().isBefore(deadline)) {
-            HttpResponse<String> response = http.send(HttpRequest.newBuilder(uri).GET().build(),
-                    HttpResponse.BodyHandlers.ofString());
-            JSONArray messages = new JSONObject(response.body()).getJSONArray("messages");
-            for (int i = 0; i < messages.length(); i++) {
-                JSONObject message = messages.getJSONObject(i);
-                JSONArray to = message.getJSONObject("Destination").getJSONArray("ToAddresses");
-                if (to.length() > 0 && recipient.equals(to.getString(0))) {
-                    return Optional.of(message);
-                }
+            List<JSONObject> sent = sesMessagesTo(recipient);
+            if (!sent.isEmpty()) {
+                return Optional.of(sent.getFirst());
             }
             Thread.sleep(500);
         }
         return Optional.empty();
+    }
+
+    private static int countSentToSes(String recipient) throws Exception {
+        return sesMessagesTo(recipient).size();
+    }
+
+    private static List<JSONObject> sesMessagesTo(String recipient) throws Exception {
+        URI uri = URI.create(SES_STORE + "?email=" + URLEncoder.encode(SENDER, StandardCharsets.UTF_8));
+        HttpResponse<String> response = HttpClient.newHttpClient().send(HttpRequest.newBuilder(uri).GET().build(),
+                HttpResponse.BodyHandlers.ofString());
+        JSONArray messages = new JSONObject(response.body()).getJSONArray("messages");
+        List<JSONObject> sent = new java.util.ArrayList<>();
+        for (int i = 0; i < messages.length(); i++) {
+            JSONObject message = messages.getJSONObject(i);
+            JSONArray to = message.getJSONObject("Destination").getJSONArray("ToAddresses");
+            if (to.length() > 0 && recipient.equals(to.getString(0))) {
+                sent.add(message);
+            }
+        }
+        return sent;
     }
 
     /** A whole app of its own: the startup sync is what has to fail. */

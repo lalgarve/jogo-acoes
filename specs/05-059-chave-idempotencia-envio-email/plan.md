@@ -43,7 +43,8 @@ Esta spec e a 05-060 cobrem juntas a [Issue #205](https://github.com/lalgarve/jo
 | Como saber se o corpo é o mesmo | `request_hash` = SHA-256, em hexadecimal, do JSON de `{templateName, recipientEmail, templateData}` serializado pelo `ObjectMapper` com `ORDER_MAP_ENTRIES_BY_KEYS`. | proposta | `template_data` é apagado depois do `QUEUED`, então comparar o corpo inteiro não daria. O hash não guarda dado pessoal. Ordenar as chaves faz o mesmo `templateData` dar o mesmo hash, venha na ordem que vier. |
 | Ordem das checagens | A chave primeiro: se (cliente, chave) já existe, compara o hash e responde (`202` com o mesmo `id`, ou `422`) sem refazer remetente, template e domínio. Só um pedido novo passa pelas checagens e é gravado. | proposta | Uma repetição tem de receber a resposta do primeiro pedido, mesmo que algo tenha mudado no meio (o template foi apagado, o domínio saiu da lista). Pedidos recusados não gravam linha, então não guardam a chave (`spec.md`). |
 | Dois pedidos simultâneos com a mesma chave | `EmailSendService.send` deixa de ser um `@Transactional` só: a gravação roda num `TransactionTemplate` e usa `saveAndFlush`. Se o índice único recusar (`DataIntegrityViolationException`), o serviço lê a linha do outro pedido numa nova transação e responde como uma repetição. | proposta | O segundo `INSERT` espera o primeiro no índice. Se o primeiro gravou, o segundo falha, lê e devolve o mesmo `id`. Se o primeiro foi desfeito, o segundo grava normalmente. A `spec.md` dizia "ou com o erro do primeiro, se ele falhar": como um pedido recusado não grava a chave, o segundo é avaliado por conta própria e chega ao mesmo erro, porque o corpo é o mesmo. A frase da `spec.md` é ajustada junto com este plano. |
-| Header faltando ou inválido | `@ExceptionHandler` para `MissingRequestHeaderException` e `HandlerMethodValidationException` no `ApiExceptionHandler` do `email-service`, devolvendo `400` com `Error`. O contrato declara o header `required: true`, `maxLength: 255`, `minLength: 1`. | proposta | `spec.md`: sem o header, `400` com corpo `Error`. Os tratadores valem para todo o serviço, que hoje devolve a resposta padrão do Spring nesses casos. |
+| Header faltando ou inválido | `@ExceptionHandler` para `MissingRequestHeaderException` e `ConstraintViolationException` no `ApiExceptionHandler` do `email-service`, devolvendo `400` com `Error`. O contrato declara o header `required: true`, `maxLength: 255`, `minLength: 1`. | proposta | `spec.md`: sem o header, `400` com corpo `Error`. Os tratadores valem para todo o serviço, que hoje devolve a resposta padrão do Spring nesses casos. A validação do parâmetro chega como `ConstraintViolationException`, não `HandlerMethodValidationException`: o controller gerado é `@Validated`, e é essa a exceção que a T002 viu (`sendEmail.idempotencyKey: size must be between 1 and 255`, `500`). |
+| Chave em branco | Recusada: o contrato ganha `pattern: '.*\S.*'` no header (ao menos um caractere que não é espaço), e uma chave só com espaços responde `400` com `Error`, pelo mesmo tratador da chave longa. | resolvida | Decidido pela Leila (revisão, `revisao.md` item 2.3). Uma chave em branco é quase sempre um erro do cliente (variável vazia), não uma chave escolhida; aceitar faria pedidos diferentes colidirem na mesma chave `" "`. Por HTTP o `pattern` não chega a agir: o Tomcat tira os espaços das pontas do valor do header (OWS, RFC 9110), e uma chave só com espaços chega vazia e é recusada pelo `minLength: 1` (T011). Fica no contrato mesmo assim, por decisão da Leila: documenta a regra para quem lê o contrato e vale para um cliente gerado que valide antes de enviar. |
 | Chave com corpo diferente | `422` com `Error` (`Idempotency-Key already used with a different request`). Exceção nova `IdempotencyKeyReusedException` no pacote `send`. | resolvida | Decidido na `spec.md`. |
 | `422` ambíguo no `app` | O gateway continua tratando `422` de `POST /emails` como domínio recusado. O comentário passa a dizer que o `422` de chave reaproveitada não acontece porque o gateway manda o mesmo corpo em todas as tentativas da mesma chave. | proposta | Distinguir os dois `422` exigiria um código de erro no corpo `Error`, que hoje só tem `message`. Não vale um campo novo para um caso que o próprio `app` não produz. |
 | Quem gera a chave no `app` | `EmailServiceEmailSender.send` gera `UUID.randomUUID()` uma vez por e-mail e passa para `EmailServiceGateway.sendEmail(key, ...)`. | proposta | Uma chave por e-mail que o `app` quer mandar (`spec.md`). Gerar no sender, fora do laço de repetição, garante a mesma chave em todas as tentativas. |
@@ -84,6 +85,21 @@ O `ArchitectureTest` dos dois serviços não é afetado: nenhuma dependência no
   como está.
 - **E-mail de um link desfeito.** Continua possível (05-056, "Riscos"): a chave evita o segundo
   e-mail numa repetição, não o primeiro e-mail de um pedido que o `app` desfez depois.
+
+## Caminhos de erro sem teste
+
+Exceção explícita ao critério de aceite de `memory/constitution.md` ("Critério de aceite: exceções
+e caminhos de erro exercitados por teste"), registrada na T008. Nenhum desses caminhos pode ser
+provocado no ambiente de teste nem por um cliente:
+
+- `EmailSendService.requestHash`, `catch (NoSuchAlgorithmException)`: toda plataforma Java é obrigada
+  a ter SHA-256 (Javadoc de `MessageDigest`). O `catch` existe só porque a exceção é verificada.
+- `ApiExceptionHandler.parameterName`, `method == null`: o método é procurado na própria classe que
+  a violação traz (`getRootBeanClass`), com os tipos de parâmetro que o validador registrou. Não há
+  como ele não existir.
+- `ApiExceptionHandler.parameterName`, nó que não é `METHOD` nem `PARAMETER`: esses nós aparecem em
+  restrições de retorno ou de vários parâmetros juntos, e as interfaces geradas do contrato não têm
+  nenhuma. O nome de um parâmetro que não é header, esse sim, é coberto por `ApiExceptionHandlerTest`.
 
 ## Decisões em aberto
 
