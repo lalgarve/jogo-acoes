@@ -21,8 +21,8 @@ Traduz `spec.md` em decisões técnicas. Valida contra `memory/constitution.md`.
 | Constitution agnóstica aqui | Sim | resolvida (Leila, 2026-12-01, aceitando a sugestão) | Fonte única para os projetos |
 | Distribuição | Plugin/marketplace com versão | resolvida (Leila, 2026-12-01, aceitando a sugestão) | Cada projeto fixa a versão |
 | Pares pt/en | Checagem na CI + mesma mudança no mesmo commit | resolvida (Leila, 2026-12-01, aceitando a sugestão) | Evita versões desencontradas |
-| Nome e visibilidade do repositório | `dev-process`, público | resolvida (Leila, 2026-12-02) | Curto como prefixo das skills (`/dev-process:open-pr`); descreve o conteúdo inteiro (constitution, skills, check), sem amarrar a uma técnica. Público: funciona em sessões na nuvem sem dar acesso a cada uma, combina com a atribuição de fontes de licença aberta e com publicar o check no Maven Central |
-| Publicação do check, nome do arquivo em inglês, constitution como skill ou arquivo | Ver `spec.md` | em aberto | — |
+| Nome e visibilidade do repositório | [`dev-process`](https://github.com/lalgarve/dev-process), público (criado em 2026-12-02) | resolvida (Leila, 2026-12-02) | Curto como prefixo das skills (`/dev-process:open-pr`); descreve o conteúdo inteiro (constitution, skills, check), sem amarrar a uma técnica. Público: funciona em sessões na nuvem sem dar acesso a cada uma, combina com a atribuição de fontes de licença aberta e com publicar o check no Maven Central |
+| Publicação do check, nome do arquivo em inglês, constitution como skill ou arquivo, licença | Ver `spec.md` | em aberto | A licença depende das licenças das referências, na tabela abaixo |
 
 ## Análise das referências
 

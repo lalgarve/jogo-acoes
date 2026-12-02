@@ -6,10 +6,11 @@
 
 ## Resumo
 
-Cria um repositório próprio e público, `dev-process`, reutilizável entre projetos, com: a
-constitution agnóstica, as skills do processo, e o check de Checkstyle de given/when/then. As skills
-ficam em português, com um link no topo para a versão em inglês. O conteúdo parte da análise de
-repositórios públicos de skills, adaptando o que combina com as regras deste processo.
+Cria um repositório próprio e público, [`dev-process`](https://github.com/lalgarve/dev-process),
+reutilizável entre projetos, com: a constitution agnóstica, as skills do processo, e o check de
+Checkstyle de given/when/then. As skills ficam em português, com um link no topo para a versão em
+inglês. O conteúdo parte da análise de repositórios públicos de skills, adaptando o que combina com
+as regras deste processo.
 
 ## Motivação
 
@@ -78,6 +79,11 @@ Novo repositório; não há `.feature` neste.
 2. **Nome do arquivo em inglês** dentro da pasta da skill (ex.: `SKILL.en.md`), sabendo que o
    Claude Code carrega o `SKILL.md`.
 3. **A constitution agnóstica entra como skill, como arquivo referenciado, ou os dois.**
+4. **Licença do `dev-process`.** O repositório foi criado sem `LICENSE`, e sem ela ninguém pode
+   reutilizar o conteúdo, mesmo público. A licença tem que ser compatível com a das fontes
+   adaptadas (requisito 7), ainda a conferir na análise das referências do `plan.md`. Candidatas
+   comuns para skills e para uma lib Maven: MIT ou Apache-2.0.
 
 Resolvida pela Leila em 2026-12-02 e registrada no `plan.md`: o repositório se chama
-`dev-process` e é público.
+`dev-process` e é público. Criado pela Leila em 2026-12-02:
+<https://github.com/lalgarve/dev-process> (só `README.md` e `.gitignore`).
