@@ -34,3 +34,10 @@ código do check).
   - Spec aprovada; Issue-épico criada: #221.
   - Task nova T006, `tests.md` (a spec tem código testável, regra da spec 05-066); o check de
     Checkstyle passou de T006 para T007 e depende dela.
+- 2026-12-02, T002: as quatro referências clonadas só para leitura (`git clone --depth 1`, versões
+  no `plan.md`); licença lida do `LICENSE` de cada uma; skills listadas pelo frontmatter
+  (`name`, `description`) e lidas as que tocam as regras daqui. Conflitos encontrados: Testcontainers
+  e `// When / Then` juntos (`spring-boot-skills`, `testing-pyramid`), trunk-based e feature flag
+  (`agent-skills`), nome de arquivo e forma do `Then` (guia de Gherkin). Tabela preenchida no
+  `plan.md`, com as decisões como proposta. A licença do `dev-process` fica como proposta
+  (Apache-2.0) até a decisão da Leila; a T002 só fecha com ela.
