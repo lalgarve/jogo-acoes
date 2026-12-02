@@ -94,7 +94,8 @@ mensagem e hook de validação: [`processo/procedimentos.md`](processo/procedime
 ## Branches e Pull Requests
 
 - Um branch por linha de trabalho revisável, com nome descritivo; nunca commitar direto no branch
-  principal (`main`/`master`); uma PR corresponde a um branch, sem empilhar trabalhos sem relação.
+  principal (`main`/`master`): toda mudança entra por PR; uma PR corresponde a um branch, sem
+  empilhar trabalhos sem relação.
 - Título e descrição de PR em inglês, porque o GitHub usa o título como corpo do merge commit: uma
   PR em português vaza pro histórico como um commit em português.
 - Quando o trabalho de uma PR já mesclada continua, reaproveitar o mesmo branch (recriado a partir
@@ -125,7 +126,8 @@ deste projeto: [`processo/issues.md`](processo/issues.md).
 - Specs de comportamento (Gherkin/BDD) são escritas **antes** do código: contrato de aceite, não
   documentação a posteriori.
 - Contratos de API (ex.: OpenAPI) são escritos **antes** do controller, e o build quebra se
-  implementação e contrato saírem de sincronia.
+  implementação e contrato saírem de sincronia (geração de código a partir do contrato, quando
+  possível).
 - O modelo de dados (diagrama entidade-relacionamento) é desenhado antes das entidades.
 
 ## Documentação viva por feature (spec-kit) — a partir da Iteração 5
@@ -185,16 +187,18 @@ Todo serviço ou biblioteca dono de tabelas usa nomes que dizem de quem elas sã
 - **Tabela de histórico própria**, `<schema>_schema_history`, dentro do próprio schema.
 - **O schema é definido pela aplicação**, não pela URL de conexão, que muda por ambiente.
 
-**Por quê**: poder juntar os serviços numa única instância, ou num único banco, sem colisão de
-nomes; juntar ou separar vira só uma troca de URL. Casos e schemas deste projeto:
+**Por quê**: poder juntar os serviços numa única instância, ou num único banco, quando for
+conveniente (no início, o custo de memória de várias instâncias pesa), sem colisão de nomes e sem
+que um serviço dependa de ter um banco só para si; juntar ou separar vira só uma troca de URL. Casos e schemas deste projeto:
 [`processo/banco-de-dados.md`](processo/banco-de-dados.md).
 
 ## Fronteira entre módulos e serviços
 
-- **Módulo** (pacote de primeiro nível dentro de um serviço): fala com outro módulo **só por
-  serviço Java**; repositório, entidade interna e persistência ficam no módulo dono. **Não há
-  ciclo de dependência entre módulos**; um módulo usado por vários publica interfaces que os
-  clientes implementam. Dentro do módulo, **controller → service → repository**, sem atalho:
+- **Módulo** (pacote de primeiro nível dentro de um serviço, no mesmo processo): fala com outro
+  módulo **só por serviço Java**; repositório, entidade interna e persistência ficam no módulo
+  dono. **Não há ciclo de dependência entre módulos**: se `A` depende de `B`, nada em `B` depende
+  de `A`, nem por um caminho mais longo. Um módulo usado por vários publica interfaces que os
+  clientes implementam, em vez de conhecer os clientes. Dentro do módulo, **controller → service → repository**, sem atalho:
   controller nunca chama repository, nada depende de controller, repository não depende de
   service, e **só repository acessa o banco**. A camada vem do papel da classe, não do pacote.
 - **Serviço** (artefato com deploy próprio): fala com outro **só por contrato** (HTTP documentado
@@ -210,7 +214,8 @@ nomes; juntar ou separar vira só uma troca de URL. Casos e schemas deste projet
   repetida depois de ganhar idempotência própria, decidida na spec dela.
 
 **Por quê**: separar serviços serve para implantar, escalar e trocar cada lado sem mexer no outro;
-uma dependência "pequena" amarra os dois sem que build ou contrato mostrem. Retry de operação não
+uma dependência "pequena" ou uma tabela lida "só para consulta" amarra os dois sem que build ou
+contrato mostrem, e o acoplamento só aparece quando um dos lados muda. Retry de operação não
 idempotente transforma falha de rede em efeito em dobro. Como é verificado neste projeto:
 [`processo/servicos.md`](processo/servicos.md).
 
@@ -243,13 +248,14 @@ Os testes rodam contra a infraestrutura real do ambiente, que precisa estar de p
 
 - **Infraestrutura fora do ar é erro**: o teste falha com o erro de conexão, não aparece como
   pulado.
-- **Nenhum teste decide em tempo de execução se roda** (ex.: `assumeTrue(reachable(...))`); um
+- **Nenhum teste decide em tempo de execução se roda** (ex.: `assumeTrue(reachable(...))`, pular quando um container não sobe); um
   teste de arquitetura impede esse padrão.
 - **Nenhum teste sobe container**, por nenhum meio; tudo é levantado antes, fora do build. Iniciar
   o próprio serviço dentro da JVM continua permitido.
 - **Como subir a infraestrutura** fica documentado no `README.md`, junto do comando de teste.
 
-**Por quê**: um teste que se pula sozinho esconde exatamente o problema que deveria acusar, e um
+**Por quê**: um teste que se pula sozinho esconde exatamente o problema que deveria acusar, cada
+módulo acaba inventando um jeito diferente de lidar com a falta de infraestrutura, e um
 container que a suíte sobe sozinha não é o mesmo ambiente dos outros testes. Infraestrutura deste
 projeto: [`processo/ambiente-de-teste.md`](processo/ambiente-de-teste.md).
 
@@ -262,7 +268,7 @@ Nenhuma task que cria ou altera código é aceita sem:
 - **Todo branch de exceção é exercitado ao menos uma vez**: `catch`, `@ExceptionHandler`,
   tradução de erro de um cliente, retry, fallback.
 
-Quando for muito difícil exercitar um caso, a exceção à regra é explícita: (1) justificar por
+Quando for muito difícil exercitar um caso, a exceção à regra é explícita, nunca silenciosa: (1) justificar por
 escrito no `plan.md` (ou no registro do `tasks.md`) qual exceção/branch ficou sem teste e por
 quê; (2) avisar no chat, ao abrir a PR, listando esses casos, para que a decisão seja de quem
 revisa.
@@ -272,13 +278,16 @@ produção, e cobertura de linha não os garante.
 
 ## Verificação manual: comandos prontos para copiar
 
-Toda verificação manual (task, critério de aceite, item de PR) traz, nesta ordem, sem que quem
-verifica precise procurar nada em outro documento:
+Toda verificação manual (task, critério de aceite, item de PR) traz os comandos prontos para
+colar no terminal, do zero até o resultado, sem que quem verifica precise procurar nada em outro
+documento. Ela tem, nesta ordem:
 
 1. **Subir o ambiente**, num bloco de comandos a partir da raiz do repositório, com o ambiente
    explícito.
-2. **Os comandos da verificação**, com os valores reais já preenchidos (portas, chaves, corpo).
-3. **O resultado esperado de cada comando**, logo abaixo dele.
+2. **Os comandos da verificação** (requisição, consulta, script), com os valores reais já
+   preenchidos: portas, chaves, corpo. Nada de marcador para completar.
+3. **O resultado esperado de cada comando** (status, trecho da resposta, linhas da consulta), logo
+   abaixo dele, para comparar sem interpretar.
 4. **Como derrubar o ambiente**, quando a verificação deixa estado.
 
 Quem implementa roda o bloco antes de entregar, quando o ambiente permite, e registra no
@@ -293,8 +302,10 @@ desenvolvimento, verificador que sempre aceita) entra nos módulos de produção
 profile/flag, nem se funcionar, nem se a alternativa exigir mais código: sempre um
 módulo/aplicação à parte.
 
-**Por quê**: com o tempo fica confuso separar produto de andaime de teste, e um flag mal
-configurado deixa código de teste ativo em produção. Só o isolamento físico (artefato de deploy
+**Por quê**: misturar parece inofensivo no começo, mas com o tempo fica confuso separar produto de
+andaime de teste, e um flag mal configurado, uma variável de ambiente esquecida ou uma migration
+futura deixam código de teste ativo em produção. Vale mesmo que o módulo separado precise
+duplicar código ou expor uma API só para receber configuração. Só o isolamento físico (artefato de deploy
 diferente) garante que não vaza. Módulos deste projeto: [`processo/servicos.md`](processo/servicos.md).
 
 ## Dados de teste: Object Mother + Test Data Builder - Projetos de Software

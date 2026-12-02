@@ -9,8 +9,11 @@ copiar".
 
 Os testes rodam contra o ambiente `docker`: banco, fila e e-mail emulados pelo LocalStack. Tudo
 o que o teste usa (bancos, LocalStack, DNS de teste, `config-server`, serviços) é levantado antes,
-fora do Maven. Um teste de arquitetura em cada módulo impede o uso de Testcontainers (spec
-05-053). Deixar o Maven subir containers dava problema (spec 05-028), e um container que a suíte
+fora do Maven. Nenhum teste sobe container: nem por Testcontainers, nem pelo Dev Services do
+Quarkus. Iniciar o próprio serviço na JVM (`@SpringBootTest`, `@QuarkusTest`) continua permitido.
+Um teste de arquitetura em cada módulo impede o uso de Testcontainers (spec 05-053). Como todo
+lugar onde o projeto roda tem Docker, não há caso legítimo para pular um teste por falta de
+infraestrutura. Deixar o Maven subir containers dava problema (spec 05-028), e um container que a suíte
 sobe sozinha não é o mesmo ambiente que o resto dos testes usa.
 
 ## Subir o ambiente para uma verificação manual

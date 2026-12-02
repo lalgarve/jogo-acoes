@@ -18,7 +18,7 @@ explícito"). Esta spec não tem código, então não tem fase vermelha.
 | ~~T005~~ | ~~Enxugar o `CLAUDE.md`: só o já violado, com links, e o mapa "onde procurar o quê"~~ | T004 | [P] | #217 |
 | ~~T006~~ | ~~Templates (`templates/*.md`) citam a regra pelo nome, sem copiar o texto~~ | T004 | [P] | #217 |
 | ~~T007~~ | ~~Conferir links: buscar `constitution` e cada título de seção citado em `specs/`, `docs/`, `templates/`, `README.md` e `CLAUDE.md`; corrigir os quebrados. Registrar o comando e o resultado abaixo~~ | T004–T006 | | #217 |
-| T008 | Conferir a tabela da T002 de ponta a ponta: cada regra antiga encontrada no lugar novo. Registrar abaixo | T007 | | #217 |
+| ~~T008~~ | ~~Conferir a tabela da T002 de ponta a ponta: cada regra antiga encontrada no lugar novo. Registrar abaixo~~ | T007 | | #217 |
 
 ## Tabela de rastreio (T002)
 
@@ -157,3 +157,26 @@ Nenhuma regra é removida. Os únicos textos que saem sem ir para outro arquivo 
   - Links relativos: só os de `contracts-template.md` e `data-model-template.md` não resolvem a
     partir de `templates/`, de propósito: valem a partir de `specs/NN-NNN-slug/`, para onde o
     template é copiado.
+- **T008** (2026-12-02): script Python que, para cada linha R01–R65, pega o trecho antigo
+  (`git show 1b101c0:memory/constitution.md`, pelas linhas da tabela), quebra em frases e procura
+  cada uma na constitution nova, em `memory/processo/*.md` e no `CLAUDE.md`. As frases que não
+  apareceram foram lidas uma a uma. Quase todas são de linhas C, resumidas de propósito, ou rótulos
+  como "Exemplo usado neste projeto:" e os nomes antigos dos repositórios. Mas a T004 tinha
+  encurtado demais algumas regras, e o texto voltou:
+  - R20: "toda mudança entra por PR";
+  - R29: geração de código a partir do contrato, quando possível;
+  - R42: o custo de memória de várias instâncias e "sem que um serviço dependa de ter um banco só
+    para si";
+  - R44: "no mesmo processo", "nem por um caminho mais longo" (ciclo transitivo) e "em vez de
+    conhecer os clientes"; os tipos Spring que contam como acesso ao banco e a camada pela anotação
+    foram para `servicos.md`;
+  - R47: a tabela lida "só para consulta" e "o acoplamento só aparece quando um dos lados muda";
+  - R55/R56: "pular quando um container não sobe" e "cada módulo acaba inventando um jeito" na
+    constitution; Testcontainers, Dev Services do Quarkus, `@SpringBootTest`/`@QuarkusTest` e "não
+    há caso legítimo para pular" em `ambiente-de-teste.md`;
+  - R57: "nunca silenciosa";
+  - R59: "prontos para colar, do zero até o resultado", "nada de marcador para completar" e
+    "para comparar sem interpretar";
+  - R62: a variável esquecida, a migration futura e "vale mesmo que precise duplicar código ou
+    expor uma API".
+  A constitution ficou com 331 linhas. Nenhuma outra regra faltando.

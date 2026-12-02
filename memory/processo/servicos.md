@@ -11,6 +11,9 @@ repositórios dentro do módulo dono (05-029), sem ciclo entre módulos e o mód
 publicando interfaces que os clientes implementam (05-061), camadas controller → service →
 repository (05-063).
 
+Neste projeto (Spring), "acessar o banco" é usar `JdbcTemplate`, `JdbcClient`, `EntityManager`
+ou `DataSource`, e o papel da classe vem da anotação ou do tipo do Spring Data.
+
 ## Como é verificado
 
 `ArchitectureTest` em cada serviço (nenhuma classe do outro serviço,
