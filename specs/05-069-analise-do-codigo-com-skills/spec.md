@@ -8,8 +8,8 @@
 
 Analisa o código do `jogo-acoes` com as skills adotadas na spec
 [05-068](../05-068-repositorio-de-skills/spec.md) (DDD, Spring Boot, Gherkin e as de processo) e
-produz um documento de achados. Cada achado sai com severidade, esforço e decisão. O documento é
-a referência da refatoração (spec [05-071](../05-071-refatoracao-guiada-pela-analise/spec.md)).
+produz um documento de achados, incluindo uma análise detalhada das classes de teste. Cada
+achado sai com severidade, esforço e decisão. O documento é a referência da refatoração (spec [05-071](../05-071-refatoracao-guiada-pela-analise/spec.md)).
 
 ## Motivação
 
@@ -34,7 +34,20 @@ Só análise; nenhum código muda. Não há `.feature`.
    - severidade (alta / média / baixa);
    - esforço (P / M / G);
    - decisão: **fazer**, **adiar** ou **não fazer**, com o motivo.
-4. **Decisão da Leila.** A sessão propõe a decisão; a Leila confirma. Achado "adiar" vira Issue
+4. **Análise detalhada dos testes**, partindo do levantamento preliminar da spec
+   [05-066](../05-066-processo-de-testes/spec.md) (seção "Motivação"). Classe por classe:
+   categoria real (o que ela usa de infraestrutura, não o que a anotação sugere), se o nome
+   bate com a categoria, uso de mock diante do critério da 05-066, e estrutura given/when/then.
+   Avalia também os pontos que a 05-066 deixou para depois:
+   - renomear as classes fora da convenção;
+   - separar unidade de integração no build (surefire/failsafe, `*IT`, JaCoCo juntando
+     execuções), ou alternativa (`@Tag`);
+   - regra ArchUnit sobre nome ou categoria de teste, incluindo o caso de teste sem anotação
+     que usa infraestrutura (`DnsMailDomainLookupTest`);
+   - script que confere as referências `Classe#método` dos `tests.md`;
+   - conversão dos testes existentes para given/when/then;
+   - `ArchitectureTest` da `email-lambda` como `@QuarkusTest`.
+5. **Decisão da Leila.** A sessão propõe a decisão; a Leila confirma. Achado "adiar" vira Issue
    na spec 05-071.
 
 ## Requisitos não-funcionais

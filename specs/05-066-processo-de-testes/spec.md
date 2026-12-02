@@ -6,16 +6,19 @@
 
 ## Resumo
 
-Os testes de uma feature passam a ser planejados antes das tasks, num arquivo próprio
-(`tests.md`), e acompanhados até ficarem verdes. O código de teste marca as seções
-given/when/then. Os testes de unidade passam a rodar separados dos que precisam de
-infraestrutura, o que cria a camada rápida que a CI de `development` (spec
-[05-067](../05-067-ci-em-dois-niveis/spec.md)) e o verification loop precisam.
+Define como os testes de uma feature são planejados e escritos, **só no nível do processo**:
+um arquivo próprio (`tests.md`) com template, criado antes das tasks e acompanhado até os testes
+ficarem verdes; a convenção given/when/then; as categorias de teste; e o critério para mock.
+
+Esta spec **não muda código**: nem de produção, nem de teste, nem `pom.xml`, nem scripts.
+Renomear testes, separar unidade de integração no build e qualquer outra mudança no código só
+acontecem depois da análise detalhada da spec
+[05-069](../05-069-analise-do-codigo-com-skills/spec.md) (decisão da Leila, 2026-12-02).
 
 ## Motivação
 
-Análise das classes de teste em `origin/development` (2026-12-01): 139 arquivos `.java` de teste,
-cerca de 85 com `@Test`.
+Levantamento preliminar das classes de teste em `origin/development` (2026-12-01): 139 arquivos
+`.java` de teste, cerca de 85 com `@Test`.
 
 | Categoria | Precisa de infra? | app | email-service | email-lambda | config-server |
 |---|---|---|---|---|---|
@@ -28,89 +31,69 @@ cerca de 85 com `@Test`.
 | Aceitação (Cucumber, 14 `.feature`) | tudo | 1 suíte | 1 suíte | – | – |
 | Sem anotação, mas usa infra | DNS | – | 1 | – | – |
 
-Problemas:
+O levantamento mostrou problemas de código (tudo roda junto no surefire; nomes que não dizem a
+categoria; `DnsMailDomainLookupTest` sem anotação usando o DNS de teste). Esses problemas vão
+para a análise da spec 05-069, que decide o que muda. Para o processo, o que importa é:
 
-1. **Tudo roda junto.** Nenhum `pom.xml` configura surefire nem failsafe: o surefire roda todo
-   `*Test` na fase `test`, e não existe nenhum `*IT`. O comando documentado é sempre
-   `mvn -pl <módulo> -am verify`, que exige Postgres, LocalStack, DNS, `config-server` e
-   `email-service` de pé, até para rodar um teste puro como `ReturnToValidatorTest`.
-2. **O nome não diz a categoria.** `@SpringBootTest` com nome `*Test` (`SchemaLayoutTest`,
-   `RecipientDomainVerifierTest`, `SwaggerUiAccessTest`, `RouteOwnershipTest`,
-   `ImportDisposableDomainsJobTest` e outros); `@DataJpaTest` com nome de service
-   (`UserServiceTest`, `CurrentUserServiceTest`); e `DnsMailDomainLookupTest`, sem anotação,
-   consulta o DNS de teste em `localhost:1053`.
-3. **Testes JPA compartilham o banco com o Cucumber**, que faz commit de verdade; os comentários
-   de `AuditLogServiceTest` e `StubEmailSenderTest` pedem asserções tolerantes a linhas de outros
-   testes.
-4. **Testes são conferidos, não planejados.** O critério de exceções
+1. **Testes são conferidos, não planejados.** O critério de exceções
    (constitution, "Critério de aceite: exceções e caminhos de erro exercitados por teste") é
    uma task no fim do `tasks.md`. O `plan-template.md` não tem seção de testes, e nada liga um
    requisito do `spec.md` ao teste que o prova.
-5. **Seis classes usam Mockito, todas no `app`**, sem critério escrito de quando mock é aceitável
-   diante de "Testes: preferir real a fake".
+2. **Não há categorias de teste escritas.** Cada spec decide sozinha o que é "unidade" e o que é
+   "integração".
+3. **Não há convenção de estrutura dentro do teste.**
+4. **Seis classes usam Mockito**, sem critério escrito de quando mock é aceitável diante de
+   "Testes: preferir real a fake".
 
 ## Cenários (comportamento esperado)
 
-Mudança de processo e de build; não há `.feature`.
+Mudança só de documentação de processo; não há `.feature`.
 
 ## Requisitos funcionais
 
-1. **`tests.md` por spec**, criado a partir de `templates/tests-template.md`, depois do
-   `plan.md` e antes do `tasks.md`. Uma linha por teste planejado, com:
+1. **`templates/tests-template.md`** e, a partir desta spec, um `tests.md` em toda spec que
+   tenha código, criado depois do `plan.md` e antes do `tasks.md`. Uma linha por teste
+   planejado, com:
    - requisito do `spec.md` (ou caminho de erro) que ele prova;
-   - categoria (unidade, JPA, integração, aceitação, black-box);
+   - categoria (requisito 4);
    - `Classe#método` (ou arquivo `.feature` + nome do cenário);
    - status: `planejado` → `vermelho` (commit `test:` com a falha registrada) → `verde`.
      A linha é riscada quando fica verde.
-2. **Caminhos de erro planejados.** O `tests.md` lista as classes de exceção e os ramos de erro
-   previstos no `plan.md`, cada um com o teste que vai exercitá-lo. O que não terá teste é
-   justificado ali, antes da implementação.
-3. **O que não será testado, e por quê**, numa seção do `tests.md`.
-4. **As tasks nascem do `tests.md`.** O `tasks-template.md` referencia as linhas do `tests.md` em
-   vez de repetir o critério de exceções.
-5. **Referências conferidas.** Um script (`scripts/check-tests-md.sh` ou equivalente) confere que
-   cada `Classe#método` citado num `tests.md` existe no código. A spec 05-067 o roda no
-   verification loop e na CI.
-6. **Given/when/then no código.** Todo teste novo ou alterado marca as seções com comentários
-   `// given`, `// when`, `// then`, nessa ordem, com um único `// when`. `// given` pode faltar
-   quando não há preparação. Não se aplica a regras ArchUnit nem a steps do Cucumber. A
-   verificação automática é um check de Checkstyle (specs 05-067 e 05-068).
-7. **Unidade separada de integração.**
-   - surefire (`mvn test`, fase `test`): unidade pura, Mockito e ArchUnit; não precisa de nenhuma
-     infraestrutura;
-   - failsafe (`*IT`, fase `integration-test`): JPA, `@SpringBootTest`, `@QuarkusTest`,
-     Cucumber e qualquer teste que use infraestrutura;
-   - JaCoCo junta as duas execuções antes do `check`;
-   - `mvn test` passa a ser a camada rápida; `mvn verify` continua sendo a suíte completa.
-8. **Renomear as classes** fora da convenção, incluindo as listadas em "Motivação".
-9. **Regra ArchUnit em cada módulo:** classe com `@SpringBootTest`, `@DataJpaTest`,
-   `@QuarkusTest` ou `@Cucumber` termina em `IT`. O caso de `DnsMailDomainLookupTest` (sem
-   anotação) é coberto por revisão desta spec e por uma regra extra (decisão em aberto 3).
-10. **Critério para mock** escrito na constitution (seção de testes): quando Mockito é aceitável
-    e quando o teste deve usar a dependência real.
+2. **Caminhos de erro e o que não será testado.** O `tests.md` tem uma seção com as classes de
+   exceção e os ramos de erro previstos no `plan.md`, cada um com o teste que vai exercitá-lo, e
+   outra com o que não terá teste e por quê, decidido antes da implementação.
+3. **Templates ligados ao `tests.md`.** O `plan-template.md` e o `tasks-template.md` apontam
+   para o `tests.md` em vez de repetir o critério de exceções; `specs/README.md` lista o arquivo.
+4. **Categorias de teste** escritas na constitution: unidade (inclui Mockito e ArchUnit),
+   JPA, integração, aceitação (Cucumber) e black-box, com o que cada uma pode usar de
+   infraestrutura.
+5. **Convenção given/when/then** na constitution: comentários `// given`, `// when`, `// then`,
+   nessa ordem, com um único `// when`; `// given` pode faltar quando não há preparação; não se
+   aplica a regras ArchUnit nem a steps do Cucumber. Vale para teste escrito a partir da
+   aprovação desta spec. A verificação automática (check de Checkstyle) é da spec
+   [05-068](../05-068-repositorio-de-skills/spec.md), ligada na CI pela
+   [05-067](../05-067-ci-em-dois-niveis/spec.md).
+6. **Critério para mock** escrito na constitution: quando Mockito é aceitável e quando o teste
+   deve usar a dependência real.
 
 ## Requisitos não-funcionais
 
-- `mvn test` em qualquer módulo roda sem Docker de pé e termina sem erro de conexão.
-- O número total de testes executados por `mvn verify` não diminui com a separação
-  (contagem antes e depois no `Registro`).
-- A cobertura do JaCoCo não cai por causa da separação (o relatório junta as duas execuções).
+- Nenhum arquivo fora de `memory/`, `templates/` e `specs/` muda.
 
-## Fora de escopo
+## Fora de escopo (vai para depois da análise da 05-069)
 
-- As pipelines de CI e o verification loop (spec 05-067).
-- O check de Checkstyle em si (código no repositório de skills, spec 05-068).
-- Converter os testes existentes para given/when/then de uma vez (decisão em aberto 2).
-- Criar `tests.md` retroativo para specs já implementadas.
+- Renomear classes de teste.
+- Separar unidade de integração no build (surefire/failsafe, `*IT`, JaCoCo juntando execuções).
+- Regra ArchUnit sobre nome ou categoria de teste.
+- Script que confere as referências `Classe#método` dos `tests.md`.
+- Converter testes existentes para given/when/then.
+- O `ArchitectureTest` da `email-lambda` como `@QuarkusTest`.
+
+A análise da 05-069 avalia esses pontos com o levantamento acima como ponto de partida, e o que
+for decidido como "fazer" é implementado na refatoração (spec
+[05-071](../05-071-refatoracao-guiada-pela-analise/spec.md)).
 
 ## Decisões em aberto
 
-1. **Mecanismo da separação.** Proposta: sufixo `*IT` + failsafe. Alternativa: `@Tag` +
-   `groups` no surefire, que evita renomear, mas é mais fácil esquecer a tag do que o sufixo.
-2. **Given/when/then nos testes existentes.** Converter só quando o teste for tocado, ou converter
-   todos nesta spec? Proposta: só quando tocado; o Checkstyle começa como aviso nos antigos.
-3. **Teste sem anotação que usa infraestrutura** (caso `DnsMailDomainLookupTest`). Proposta:
-   regra ArchUnit que proíbe `*Test` de depender das classes de `testsupport` que falam com
-   infraestrutura, mais revisão manual nesta spec.
-4. **`ArchitectureTest` da `email-lambda` como `@QuarkusTest`.** Investigar se o Quarkus exige
-   isso; se não, vira teste de unidade como nos outros módulos.
+1. **`tests.md` em spec só de documentação ou de CI** (como esta): obrigatório ou dispensado?
+   Proposta: dispensado quando a spec não tem código testável.

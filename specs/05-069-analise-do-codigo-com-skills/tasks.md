@@ -11,8 +11,9 @@ Depende da spec 05-068. Nenhuma task começa sem pedido explícito. Nenhuma task
 | T002 | Análise do `app` | T001 | [P] | — |
 | T003 | Análise do `email-service` e da `email-lambda` | T001 | [P] | — |
 | T004 | Análise do `config-server` | T001 | [P] | — |
-| T005 | Análise dos `.feature` (guia de Gherkin) e dos testes (convenções da 05-066) | T001 | [P] | — |
-| T006 | Consolidar `analise.md` e levar as decisões propostas à Leila | T002–T005 | | — |
+| T005 | Análise dos `.feature` (guia de Gherkin) | T001 | [P] | — |
+| T005a | Análise detalhada dos testes, classe por classe, e dos pontos adiados pela 05-066 (requisito 4 da `spec.md`) | T001 | [P] | — |
+| T006 | Consolidar `analise.md` e levar as decisões propostas à Leila | T002–T005a | | — |
 
 ## Registro
 

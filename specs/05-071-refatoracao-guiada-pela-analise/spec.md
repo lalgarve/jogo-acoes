@@ -29,7 +29,11 @@ achado que exija mudar comportamento sai desta spec e vira spec própria.
 2. **Achado adiado durante a refatoração** (mudança maior que o previsto): a sessão **para e
    pergunta** antes de adiar (constitution, "Nunca desviar de uma diretiva sem perguntar"); com
    o aval da Leila, o `analise.md` é atualizado com o motivo e vira Issue.
-3. **Achados do e-mail** ficam para o repositório do serviço de e-mail (spec
+3. **Mudanças de teste adiadas pela spec [05-066](../05-066-processo-de-testes/spec.md)**
+   (renomear, separar unidade de integração no build, regra ArchUnit, script de conferência
+   do `tests.md`, conversão para given/when/then) entram aqui só se a análise as marcar como
+   "fazer", como qualquer outro achado. Renomes vão em commit próprio, sem outra mudança.
+4. **Achados do e-mail** ficam para o repositório do serviço de e-mail (spec
    [05-070](../05-070-repositorio-do-servico-de-email/spec.md)).
 
 ## Requisitos não-funcionais
