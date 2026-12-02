@@ -13,7 +13,7 @@ ficarem verdes; a convenção given/when/then; as categorias de teste; e o crit�
 Esta spec **não muda código**: nem de produção, nem de teste, nem `pom.xml`, nem scripts.
 Renomear testes, separar unidade de integração no build e qualquer outra mudança no código só
 acontecem depois da análise detalhada da spec
-[05-069](../05-069-analise-do-codigo-com-skills/spec.md) (decisão da Leila, 2026-12-02).
+[05-068](../05-068-analise-do-codigo-com-skills/spec.md) (decisão da Leila, 2026-12-02).
 
 ## Motivação
 
@@ -33,7 +33,7 @@ Levantamento preliminar das classes de teste em `origin/development` (2026-12-01
 
 O levantamento mostrou problemas de código (tudo roda junto no surefire; nomes que não dizem a
 categoria; `DnsMailDomainLookupTest` sem anotação usando o DNS de teste). Esses problemas vão
-para a análise da spec 05-069, que decide o que muda. Para o processo, o que importa é:
+para a análise da spec 05-068, que decide o que muda. Para o processo, o que importa é:
 
 1. **Testes são conferidos, não planejados.** O critério de exceções
    (constitution, "Critério de aceite: exceções e caminhos de erro exercitados por teste") é
@@ -71,8 +71,8 @@ Mudança só de documentação de processo; não há `.feature`.
    nessa ordem, com um único `// when`; `// given` pode faltar quando não há preparação; não se
    aplica a regras ArchUnit nem a steps do Cucumber. Vale para teste escrito a partir da
    aprovação desta spec. A verificação automática (check de Checkstyle) é da spec
-   [05-068](../05-068-repositorio-de-skills/spec.md), ligada na CI pela
-   [05-067](../05-067-ci-em-dois-niveis/spec.md).
+   [05-067](../05-067-repositorio-de-skills/spec.md), ligada na CI pela
+   [05-069](../05-069-ci-em-dois-niveis/spec.md).
 6. **Critério para mock** escrito na constitution: quando Mockito é aceitável e quando o teste
    deve usar a dependência real.
 
@@ -80,7 +80,7 @@ Mudança só de documentação de processo; não há `.feature`.
 
 - Nenhum arquivo fora de `memory/`, `templates/` e `specs/` muda.
 
-## Fora de escopo (vai para depois da análise da 05-069)
+## Fora de escopo (vai para depois da análise da 05-068)
 
 - Renomear classes de teste.
 - Separar unidade de integração no build (surefire/failsafe, `*IT`, JaCoCo juntando execuções).
@@ -89,9 +89,10 @@ Mudança só de documentação de processo; não há `.feature`.
 - Converter testes existentes para given/when/then.
 - O `ArchitectureTest` da `email-lambda` como `@QuarkusTest`.
 
-A análise da 05-069 avalia esses pontos com o levantamento acima como ponto de partida, e o que
-for decidido como "fazer" é implementado na refatoração (spec
-[05-071](../05-071-refatoracao-guiada-pela-analise/spec.md)).
+A análise da 05-068 avalia esses pontos com o levantamento acima como ponto de partida, e o que
+for decidido como "fazer" é implementado depois dela: renomes, separação no build, regra
+ArchUnit e script na spec [05-069](../05-069-ci-em-dois-niveis/spec.md); o resto na refatoração
+(spec [05-071](../05-071-refatoracao-guiada-pela-analise/spec.md)).
 
 ## Decisões em aberto
 

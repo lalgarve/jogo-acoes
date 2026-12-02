@@ -7,7 +7,7 @@ Traduz `spec.md` em decisões técnicas. Valida contra `memory/constitution.md`.
 - `memory/constitution.md`: 688 linhas, 24 seções (`origin/development`, 2026-12-01).
 - `CLAUDE.md`: 141 linhas, sempre carregado pelo Claude Code; a constitution só é lida quando a
   sessão segue o link.
-- Skills (spec 05-068) só são carregadas quando acionadas. Por isso **nenhuma obrigação pode
+- Skills (spec 05-067) só são carregadas quando acionadas. Por isso **nenhuma obrigação pode
   existir só numa skill**: a obrigação fica na constitution, e a skill ensina a cumprir.
 
 ## Decisões de arquitetura
@@ -15,14 +15,14 @@ Traduz `spec.md` em decisões técnicas. Valida contra `memory/constitution.md`.
 | Pergunta | Decisão | Status | Raciocínio |
 |---|---|---|---|
 | Duas estratégias (arquivos de detalhe e skills) ou uma só? | As duas, cada uma para um tipo de conteúdo: princípio na constitution, detalhe do projeto em arquivo, procedimento em skill | resolvida (Leila, 2026-12-01) | Detalhe e procedimento têm ciclos de vida diferentes; misturá-los foi o que inchou o arquivo |
-| As skills nascem nesta spec? | Não. Esta spec só marca o destino; o texto fica nos arquivos de detalhe até a 05-068 | resolvida (Leila, 2026-12-01) | O repositório de skills ainda não existe; extrair antes deixaria o texto sem lugar |
+| As skills nascem nesta spec? | Não. Esta spec só marca o destino; o texto fica nos arquivos de detalhe até a 05-067 | resolvida (Leila, 2026-12-01) | O repositório de skills ainda não existe; extrair antes deixaria o texto sem lugar |
 | Onde mora o detalhe | Ver decisão em aberto 1 da `spec.md` | em aberto | Precisa ficar fora da varredura do site |
 | Meta de tamanho | Cerca de 200 linhas | resolvida (proposta aceita em 2026-12-01) | Tamanho de leitura de uma sentada; é meta, não limite rígido |
 
 ## Destino proposto de cada seção
 
 C = fica na constitution (resumida); D = detalhe vai para o diretório da decisão em aberto 1
-da `spec.md`; S = procedimento vira skill na 05-068 (até lá, fica em D).
+da `spec.md`; S = procedimento vira skill na 05-067 (até lá, fica em D).
 
 | Seção atual | Destino | Arquivo / skill |
 |---|---|---|
@@ -64,7 +64,7 @@ memory/constitution.md          # princípios, ~200 linhas, agnóstica
   servicos.md
   ci.md
   issues.md
-  procedimentos.md              # texto dos procedimentos até a 05-068 virar skill
+  procedimentos.md              # texto dos procedimentos até a 05-067 virar skill
 CLAUDE.md                       # só o já violado + mapa, com links
 templates/*.md                  # citam a regra pelo nome
 ```

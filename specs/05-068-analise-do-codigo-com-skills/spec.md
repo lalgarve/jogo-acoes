@@ -7,7 +7,7 @@
 ## Resumo
 
 Analisa o código do `jogo-acoes` com as skills adotadas na spec
-[05-068](../05-068-repositorio-de-skills/spec.md) (DDD, Spring Boot, Gherkin e as de processo) e
+[05-067](../05-067-repositorio-de-skills/spec.md) (DDD, Spring Boot, Gherkin e as de processo) e
 produz um documento de achados, incluindo uma análise detalhada das classes de teste. Cada
 achado sai com severidade, esforço e decisão. O documento é a referência da refatoração (spec [05-071](../05-071-refatoracao-guiada-pela-analise/spec.md)).
 
@@ -62,6 +62,6 @@ Só análise; nenhum código muda. Não há `.feature`.
 
 ## Decisões em aberto
 
-1. **Onde fica o documento.** Proposta: `specs/05-069-.../analise.md`, fora da varredura do site.
+1. **Onde fica o documento.** Proposta: `specs/05-068-.../analise.md`, fora da varredura do site.
    Alternativa: `docs/`, publicado como material da disciplina.
-2. **Quais skills da 05-068 entram** (depende da análise das referências).
+2. **Quais skills da 05-067 entram** (depende da análise das referências).

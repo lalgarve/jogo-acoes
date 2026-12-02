@@ -42,14 +42,14 @@ Novo repositório; não há `.feature` neste.
 2. **Skills do processo**, vindas da tabela de destino da spec 05-065: `commit`, `abrir-pr`,
    `issue-epico`, `nova-spec`, `fase-vermelha`, `inventario-excecoes`, `verificacao-manual`,
    `validar-mermaid`, e a skill do verification loop (spec
-   [05-067](../05-067-ci-em-dois-niveis/spec.md)), que chama o script do projeto.
+   [05-069](../05-069-ci-em-dois-niveis/spec.md)), que chama o script do projeto.
 3. **Constitution agnóstica** no repositório de skills. O `jogo-acoes` passa a referenciar a
    versão dela e mantém só o que é deste projeto.
 4. **Duas línguas.** Cada skill tem a versão em português (principal) com um link no topo para a
    versão em inglês. Uma checagem na CI do repositório falha se uma skill não tem o par, e toda
    mudança atualiza as duas no mesmo commit.
 5. **Check de Checkstyle de given/when/then**, como módulo Java com testes próprios, publicado
-   como artefato Maven que o `jogo-acoes` consome (spec 05-067).
+   como artefato Maven que o `jogo-acoes` consome (spec 05-069).
 6. **Distribuição como plugin/marketplace do Claude Code**, com versão; cada projeto fixa a
    versão que usa.
 7. **Atribuição** das fontes adaptadas, conforme a licença de cada uma.
@@ -64,7 +64,7 @@ Novo repositório; não há `.feature` neste.
 
 - O artigo sobre o check de Checkstyle (Issue no repositório do site, criada pela Leila).
 - Adotar as skills no `deployo-template-java` (fica para depois; esta spec só deixa possível).
-- Analisar o código do `jogo-acoes` com as skills (spec 05-069).
+- Analisar o código do `jogo-acoes` com as skills (spec 05-068).
 
 ## Decisões em aberto
 

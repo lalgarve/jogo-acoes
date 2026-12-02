@@ -18,7 +18,7 @@ Traduz `spec.md` em decisões técnicas. Valida contra `memory/constitution.md`.
 | Identificação do teste | `Classe#método` | resolvida (Leila, 2026-12-01) | Fácil de achar |
 | Status do teste | `planejado` → `vermelho` → `verde`, riscado no verde | resolvida (proposta aceita em 2026-12-01) | Riscar é binário; a fase vermelha precisa aparecer |
 | Given/when/then | Comentários no código; check de Checkstyle no repositório de skills | resolvida (Leila, 2026-12-01) | — |
-| Mudança de código nesta spec | Nenhuma; renomear, separar no build, regras e scripts só depois da análise da 05-069 | resolvida (Leila, 2026-12-02) | A análise detalhada decide o que muda, com o quadro inteiro |
+| Mudança de código nesta spec | Nenhuma; renomear, separar no build, regras e scripts só depois da análise da 05-068 | resolvida (Leila, 2026-12-02) | A análise detalhada decide o que muda, com o quadro inteiro |
 
 ## Estrutura
 
@@ -41,5 +41,5 @@ Seções: "Caminhos de erro previstos", "O que não será testado, e por quê".
 ## Riscos e trade-offs
 
 - **Referência `Classe#método` desatualizada** depois de um rename: sem o script de conferência
-  (adiado para depois da 05-069), só a revisão pega. Aceito até lá.
-- **Convenção sem verificação automática** até o check da 05-068 estar na CI.
+  (adiado para depois da 05-068), só a revisão pega. Aceito até lá.
+- **Convenção sem verificação automática** até o check da 05-067 estar na CI.

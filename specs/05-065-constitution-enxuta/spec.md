@@ -8,7 +8,7 @@
 
 Reduz `memory/constitution.md` aos princípios (o quê e por quê). O detalhe específico deste
 projeto sai para arquivos de detalhe (proposta: `memory/processo/*.md`), e os procedimentos passo a passo ficam marcados para
-virar skills na spec [05-068](../05-068-repositorio-de-skills/spec.md). O `CLAUDE.md` deixa de
+virar skills na spec [05-067](../05-067-repositorio-de-skills/spec.md). O `CLAUDE.md` deixa de
 repetir o texto da constitution.
 
 ## Motivação
@@ -50,12 +50,12 @@ Mudança só de documentação de processo; não há `.feature`.
    duas frases e um link para o detalhe. Meta: **até cerca de 200 linhas**.
 2. **Princípio separado do exemplo.** Os trechos "Exemplo usado neste projeto" saem da
    constitution. A constitution que sobra é agnóstica de verdade e pode ir para o repositório de
-   skills (spec 05-068) sem edição.
+   skills (spec 05-067) sem edição.
 3. **Detalhe do projeto em arquivos de detalhe.** Um arquivo por tema (ex.: `ambiente-de-teste.md`,
    `banco-de-dados.md`, `servicos.md`, `ci.md`, `documentacao.md`), em português, num diretório
    que o site não publica (decisão em aberto 1).
 4. **Procedimentos marcados para virar skill.** Cada procedimento passo a passo é listado no
-   `plan.md` com o nome da skill que vai recebê-lo. Até a 05-068 entregar a skill, o texto do
+   `plan.md` com o nome da skill que vai recebê-lo. Até a 05-067 entregar a skill, o texto do
    procedimento fica nos arquivos de detalhe, para nada se perder no meio do caminho.
 5. **Nenhuma regra perdida.** Uma tabela no `tasks.md` liga cada seção atual ao seu destino
    (constitution, arquivo de detalhe, skill futura ou removida com motivo). Uma regra só
@@ -74,8 +74,8 @@ Mudança só de documentação de processo; não há `.feature`.
 
 ## Fora de escopo
 
-- Criar as skills e o repositório delas (spec 05-068).
-- Regras novas de teste e de CI (specs 05-066 e 05-067).
+- Criar as skills e o repositório delas (spec 05-067).
+- Regras novas de teste e de CI (specs 05-066 e 05-069).
 - Reescrever `docs/context/iteracao-2.md` a `iteracao-5.md`.
 
 ## Decisões em aberto

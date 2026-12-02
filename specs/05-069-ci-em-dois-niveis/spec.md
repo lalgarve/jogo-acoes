@@ -6,6 +6,10 @@
 
 ## Resumo
 
+Vem depois da análise da spec [05-068](../05-068-analise-do-codigo-com-skills/spec.md): nenhuma
+mudança de código acontece antes dela (decisão da Leila, 2026-12-02). Esta é a primeira spec que
+muda código, e só no que a análise aprovar.
+
 A CI passa a ter dois níveis. PRs para `development` rodam a verificação rápida: unidade em
 todos os módulos, e JPA e integração só dos módulos tocados, com cobertura de código novo pelo
 diff-cover. PRs para `master` rodam a verificação completa: todos os testes, black-box, PIT e
@@ -28,9 +32,20 @@ Mudança de CI e de processo; não há `.feature`.
 
 ## Requisitos funcionais
 
+0. **Testes separados no build**, pré-requisito das duas pipelines, conforme o que a análise da
+   05-068 marcar como "fazer" (adiados pela spec
+   [05-066](../05-066-processo-de-testes/spec.md)):
+   - renomear as classes de teste fora da convenção, em commit só de rename;
+   - unidade no surefire (`mvn test`, sem infraestrutura) e o resto no failsafe (`*IT`), ou a
+     alternativa aprovada na análise, com o JaCoCo juntando as execuções;
+   - regra ArchUnit sobre nome ou categoria de teste;
+   - script que confere as referências `Classe#método` dos `tests.md` (`check-tests-md.sh`).
+
+   O número de testes executados por `mvn verify` e a cobertura não diminuem com a separação
+   (antes e depois no `Registro`).
 1. **Pipeline de `development`** (PR com base `development`):
    - compilação e `mvn test` (unidade, Mockito, ArchUnit) em todos os módulos;
-   - JPA e integração (`*IT`, spec [05-066](../05-066-processo-de-testes/spec.md)) **só dos
+   - JPA e integração (`*IT`, requisito 0) **só dos
      módulos tocados** pelo PR, com a infraestrutura que cada um precisa;
    - cobertura de código novo pelo `diff-cover` sobre o XML do JaCoCo, com piso próprio;
    - comentário de cobertura na PR, como hoje.
@@ -39,14 +54,14 @@ Mudança de CI e de processo; não há `.feature`.
    - suíte black-box (`behave` + `pytest`);
    - PIT com `withHistory`, sobre os testes de unidade;
    - Checkstyle, incluindo o check de given/when/then vindo do repositório de skills (spec
-     [05-068](../05-068-repositorio-de-skills/spec.md));
+     [05-067](../05-067-repositorio-de-skills/spec.md));
    - `diff-cover`, como em `development`.
 3. **Branch protection.** `development` e `master` já são protegidos; os checks obrigatórios de
    cada um passam a ser os nomes dos jobs novos.
 4. **Verification loop**, em camadas, da mais barata para a mais cara:
    1. compilação + `mvn test` do módulo tocado;
    2. `*IT` do módulo tocado, com a infraestrutura de pé;
-   3. conferência contra o plano: `check-tests-md.sh` (spec 05-066), cada linha do `tests.md`
+   3. conferência contra o plano: `check-tests-md.sh` (requisito 0), cada linha do `tests.md`
       verde, constitution respeitada (idioma, commit `test:` antes do `feat:`/`fix:`);
    4. autorrevisão do diff (`/code-review`);
    5. verificação manual, quando a spec tiver.
@@ -56,7 +71,7 @@ Mudança de CI e de processo; não há `.feature`.
    para o `Registro` do `tasks.md`.
 5. **Script único** (`scripts/verify.sh` ou equivalente) com as camadas 1 a 3, usado pela sessão
    e pelas pipelines, para o loop e a CI não divergirem. A skill que guia o loop é escrita na
-   spec 05-068 e chama esse script.
+   spec 05-067 e chama esse script.
 
 ## Requisitos não-funcionais
 
@@ -67,8 +82,9 @@ Mudança de CI e de processo; não há `.feature`.
 
 ## Fora de escopo
 
-- Separar unidade de integração e o `tests.md` (spec 05-066, pré-requisito).
-- O código do check de given/when/then (spec 05-068). Até ele existir, o Checkstyle roda só com
+- O `tests.md` e as convenções de teste (spec 05-066).
+- Converter testes existentes para given/when/then (refatoração, spec 05-071).
+- O código do check de given/when/then (spec 05-067). Até ele existir, o Checkstyle roda só com
   as regras padrão escolhidas.
 - Deploy.
 

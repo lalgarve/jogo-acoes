@@ -6,7 +6,8 @@ Traduz `spec.md` em decisões técnicas. Valida contra `memory/constitution.md`.
 
 - `.github/workflows/ci.yml`: um job, sobe Postgres, LocalStack, DNS, `config-server`,
   `email-service`; roda `mvn verify` por módulo; comenta cobertura com `madrapps/jacoco-report`.
-- Depois da spec 05-066: `mvn test` não precisa de infraestrutura; `*IT` roda no failsafe.
+- Depois do requisito 0 (separação aprovada na análise da 05-068): `mvn test` não precisa de
+  infraestrutura; `*IT` roda no failsafe.
 - `blackbox-tests/`: Python (`behave` + `pytest`), roda contra o ambiente com o overlay
   `docker-compose.blackbox.yml`; hoje fora da CI.
 
@@ -20,7 +21,7 @@ Traduz `spec.md` em decisões técnicas. Valida contra `memory/constitution.md`.
 | Teste de mutação | PIT com `withHistory` | resolvida (Leila, 2026-12-01) | Incremental; só reprocessa o que mudou |
 | Análise estática | Checkstyle | resolvida (Leila, 2026-12-01) | É onde o check de given/when/then entra |
 | Branch protection | Já existe em `development` e `master`; só trocar os checks exigidos | resolvida (Leila, 2026-12-01) | — |
-| Onde fica o verification loop | Nesta spec: script no repositório; skill na 05-068 | proposta | Loop e CI usam o mesmo script |
+| Onde fica o verification loop | Nesta spec: script no repositório; skill na 05-067 | proposta | Loop e CI usam o mesmo script |
 | Detecção de módulo tocado | `git diff --name-only origin/<base>...HEAD` mapeado para módulos; `paths-filter` ou script | proposta | Sem dependência nova obrigatória |
 | Pisos e regras | Ver decisões em aberto da `spec.md` | em aberto | — |
 
@@ -39,5 +40,5 @@ pom.xml                                # perfis/plugins: pitest-maven (withHisto
   `master`. Aceito: a PR para `master` roda tudo.
 - **PIT lento**: limitado aos testes de unidade e incremental; se ainda for lento, restringir às
   classes alteradas.
-- **Check de given/when/then depende da 05-068**: a 067 liga o Checkstyle sem ele e o acrescenta
+- **Check de given/when/then depende da 05-067**: esta spec liga o Checkstyle sem ele e o acrescenta
   quando o artefato existir.

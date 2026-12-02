@@ -4,9 +4,9 @@ Traduz `spec.md` em decisões técnicas. Valida contra `memory/constitution.md`.
 
 ## Contexto técnico
 
-- Entrada: `specs/05-069-analise-do-codigo-com-skills/analise.md`.
-- Rede de segurança: separação unidade × integração (05-066), CI em dois níveis com PIT e
-  `diff-cover` (05-067).
+- Entrada: `specs/05-068-analise-do-codigo-com-skills/analise.md`.
+- Rede de segurança: separação unidade × integração e CI em dois níveis com PIT e
+  `diff-cover` (05-069).
 - Depois da 05-070, o reator do `jogo-acoes` não tem mais os módulos do e-mail.
 
 ## Decisões de arquitetura
