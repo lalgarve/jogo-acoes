@@ -1,7 +1,7 @@
 # Spec: repositório de skills
 
-**Status:** rascunho
-**Issue:** —
+**Status:** aprovada (Leila, 2026-12-02)
+**Issue:** [#221](https://github.com/lalgarve/jogo-acoes/issues/221)
 **Iteração:** iteration-5
 
 ## Resumo
@@ -74,10 +74,13 @@ Novo repositório; não há `.feature` neste.
 
 ## Decisões em aberto
 
-1. **Licença do `dev-process`.** O repositório foi criado sem `LICENSE`, e sem ela ninguém pode
-   reutilizar o conteúdo, mesmo público. A licença tem que ser compatível com a das fontes
-   adaptadas (requisito 7), ainda a conferir na análise das referências do `plan.md`. Candidatas
-   comuns para skills e para uma lib Maven: MIT ou Apache-2.0.
+Nenhuma nesta fase. A licença fica para a T002 (decisão da Leila, 2026-12-02):
+
+- **Licença do `dev-process`.** O repositório foi criado sem `LICENSE`, e sem ela ninguém pode
+  reutilizar o conteúdo, mesmo público. A licença tem que ser compatível com a das fontes
+  adaptadas (requisito 7), conferidas na análise das referências do `plan.md` (T002), e é
+  decidida lá num commit `decision:`. Candidatas comuns para skills e para uma lib Maven: MIT ou
+  Apache-2.0.
 
 Resolvidas pela Leila em 2026-12-02 e registradas no `plan.md`:
 

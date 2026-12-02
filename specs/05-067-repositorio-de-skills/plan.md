@@ -25,7 +25,7 @@ Traduz `spec.md` em decisões técnicas. Valida contra `memory/constitution.md`.
 | Publicação do check de Checkstyle | Maven Central | resolvida (Leila, 2026-12-02) | O namespace `dev.leilaalgarve` já está verificado no Central (Leila, 2026-12-02), então o `groupId` do check fica dentro dele, sem passo extra. Mesmo caminho da lib `api-key` (spec 05-062): o projeto depende do check como de qualquer artefato, sem `~/.m2` preparado à mão nem credencial extra no build. Descartadas: GitHub Packages (exige token até para ler) e JitPack (build sob demanda, sem controle da publicação) |
 | Nome do arquivo em inglês | `SKILL.en.md`, na pasta da skill | resolvida (Leila, 2026-12-02) | O Claude Code carrega só o `SKILL.md` (pt); o par em inglês fica ao lado, fácil de achar e de conferir na CI |
 | Constitution agnóstica: skill ou arquivo | Os dois: `constitution/constitution.md` é a fonte, referenciada pelos projetos; uma skill aponta para ela | resolvida (Leila, 2026-12-02) | O arquivo é o que cada projeto referencia e fixa por versão; a skill faz a sessão consultá-la quando a tarefa toca processo, sem duplicar o texto |
-| Licença do repositório | Ver `spec.md` | em aberto | Depende das licenças das referências, na tabela abaixo |
+| Licença do repositório | Ver `spec.md` | em aberto, decidida na T002 (Leila, 2026-12-02) | Depende das licenças das referências, na tabela abaixo; o `LICENSE` entra no esqueleto (T003) |
 
 ## Análise das referências
 
