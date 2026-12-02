@@ -206,7 +206,7 @@ nomes; juntar ou separar vira só uma troca de URL. Casos e schemas deste projet
     contrato para as próprias exceções num único ponto (o *gateway*);
   - os DTOs do cliente são gerados a partir do contrato, não importados do servidor;
   - cada lado documenta, na spec da integração, quais dados e responsabilidades são dele.
-- **Retry** automático só de operação idempotente pelo contrato; a que não é idempotente só é
+- **Repetição de chamadas síncronas**: retry automático só de operação idempotente pelo contrato; a que não é idempotente só é
   repetida depois de ganhar idempotência própria, decidida na spec dela.
 
 **Por quê**: separar serviços serve para implantar, escalar e trocar cada lado sem mexer no outro;

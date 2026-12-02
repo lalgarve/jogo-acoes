@@ -17,7 +17,7 @@ explícito"). Esta spec não tem código, então não tem fase vermelha.
 | ~~T004~~ | ~~Reescrever a constitution: princípio + porquê + link, sem exemplos do projeto~~ | T003 | | #217 |
 | ~~T005~~ | ~~Enxugar o `CLAUDE.md`: só o já violado, com links, e o mapa "onde procurar o quê"~~ | T004 | [P] | #217 |
 | ~~T006~~ | ~~Templates (`templates/*.md`) citam a regra pelo nome, sem copiar o texto~~ | T004 | [P] | #217 |
-| T007 | Conferir links: buscar `constitution` e cada título de seção citado em `specs/`, `docs/`, `templates/`, `README.md` e `CLAUDE.md`; corrigir os quebrados. Registrar o comando e o resultado abaixo | T004–T006 | | #217 |
+| ~~T007~~ | ~~Conferir links: buscar `constitution` e cada título de seção citado em `specs/`, `docs/`, `templates/`, `README.md` e `CLAUDE.md`; corrigir os quebrados. Registrar o comando e o resultado abaixo~~ | T004–T006 | | #217 |
 | T008 | Conferir a tabela da T002 de ponta a ponta: cada regra antiga encontrada no lugar novo. Registrar abaixo | T007 | | #217 |
 
 ## Tabela de rastreio (T002)
@@ -142,3 +142,18 @@ Nenhuma regra é removida. Os únicos textos que saem sem ir para outro arquivo 
   (cada item agora é o nome da seção, mais o link para `memory/processo/` quando há detalhe do
   projeto) e ganhou a seção `## Registro`, que a fase vermelha e as tasks de verificação exigem e
   que o template não trazia.
+- **T007** (2026-12-02): dois scripts Python. O primeiro procura, nos arquivos versionados que
+  citam a constitution, cada título entre aspas e o compara com os títulos `##` atuais (198 citações
+  conferidas). O segundo confere os links relativos de `memory/`, `templates/`, `CLAUDE.md`,
+  `README.md` e das specs 05-065 a 05-071. Resultado:
+  - **"Repetição de chamadas síncronas"** (spec 05-042, `plan.md`): o rótulo do item tinha virado
+    "Retry" na T004; voltou ao rótulo original na constitution.
+  - **"Como é verificado"** (spec 05-064, `tasks.md`, T012): o parágrafo foi para
+    `memory/processo/servicos.md`; a T012 agora diz onde ele está.
+  - **"Débito reconhecido, correção planejada"** (spec 05-026, `plan.md`): já estava quebrada antes
+    desta spec (seção removida no commit `283dd75`, 2026-10-02); não mexi.
+  - As subseções que saíram na T004 (`Corpo da mensagem`, `Enforcement`, `Java`, `Python`) não
+    são citadas fora desta spec. Nenhum link aponta para âncora da constitution.
+  - Links relativos: só os de `contracts-template.md` e `data-model-template.md` não resolvem a
+    partir de `templates/`, de propósito: valem a partir de `specs/NN-NNN-slug/`, para onde o
+    template é copiado.
