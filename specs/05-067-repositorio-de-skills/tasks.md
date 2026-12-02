@@ -43,3 +43,10 @@ código do check).
   (Apache-2.0) até a decisão da Leila; a T002 só fecha com ela.
 - 2026-12-02, T002 (fim): a Leila aprovou as decisões por skill da tabela e escolheu Apache-2.0
   para o `dev-process`, com `NOTICE` das fontes. Registrado no `plan.md` e na `spec.md`.
+- 2026-12-02, T003 (parcial): esqueleto no `dev-process`, branch `claude/upbeat-ramanujan-budj33`,
+  commit `d7d473c`: `.claude-plugin/marketplace.json` e `plugin.json` (`dev-process` 0.1.0,
+  skills em `./skills`), `LICENSE` (texto oficial da Apache-2.0), `NOTICE` (as fontes entram no
+  commit que trouxer o conteúdo adaptado), `README.md` em português e `README.en.md`.
+  `claude plugin validate .` e `claude plugin validate .claude-plugin/marketplace.json`:
+  "Validation passed" (único aviso: plugin sem ícone). Falta a checagem de pares pt/en na CI: é
+  código testável, e o `tests.md` dela é a T006 (fase vermelha antes do código).
