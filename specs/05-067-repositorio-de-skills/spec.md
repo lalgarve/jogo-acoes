@@ -74,13 +74,7 @@ Novo repositório; não há `.feature` neste.
 
 ## Decisões em aberto
 
-Nenhuma nesta fase. A licença fica para a T002 (decisão da Leila, 2026-12-02):
-
-- **Licença do `dev-process`.** O repositório foi criado sem `LICENSE`, e sem ela ninguém pode
-  reutilizar o conteúdo, mesmo público. A licença tem que ser compatível com a das fontes
-  adaptadas (requisito 7), conferidas na análise das referências do `plan.md` (T002), e é
-  decidida lá num commit `decision:`. Candidatas comuns para skills e para uma lib Maven: MIT ou
-  Apache-2.0.
+Nenhuma.
 
 Resolvidas pela Leila em 2026-12-02 e registradas no `plan.md`:
 
@@ -89,3 +83,5 @@ Resolvidas pela Leila em 2026-12-02 e registradas no `plan.md`:
 - **Publicação do check de Checkstyle:** Maven Central, como a lib `api-key` (spec 05-062).
 - **Nome do arquivo em inglês:** `SKILL.en.md`, na mesma pasta do `SKILL.md`.
 - **Constitution agnóstica:** entra como arquivo referenciado e como skill.
+- **Licença do `dev-process`:** Apache-2.0, com um `NOTICE` listando as fontes adaptadas (decidida
+  na T002, depois da análise das referências).

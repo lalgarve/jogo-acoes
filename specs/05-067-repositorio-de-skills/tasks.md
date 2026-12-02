@@ -13,7 +13,7 @@ código do check).
 | ID | Descrição | Depende de | Paralelizável | Issue |
 |---|---|---|---|---|
 | ~~T001~~ | ~~Resolver as decisões em aberto da `spec.md` num commit `decision:`~~ | — | | #221 |
-| T002 | Analisar as quatro referências e preencher a tabela do `plan.md` (licença incluída); decidir a licença do `dev-process` num commit `decision:` | — | [P] | #221 |
+| ~~T002~~ | ~~Analisar as quatro referências e preencher a tabela do `plan.md` (licença incluída); decidir a licença do `dev-process` num commit `decision:`~~ | — | [P] | #221 |
 | T003 | Criar o repositório (pela Leila; feito em 2026-12-02) e o esqueleto: marketplace, `LICENSE`, CI de pares pt/en | T001, T002 | | #221 |
 | T004 | Mover a constitution agnóstica (saída da spec 05-065) | T003, 05-065 | | #221 |
 | T005 | Skills do processo, uma por commit, pt + en | T002, T003, 05-065 | | #221 |
@@ -41,3 +41,5 @@ código do check).
   (`agent-skills`), nome de arquivo e forma do `Then` (guia de Gherkin). Tabela preenchida no
   `plan.md`, com as decisões como proposta. A licença do `dev-process` fica como proposta
   (Apache-2.0) até a decisão da Leila; a T002 só fecha com ela.
+- 2026-12-02, T002 (fim): a Leila aprovou as decisões por skill da tabela e escolheu Apache-2.0
+  para o `dev-process`, com `NOTICE` das fontes. Registrado no `plan.md` e na `spec.md`.

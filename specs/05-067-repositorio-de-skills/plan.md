@@ -25,7 +25,7 @@ Traduz `spec.md` em decisões técnicas. Valida contra `memory/constitution.md`.
 | Publicação do check de Checkstyle | Maven Central | resolvida (Leila, 2026-12-02) | O namespace `dev.leilaalgarve` já está verificado no Central (Leila, 2026-12-02), então o `groupId` do check fica dentro dele, sem passo extra. Mesmo caminho da lib `api-key` (spec 05-062): o projeto depende do check como de qualquer artefato, sem `~/.m2` preparado à mão nem credencial extra no build. Descartadas: GitHub Packages (exige token até para ler) e JitPack (build sob demanda, sem controle da publicação) |
 | Nome do arquivo em inglês | `SKILL.en.md`, na pasta da skill | resolvida (Leila, 2026-12-02) | O Claude Code carrega só o `SKILL.md` (pt); o par em inglês fica ao lado, fácil de achar e de conferir na CI |
 | Constitution agnóstica: skill ou arquivo | Os dois: `constitution/constitution.md` é a fonte, referenciada pelos projetos; uma skill aponta para ela | resolvida (Leila, 2026-12-02) | O arquivo é o que cada projeto referencia e fixa por versão; a skill faz a sessão consultá-la quando a tarefa toca processo, sem duplicar o texto |
-| Licença do repositório | Ver `spec.md` | em aberto, decidida na T002 (Leila, 2026-12-02) | Depende das licenças das referências, na tabela abaixo; o `LICENSE` entra no esqueleto (T003) |
+| Licença do repositório | Apache-2.0, com `NOTICE` listando as fontes adaptadas | resolvida (Leila, 2026-12-02, na T002) | As quatro fontes (três MIT, uma Apache-2.0) cabem nela e ela é compatível com a GPL-3.0 do `jogo-acoes`; dá licença de patente explícita ao check publicado no Central e já pede aviso de mudança nos arquivos adaptados. O `LICENSE` entra no esqueleto (T003) |
 
 ## Análise das referências
 
@@ -36,7 +36,8 @@ Feita na T002 (2026-12-02), sobre um clone só de leitura de cada repositório. 
 
 "Adotar" é usar a skill como está, com atribuição; "adaptar" é aproveitar o conteúdo numa skill
 nossa, reescrito para as regras daqui; "descartar" é não usar. As decisões são propostas da
-análise, para a Leila revisar. Skills de domínio adotadas servem à análise da spec 05-068.
+análise, aprovadas pela Leila em 2026-12-02. Skills de domínio adotadas servem à análise da spec
+05-068.
 
 ### Licenças
 
@@ -72,10 +73,10 @@ As quatro são permissivas e compatíveis entre si e com a GPL-3.0 do `jogo-acoe
 | spring-boot-skills | `problem-details-rfc9457`, `resilience-retry`, `http-interface-clients`, `domain-driven-design`, `hexagonal-architecture` | Não usados hoje (sem `ProblemDetail`, `@Retryable` nem `@HttpExchange`; sem arquitetura hexagonal declarada) | Descartar agora; reavaliar se a 05-068 recomendar a mudança |
 | spring-boot-skills | as outras 25 (IA e MCP, Redis, WebFlux, `@Async`, Batch, gateway, OAuth2/JWT, multi-tenancy, HATEOAS, versionamento de API, contêiner nativo, observabilidade, auditoria de segurança, diagnóstico de JVM, incidentes, migração de versão, scaffolding, null-safety, Modulith, regressão no navegador, verificação) | Fora do que o projeto usa; `spring-boot-verification` se sobrepõe ao verification loop da 05-071 | Descartar (`spring-boot-verification` vira referência da 05-071) |
 
-### Licença do `dev-process` (proposta, a decidir pela Leila)
+### Licença do `dev-process` (Apache-2.0, decidida pela Leila em 2026-12-02)
 
 Apache-2.0 ou MIT servem: as duas aceitam conteúdo adaptado das quatro fontes, e as duas são
-compatíveis com a GPL-3.0 do `jogo-acoes`. Proposta: **Apache-2.0**, porque o check de
+compatíveis com a GPL-3.0 do `jogo-acoes`. Escolhida: **Apache-2.0**, porque o check de
 Checkstyle é uma biblioteca no Maven Central (a Apache dá licença de patente explícita) e porque
 ela já pede o aviso de mudança nos arquivos adaptados. Em qualquer das duas, um `NOTICE` (ou
 `ATTRIBUTION.md`) lista as fontes com o aviso de copyright e a licença de cada uma (requisito 7).
