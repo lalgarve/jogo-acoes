@@ -8,7 +8,7 @@ explícito"). Esta spec não tem código, então não tem fase vermelha.
 
 | ID | Descrição | Depende de | Paralelizável | Issue |
 |---|---|---|---|---|
-| T001 | Resolver as decisões em aberto da `spec.md` (local do detalhe; fronteira princípio × procedimento) num commit `decision:` | — | | — |
+| ~~T001~~ | ~~Resolver as decisões em aberto da `spec.md` (local do detalhe; fronteira princípio × procedimento) num commit `decision:`~~ | — | | — |
 | T002 | Tabela de rastreio abaixo: cada seção e subseção atual → destino (C/D/S/removida), revisada pela Leila antes de mover qualquer texto | T001 | | — |
 | T003 | Criar os arquivos de detalhe com o texto movido da constitution, sem reescrever regra | T002 | | — |
 | T004 | Reescrever a constitution: princípio + porquê + link, sem exemplos do projeto | T003 | | — |

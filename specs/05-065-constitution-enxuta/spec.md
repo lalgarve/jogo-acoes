@@ -1,13 +1,13 @@
 # Spec: constitution enxuta
 
-**Status:** rascunho
+**Status:** aprovada (Leila, 2026-12-02)
 **Issue:** —
 **Iteração:** iteration-5
 
 ## Resumo
 
 Reduz `memory/constitution.md` aos princípios (o quê e por quê). O detalhe específico deste
-projeto sai para arquivos de detalhe (proposta: `memory/processo/*.md`), e os procedimentos
+projeto sai para arquivos de detalhe (`memory/processo/*.md`), e os procedimentos
 passo a passo ficam marcados para virar skills na spec [05-067](../05-067-repositorio-de-skills/spec.md). O `CLAUDE.md` deixa de
 repetir o texto da constitution.
 
@@ -52,8 +52,8 @@ Mudança só de documentação de processo; não há `.feature`.
    constitution. A constitution que sobra é agnóstica de verdade e pode ir para o repositório de
    skills (spec 05-067) sem edição.
 3. **Detalhe do projeto em arquivos de detalhe.** Um arquivo por tema (ex.: `ambiente-de-teste.md`,
-   `banco-de-dados.md`, `servicos.md`, `ci.md`, `documentacao.md`), em português, num diretório
-   que o site não publica (decisão em aberto 1).
+   `banco-de-dados.md`, `servicos.md`, `ci.md`, `documentacao.md`), em português, em
+   `memory/processo/`, que o site não publica.
 4. **Procedimentos marcados para virar skill.** Cada procedimento passo a passo é listado no
    `plan.md` com o nome da skill que vai recebê-lo. Até a 05-067 entregar a skill, o texto do
    procedimento fica nos arquivos de detalhe, para nada se perder no meio do caminho.
@@ -80,11 +80,13 @@ Mudança só de documentação de processo; não há `.feature`.
 
 ## Decisões em aberto
 
-1. **Local dos arquivos de detalhe.** O site varre `docs/` e publica todo `.md`, pulando só
-   diretórios `uml`, `backlog` e `context`. Opções: (a) `docs/context/processo/`, que já é
-   pulado; (b) `memory/processo/`, ao lado da constitution, fora de `docs/`; (c) manter
-   `docs/processo/` e acrescentar a regra de exclusão no site. Proposta: (b).
-2. **O que é "procedimento" e o que é "princípio"** em seções de fronteira, como "Fase vermelha"
-   (o princípio fica; a prova com commit `test:` e saída no `Registro` é procedimento?).
-   Proposta no `plan.md`, seção "Critério: princípio × procedimento × detalhe", para a Leila
-   confirmar seção a seção.
+Nenhuma. As duas decisões abaixo foram tomadas pela Leila em 2026-12-02 e estão no `plan.md`:
+
+1. **Local dos arquivos de detalhe:** `memory/processo/`, ao lado da constitution e fora de
+   `docs/`, que o site publica. Descartadas: `docs/context/processo/` (misturaria processo com o
+   diário de iteração) e `docs/processo/` com regra de exclusão no site (exigiria mudar outro
+   repositório).
+2. **Princípio × procedimento × detalhe:** o critério e a tabela das seções de fronteira do
+   `plan.md`, seção "Critério: princípio × procedimento × detalhe". Na "Fase vermelha", a
+   exigência da prova (commit `test:` antes do código e saída da falha no `Registro`) fica na
+   constitution; só a forma de produzi-la vai para a skill.
