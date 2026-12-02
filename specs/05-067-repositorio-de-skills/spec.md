@@ -6,10 +6,10 @@
 
 ## Resumo
 
-Cria um repositório próprio, reutilizável entre projetos, com: a constitution agnóstica, as
-skills do processo, e o check de Checkstyle de given/when/then. As skills ficam em português, com
-um link no topo para a versão em inglês. O conteúdo parte da análise de repositórios públicos
-de skills, adaptando o que combina com as regras deste processo.
+Cria um repositório próprio e público, `dev-process`, reutilizável entre projetos, com: a
+constitution agnóstica, as skills do processo, e o check de Checkstyle de given/when/then. As skills
+ficam em português, com um link no topo para a versão em inglês. O conteúdo parte da análise de
+repositórios públicos de skills, adaptando o que combina com as regras deste processo.
 
 ## Motivação
 
@@ -73,9 +73,11 @@ Novo repositório; não há `.feature` neste.
 
 ## Decisões em aberto
 
-1. **Nome e visibilidade do repositório.**
-2. **Como publicar o check de Checkstyle**: Maven Central (como a lib `api-key`, spec 05-062),
+1. **Como publicar o check de Checkstyle**: Maven Central (como a lib `api-key`, spec 05-062),
    GitHub Packages ou JitPack.
-3. **Nome do arquivo em inglês** dentro da pasta da skill (ex.: `SKILL.en.md`), sabendo que o
+2. **Nome do arquivo em inglês** dentro da pasta da skill (ex.: `SKILL.en.md`), sabendo que o
    Claude Code carrega o `SKILL.md`.
-4. **A constitution agnóstica entra como skill, como arquivo referenciado, ou os dois.**
+3. **A constitution agnóstica entra como skill, como arquivo referenciado, ou os dois.**
+
+Resolvida pela Leila em 2026-12-02 e registrada no `plan.md`: o repositório se chama
+`dev-process` e é público.
