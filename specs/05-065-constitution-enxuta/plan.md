@@ -19,6 +19,30 @@ Traduz `spec.md` em decisões técnicas. Valida contra `memory/constitution.md`.
 | Onde mora o detalhe | Proposta: `memory/processo/` (ver `spec.md`, "Decisões em aberto", item 1, "Local dos arquivos de detalhe") | em aberto | Precisa ficar fora da varredura do site |
 | Meta de tamanho | Cerca de 200 linhas | resolvida (proposta aceita em 2026-12-01) | Tamanho de leitura de uma sentada; é meta, não limite rígido |
 
+## Critério: princípio × procedimento × detalhe
+
+Proposta para a decisão em aberto 2 da `spec.md`, aplicada seção a seção na tabela seguinte:
+
+- **Princípio (fica na constitution):** o que precisa ser verdade no fim, e por quê. Se for
+  violado, a revisão consegue apontar a violação.
+- **Procedimento (vira skill na 05-067):** como chegar lá, passo a passo: comandos, formatos,
+  ordem das ações.
+- **Detalhe (vai para os arquivos de detalhe):** os valores deste projeto: portas, nomes de
+  serviço, sequência de `docker compose`.
+
+Seções de fronteira:
+
+| Seção | Princípio (constitution) | Procedimento (skill) |
+|---|---|---|
+| Fase vermelha | O teste falha numa asserção antes do código, e **a prova tem que existir**: commit `test:` antes do `feat:`/`fix:` e a saída da falha no `Registro` do `tasks.md` | Como rodar, que trecho da saída copiar, o formato `test: ... (spec NN-NNN)` |
+| Critério de exceções | Toda exceção e todo ramo de erro têm teste; o que ficar sem teste é justificado no `plan.md` e avisado na PR | Como montar o inventário de exceções e ramos |
+| Verificação manual | Comandos prontos para colar, com o resultado esperado de cada um | Como escrever o roteiro. A sequência de subida do ambiente é detalhe |
+| Commits | Tipos, inglês, imperativo | Formato do corpo e detalhes do enforcement |
+| Issues | Uma Issue-épico por spec, label `iteration-N` | Como criar e preencher a Issue |
+
+Na "Fase vermelha", a prova fica como princípio: a exigência de que ela exista é verificável
+na revisão; só a forma de produzi-la é procedimento.
+
 ## Destino proposto de cada seção
 
 C = fica na constitution (resumida); D = detalhe vai para os arquivos de detalhe, proposta

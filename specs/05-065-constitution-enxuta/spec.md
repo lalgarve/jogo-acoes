@@ -7,8 +7,8 @@
 ## Resumo
 
 Reduz `memory/constitution.md` aos princípios (o quê e por quê). O detalhe específico deste
-projeto sai para arquivos de detalhe (proposta: `memory/processo/*.md`), e os procedimentos passo a passo ficam marcados para
-virar skills na spec [05-067](../05-067-repositorio-de-skills/spec.md). O `CLAUDE.md` deixa de
+projeto sai para arquivos de detalhe (proposta: `memory/processo/*.md`), e os procedimentos
+passo a passo ficam marcados para virar skills na spec [05-067](../05-067-repositorio-de-skills/spec.md). O `CLAUDE.md` deixa de
 repetir o texto da constitution.
 
 ## Motivação
@@ -86,4 +86,5 @@ Mudança só de documentação de processo; não há `.feature`.
    `docs/processo/` e acrescentar a regra de exclusão no site. Proposta: (b).
 2. **O que é "procedimento" e o que é "princípio"** em seções de fronteira, como "Fase vermelha"
    (o princípio fica; a prova com commit `test:` e saída no `Registro` é procedimento?).
-   Proposta no `plan.md`, para a Leila confirmar seção a seção.
+   Proposta no `plan.md`, seção "Critério: princípio × procedimento × detalhe", para a Leila
+   confirmar seção a seção.
