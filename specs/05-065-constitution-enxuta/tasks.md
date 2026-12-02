@@ -100,6 +100,7 @@ estado atual deste projeto (status pré-produção e baseline Java), que não é
 | R63 | Dados de teste: Object Mother + Test Data Builder (647–653) | C | Como está | — |
 | R64 | CI e cobertura: os cinco princípios (655–673) | C | Os princípios | — |
 | R65 | CI e cobertura: subseções "Java" e "Python" (675–688) | D `ci.md` | — | As duas subseções |
+| R66 | Documentação viva por feature: `revisao.md` (entrou em `development` no commit `cb4ab9a`, depois da tabela) | C + D `sdd.md` | O papel do `revisao.md` e as regras, como estão | O exemplo da spec 05-059 |
 
 Nenhuma regra é removida. Os únicos textos que saem sem ir para outro arquivo são:
 - o caso que motivou "Nunca desviar" (R06), o de "Nunca começar a implementar" (R12) e o das PRs
@@ -180,3 +181,8 @@ Nenhuma regra é removida. Os únicos textos que saem sem ir para outro arquivo 
   - R62: a variável esquecida, a migration futura e "vale mesmo que precise duplicar código ou
     expor uma API".
   A constitution ficou com 331 linhas. Nenhuma outra regra faltando.
+- **Conflito com `development`** (2026-12-02): o commit `cb4ab9a` (PR #216) acrescentou à
+  constitution antiga o `revisao.md` por spec. No merge, a regra entrou inteira em "Documentação
+  viva por feature", e o exemplo da spec 05-059 foi para `sdd.md` (linha R66 da tabela). A menção a
+  `revisao.md` na lista de arquivos de `specs/NN-NNN-slug/` não se aplica mais: a seção "Onde a
+  documentação mora" não lista os arquivos.

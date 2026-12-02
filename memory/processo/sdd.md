@@ -49,3 +49,7 @@ template:
 
 Os `.feature` Gherkin deste projeto vivem em `app/src/test/resources/features` (contrato de
 aceite, executável).
+
+## Exemplo de `revisao.md`
+
+`specs/05-059-chave-idempotencia-envio-email/revisao.md`.

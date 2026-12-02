@@ -19,6 +19,7 @@ specs/
     contracts/
       feign-client.md       # ou queue-message.md, etc. — só para interfaces não-REST
     tasks.md                # tarefas, espelhadas como Issues no GitHub
+    revisao.md              # só se a revisão do código gerado encontrar problemas
   05-002-servico-email-envio/
     spec.md
     plan.md

@@ -137,6 +137,13 @@ deste projeto: [`processo/issues.md`](processo/issues.md).
 - `tasks.md`: quebra o `plan.md` em tarefas pequenas, espelhadas como Issues.
 - `contracts/`: só para interfaces não-REST ou o consumo de um serviço externo; contrato REST
   fica no OpenAPI, contract-first.
+- `revisao.md`: os problemas que quem revisa encontrou no código gerado para a spec. Nasce na
+  primeira revisão com achados e recebe um item por problema, com três partes: o que foi
+  encontrado, o encaminhamento (correção e task que a recebe) e a lição para o processo. O
+  objetivo é melhorar o processo, não só o código. Escrever o achado não autoriza corrigi-lo
+  ("Nunca começar a implementar sem pedido explícito"). Uma decisão em aberto vira commit
+  `decision:` no `plan.md`, e uma lição que muda uma regra passa a valer só quando entra nesta
+  constitution.
 
 Como criar a pasta: [`processo/procedimentos.md`](processo/procedimentos.md).
 
