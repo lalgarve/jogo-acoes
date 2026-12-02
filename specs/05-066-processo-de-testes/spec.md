@@ -1,7 +1,7 @@
 # Spec: processo de testes
 
-**Status:** rascunho
-**Issue:** —
+**Status:** aprovada (Leila, 2026-12-02)
+**Issue:** [#219](https://github.com/lalgarve/jogo-acoes/issues/219)
 **Iteração:** iteration-5
 
 ## Resumo
@@ -52,7 +52,8 @@ Mudança só de documentação de processo; não há `.feature`.
 ## Requisitos funcionais
 
 1. **`templates/tests-template.md`** e, a partir desta spec, um `tests.md` em toda spec que
-   tenha código, criado depois do `plan.md` e antes do `tasks.md`. Uma linha por teste
+   tenha código testável, criado depois do `plan.md` e antes do `tasks.md`. Spec sem código
+   testável (só documentação, processo ou CI, como esta) não tem `tests.md`. Uma linha por teste
    planejado, com:
    - requisito do `spec.md` (ou caminho de erro) que ele prova;
    - categoria (requisito 4);
@@ -95,5 +96,7 @@ for decidido como "fazer" é implementado depois dela, na refatoração (spec
 
 ## Decisões em aberto
 
-1. **`tests.md` em spec só de documentação ou de CI** (como esta): obrigatório ou dispensado?
-   Proposta: dispensado quando a spec não tem código testável.
+Nenhuma. A decisão abaixo foi tomada pela Leila em 2026-12-02 e está no `plan.md`:
+
+1. **`tests.md` em spec sem código testável** (só documentação, processo ou CI, como esta):
+   dispensado. Se não há código testável, não há plano de testes.

@@ -3,17 +3,23 @@
 Quebra `plan.md` em tarefas pequenas, ordenadas, prontas para virar Issues (ver
 "Rastreamento de trabalho via Issues" em `memory/constitution.md`).
 
+Issue-épico: [#219](https://github.com/lalgarve/jogo-acoes/issues/219). As tarefas abaixo viram
+checklist dela.
+
 Nenhuma task começa sem pedido explícito (constitution, "Nunca começar a implementar sem pedido
-explícito"). Nenhuma task muda código; esta spec não tem fase vermelha.
+explícito"). Nenhuma task muda código; esta spec não tem fase vermelha nem `tests.md` (sem código testável;
+ver `plan.md`).
 
 | ID | Descrição | Depende de | Paralelizável | Issue |
 |---|---|---|---|---|
-| T001 | Resolver a decisão em aberto da `spec.md` num commit `decision:` | — | | — |
-| T002 | `templates/tests-template.md` | T001 | | — |
-| T003 | `plan-template.md`, `tasks-template.md` e `specs/README.md` apontando para o `tests.md` | T002 | | — |
-| T004 | Constitution, seção de testes: `tests.md`, categorias de teste, given/when/then, critério para mock (no formato da spec 05-065) | T001 | [P] | — |
-| T005 | Conferir que só `memory/`, `templates/` e `specs/` mudaram (`git diff --stat origin/development`); registrar abaixo | T002–T004 | | — |
+| ~~T001~~ | ~~Resolver a decisão em aberto da `spec.md` num commit `decision:`~~ | — | | #219 |
+| T002 | `templates/tests-template.md` | T001 | | #219 |
+| T003 | `plan-template.md`, `tasks-template.md` e `specs/README.md` apontando para o `tests.md` | T002 | | #219 |
+| T004 | Constitution, seção de testes: `tests.md`, categorias de teste, given/when/then, critério para mock (no formato da spec 05-065) | T001 | [P] | #219 |
+| T005 | Conferir que só `memory/`, `templates/` e `specs/` mudaram (`git diff --stat origin/development`); registrar abaixo | T002–T004 | | #219 |
 
 ## Registro
 
-<comandos rodados e resultados>
+- 2026-12-02, T001: decisão da Leila, `tests.md` dispensado quando a spec não tem código
+  testável. Registrada na `spec.md` (requisito 1 e "Decisões em aberto") e no `plan.md`; spec
+  marcada como aprovada. Issue-épico criada: #219.
