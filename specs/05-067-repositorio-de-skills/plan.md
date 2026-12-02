@@ -26,6 +26,9 @@ Traduz `spec.md` em decisões técnicas. Valida contra `memory/constitution.md`.
 | Nome do arquivo em inglês | `SKILL.en.md`, na pasta da skill | resolvida (Leila, 2026-12-02) | O Claude Code carrega só o `SKILL.md` (pt); o par em inglês fica ao lado, fácil de achar e de conferir na CI |
 | Constitution agnóstica: skill ou arquivo | Os dois: `constitution/constitution.md` é a fonte, referenciada pelos projetos; uma skill aponta para ela | resolvida (Leila, 2026-12-02) | O arquivo é o que cada projeto referencia e fixa por versão; a skill faz a sessão consultá-la quando a tarefa toca processo, sem duplicar o texto |
 | Licença do repositório | Apache-2.0, com `NOTICE` listando as fontes adaptadas | resolvida (Leila, 2026-12-02, na T002) | As quatro fontes (três MIT, uma Apache-2.0) cabem nela e ela é compatível com a GPL-3.0 do `jogo-acoes`; dá licença de patente explícita ao check publicado no Central e já pede aviso de mudança nos arquivos adaptados. O `LICENSE` entra no esqueleto (T003) |
+| Mudança só de um lado do par (ex.: erro de digitação no inglês) | Proposta: passa quando o commit traz o trailer `Skill-Pair-Exempt: <skill>: <motivo>`; sem ele, falha | em aberto (T006) | Mantém a regra "as duas no mesmo commit" e deixa a exceção explícita e registrada no histórico, como pede "nunca silenciosa" |
+| Marcador com maiúscula (`// Given`) | Proposta: é violação; só `// given`, `// when`, `// then` em minúsculas | em aberto (T006) | É o texto da constitution; aceitar as duas formas deixaria o código com estilos misturados |
+| Linguagem da checagem de pares | Proposta: Python 3 com pytest | em aberto (T006) | Já roda nos runners do GitHub sem instalar nada; o `jogo-acoes` já usa pytest nos `blackbox-tests` |
 
 ## Análise das referências
 

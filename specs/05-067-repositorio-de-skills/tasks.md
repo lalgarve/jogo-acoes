@@ -17,7 +17,7 @@ código do check).
 | T003 | Criar o repositório (pela Leila; feito em 2026-12-02) e o esqueleto: marketplace, `LICENSE`, CI de pares pt/en | T001, T002 | | #221 |
 | T004 | Mover a constitution agnóstica (saída da spec 05-065) | T003, 05-065 | | #221 |
 | T005 | Skills do processo, uma por commit, pt + en | T002, T003, 05-065 | | #221 |
-| T006 | `tests.md` desta spec (template `templates/tests-template.md`, spec 05-066): o check de given/when/then (requisito 5) e a checagem de pares pt/en da CI (requisito 4), com os caminhos de erro | T001 | [P] | #221 |
+| ~~T006~~ | ~~`tests.md` desta spec (template `templates/tests-template.md`, spec 05-066): o check de given/when/then (requisito 5) e a checagem de pares pt/en da CI (requisito 4), com os caminhos de erro~~ | T001 | [P] | #221 |
 | T007 | Check de Checkstyle: testes do `tests.md` com arquivos de exemplo (vermelho), depois o check; publicação no Maven Central | T003, T006 | | #221 |
 
 ## Registro
@@ -50,3 +50,9 @@ código do check).
   `claude plugin validate .` e `claude plugin validate .claude-plugin/marketplace.json`:
   "Validation passed" (único aviso: plugin sem ícone). Falta a checagem de pares pt/en na CI: é
   código testável, e o `tests.md` dela é a T006 (fase vermelha antes do código).
+- 2026-12-02, T006: `tests.md` criado: 11 testes da checagem de pares (pytest) e 14 do check de
+  given/when/then (13 de unidade com o harness do Checkstyle, 1 de integração com
+  `maven-invoker-plugin`), com os caminhos de erro E1–E14 e o que não terá teste. Três decisões
+  surgiram e estão em aberto no `plan.md`, com proposta: liberação de mudança num lado só,
+  marcador com maiúscula, linguagem da checagem. As linhas que dependem delas estão marcadas
+  "(proposta)" no `tests.md`. A T003 continua com a checagem de pares, testes vermelhos primeiro.

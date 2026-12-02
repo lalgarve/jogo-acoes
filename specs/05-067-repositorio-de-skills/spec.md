@@ -74,7 +74,11 @@ Novo repositório; não há `.feature` neste.
 
 ## Decisões em aberto
 
-Nenhuma.
+Três, levantadas ao escrever o `tests.md` (T006), com proposta no `plan.md`:
+
+1. **Mudança só de um lado do par** (ex.: erro de digitação no inglês): como liberar.
+2. **Marcador com maiúscula** (`// Given`): violação ou não.
+3. **Linguagem da checagem de pares.**
 
 Resolvidas pela Leila em 2026-12-02 e registradas no `plan.md`:
 
