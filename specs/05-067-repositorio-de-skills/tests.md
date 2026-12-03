@@ -20,17 +20,17 @@ não no `jogo-acoes`:
 
 | Requisito / caminho de erro | Categoria | Teste | Status |
 |---|---|---|---|
-| R4: skill com `SKILL.md` e `SKILL.en.md`, e o link no topo do `SKILL.md`, passa | unidade | `test_check_skill_pairs.py::test_accepts_complete_pair` | planejado |
-| R4: mudança que altera os dois arquivos da skill passa | unidade | `test_check_skill_pairs.py::test_accepts_change_to_both_sides` | planejado |
-| R4: arquivos fora de `skills/<nome>/` (README, `.gitkeep`, manifestos) não entram na checagem | unidade | `test_check_skill_pairs.py::test_ignores_files_outside_skill_folders` | planejado |
-| R4: mudança num lado só passa quando o commit traz o trailer `Skill-Pair-Exempt: <skill>: <motivo>` | unidade | `test_check_skill_pairs.py::test_accepts_one_side_change_with_declared_exemption` | planejado |
-| E1 | unidade | `test_check_skill_pairs.py::test_reports_missing_en` | planejado |
-| E2 | unidade | `test_check_skill_pairs.py::test_reports_missing_pt` | planejado |
-| E3 | unidade | `test_check_skill_pairs.py::test_reports_missing_link_to_en` | planejado |
-| E4 | unidade | `test_check_skill_pairs.py::test_reports_link_not_at_top` | planejado |
-| E5 | unidade | `test_check_skill_pairs.py::test_reports_change_to_one_side_only` | planejado |
-| E6 | unidade | `test_check_skill_pairs.py::test_fails_when_base_ref_is_missing` | planejado |
-| E7 | unidade | `test_check_skill_pairs.py::test_reports_every_problem_in_one_run` | planejado |
+| ~~R4: skill com `SKILL.md` e `SKILL.en.md`, e o link no topo do `SKILL.md`, passa~~ | ~~unidade~~ | ~~`test_check_skill_pairs.py::test_accepts_complete_pair`~~ | ~~verde~~ |
+| ~~R4: mudança que altera os dois arquivos da skill passa~~ | ~~unidade~~ | ~~`test_check_skill_pairs.py::test_accepts_change_to_both_sides`~~ | ~~verde~~ |
+| ~~R4: arquivos fora de `skills/<nome>/` (README, `.gitkeep`, manifestos) não entram na checagem~~ | ~~unidade~~ | ~~`test_check_skill_pairs.py::test_ignores_files_outside_skill_folders`~~ | ~~verde~~ |
+| ~~R4: mudança num lado só passa quando o commit traz o trailer `Skill-Pair-Exempt: <skill>: <motivo>`~~ | ~~unidade~~ | ~~`test_check_skill_pairs.py::test_accepts_one_side_change_with_declared_exemption`~~ | ~~verde~~ |
+| ~~E1~~ | ~~unidade~~ | ~~`test_check_skill_pairs.py::test_reports_missing_en`~~ | ~~verde~~ |
+| ~~E2~~ | ~~unidade~~ | ~~`test_check_skill_pairs.py::test_reports_missing_pt`~~ | ~~verde~~ |
+| ~~E3~~ | ~~unidade~~ | ~~`test_check_skill_pairs.py::test_reports_missing_link_to_en`~~ | ~~verde~~ |
+| ~~E4~~ | ~~unidade~~ | ~~`test_check_skill_pairs.py::test_reports_link_not_at_top`~~ | ~~verde~~ |
+| ~~E5~~ | ~~unidade~~ | ~~`test_check_skill_pairs.py::test_reports_change_to_one_side_only`~~ | ~~verde~~ |
+| ~~E6~~ | ~~unidade~~ | ~~`test_check_skill_pairs.py::test_fails_when_base_ref_is_missing`~~ | ~~verde~~ |
+| ~~E7~~ | ~~unidade~~ | ~~`test_check_skill_pairs.py::test_reports_every_problem_in_one_run`~~ | ~~verde~~ |
 
 ### Check de Checkstyle de given/when/then (requisito 5)
 

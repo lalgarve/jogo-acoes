@@ -60,3 +60,24 @@ código do check).
   `Skill-Pair-Exempt: <skill>: <motivo>` para mudança num lado só, `// Given` com maiúscula é
   violação, checagem de pares em Python 3 com pytest. `plan.md`, `spec.md` e `tests.md`
   atualizados.
+- 2026-12-03, T003, checagem de pares pt/en no `dev-process` (branch `claude/upbeat-ramanujan-budj33`):
+  - `fb5c34a` `test:`: os 11 testes do `tests.md` (`scripts/tests/test_check_skill_pairs.py`).
+    Contra o código como estava, os 11 falhavam com `python3: can't open file
+    '.../check_skill_pairs.py'`: falha de ambiente, que não conta. A sessão parou e perguntou; a
+    Leila escolheu um stub no commit de teste.
+  - `7fcfd13` `test:`: stub que só lê `--root`/`--base` e sai com 0. `python3 -m pytest -q
+    scripts/tests`: `7 failed, 4 passed`. Os 7 de erro falham pela asserção do código de saída:
+    `test_reports_missing_en`, `test_reports_missing_pt`, `test_reports_missing_link_to_en`,
+    `test_reports_link_not_at_top`, `test_reports_change_to_one_side_only` e
+    `test_reports_every_problem_in_one_run` com `assert 0 == 1`;
+    `test_fails_when_base_ref_is_missing` com `assert 0 == 2`. Os 4 que passam já contra o stub
+    são os de aceitação (`test_accepts_complete_pair`, `test_accepts_change_to_both_sides`,
+    `test_ignores_files_outside_skill_folders`,
+    `test_accepts_one_side_change_with_declared_exemption`): um script que não checa nada aceita
+    tudo; eles protegem contra falso positivo depois que a checagem existir.
+  - `88e52dd` `feat:`: `scripts/check_skill_pairs.py`. `python3 -m pytest -q scripts/tests`:
+    `11 passed`. Contra o próprio repositório: `--root . --base 36b42dd` sai com 0.
+  - `f238fc2` `ci:`: `.github/workflows/ci.yml` roda os testes e a checagem a cada push e PR
+    (base: a da PR, ou o push anterior; branch novo só checa as pastas). Primeira execução:
+    <https://github.com/lalgarve/dev-process/actions/runs/47012060048>, `success`.
+  - Falta a conferência manual do `tests.md` (CI vermelha com uma skill sem `SKILL.en.md`).
