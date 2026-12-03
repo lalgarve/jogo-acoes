@@ -19,6 +19,7 @@ código do check).
 | T005 | Skills do processo, uma por commit, pt + en | T002, T003, 05-065 | | #221 |
 | ~~T006~~ | ~~`tests.md` desta spec (template `templates/tests-template.md`, spec 05-066): o check de given/when/then (requisito 5) e a checagem de pares pt/en da CI (requisito 4), com os caminhos de erro~~ | T001 | [P] | #221 |
 | T007 | Check de Checkstyle: testes do `tests.md` com arquivos de exemplo (vermelho), depois o check; publicação no Maven Central | T003, T006 | | #221 |
+| T008 | Fase vermelha de código novo (requisito 8): frase na seção "Fase vermelha" da constitution agnóstica e detalhe na skill `red-phase` (pt + en) | T004, T005 | | #221 |
 
 ## Registro
 
@@ -81,3 +82,6 @@ código do check).
     (base: a da PR, ou o push anterior; branch novo só checa as pastas). Primeira execução:
     <https://github.com/lalgarve/dev-process/actions/runs/47012060048>, `success`.
   - Falta a conferência manual do `tests.md` (CI vermelha com uma skill sem `SKILL.en.md`).
+- 2026-12-03: requisito 8 e task T008 novos, a pedido da Leila: regra para a fase vermelha de
+  código que ainda não existe (stub com resposta neutra no commit `test:`), na constitution do
+  `dev-process` e na skill `red-phase`. Origem: a parada da T003 na checagem de pares.

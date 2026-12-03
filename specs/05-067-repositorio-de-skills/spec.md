@@ -59,6 +59,25 @@ Novo repositório; não há `.feature` neste.
 6. **Distribuição como plugin/marketplace do Claude Code**, com versão; cada projeto fixa a
    versão que usa.
 7. **Atribuição** das fontes adaptadas, conforme a licença de cada uma.
+8. **Fase vermelha de código novo** (pedido da Leila, 2026-12-03). Hoje a regra diz que o teste
+   roda "contra o código como está" e que falha de compilação ou de ambiente não conta; para
+   código que ainda não existe, essa é a única falha possível, e a regra trava (aconteceu na
+   checagem de pares desta spec, T003). Na constitution agnóstica, seção "Fase vermelha: testes
+   antes do código, com prova", entra: quando o teste cobre código que ainda não existe, o commit
+   `test:` traz junto o mínimo para o teste rodar (a assinatura, com resposta neutra: zero, vazio,
+   `null`, nenhuma ação), e a falha é a asserção sobre o comportamento que falta. Na skill
+   `red-phase`, o detalhe:
+   - o stub só tem assinatura e retorno neutro, sem lógica;
+   - o stub não lança `UnsupportedOperationException` nem exceção parecida, que cairia em
+     "exceção inesperada";
+   - teste que já passa contra o stub (em geral o de "aceita") vai para o `Registro` com o
+     porquê;
+   - exemplo: a checagem de pares desta spec (`dev-process`, commits `fb5c34a`, `7fcfd13`,
+     `88e52dd`).
+
+   Vale para a constitution do `dev-process`; o `jogo-acoes` passa a seguir quando referenciar
+   essa versão (spec [05-069](../05-069-refatoracao-guiada-pela-analise/spec.md)), como no
+   requisito 3.
 
 ## Requisitos não-funcionais
 
