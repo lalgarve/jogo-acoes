@@ -14,8 +14,6 @@ não no `jogo-acoes`:
   Testes em `GivenWhenThenCheckTest`, com o harness de teste do próprio Checkstyle e um arquivo
   `.java` de exemplo por caso; o pacote é definido na T007. Implementação na T007.
 
-As linhas marcadas com "(proposta)" dependem de uma decisão em aberto no `plan.md`.
-
 ## Testes planejados
 
 ### Checagem de pares pt/en (requisito 4)
@@ -25,7 +23,7 @@ As linhas marcadas com "(proposta)" dependem de uma decisão em aberto no `plan.
 | R4: skill com `SKILL.md` e `SKILL.en.md`, e o link no topo do `SKILL.md`, passa | unidade | `test_check_skill_pairs.py::test_accepts_complete_pair` | planejado |
 | R4: mudança que altera os dois arquivos da skill passa | unidade | `test_check_skill_pairs.py::test_accepts_change_to_both_sides` | planejado |
 | R4: arquivos fora de `skills/<nome>/` (README, `.gitkeep`, manifestos) não entram na checagem | unidade | `test_check_skill_pairs.py::test_ignores_files_outside_skill_folders` | planejado |
-| R4: mudança num lado só passa quando o commit declara que o outro lado não muda (proposta) | unidade | `test_check_skill_pairs.py::test_accepts_one_side_change_with_declared_exemption` | planejado |
+| R4: mudança num lado só passa quando o commit traz o trailer `Skill-Pair-Exempt: <skill>: <motivo>` | unidade | `test_check_skill_pairs.py::test_accepts_one_side_change_with_declared_exemption` | planejado |
 | E1 | unidade | `test_check_skill_pairs.py::test_reports_missing_en` | planejado |
 | E2 | unidade | `test_check_skill_pairs.py::test_reports_missing_pt` | planejado |
 | E3 | unidade | `test_check_skill_pairs.py::test_reports_missing_link_to_en` | planejado |
@@ -50,7 +48,7 @@ As linhas marcadas com "(proposta)" dependem de uma decisão em aberto no `plan.
 | E10 | unidade | `GivenWhenThenCheckTest#reportsMoreThanOneWhen` | planejado |
 | E11 | unidade | `GivenWhenThenCheckTest#reportsSectionsOutOfOrder` | planejado |
 | E12 | unidade | `GivenWhenThenCheckTest#reportsCombinedWhenThenComment` | planejado |
-| E13 (proposta) | unidade | `GivenWhenThenCheckTest#reportsCapitalizedMarker` | planejado |
+| E13 | unidade | `GivenWhenThenCheckTest#reportsCapitalizedMarker` | planejado |
 | E14 | unidade | `GivenWhenThenCheckTest#reportsViolationAtTestMethodLine` | planejado |
 
 - **Requisito / caminho de erro:** `R4` e `R5` são os requisitos funcionais 4 e 5 do `spec.md`;
@@ -70,7 +68,7 @@ mensagem por problema; o check registra uma violação do Checkstyle.
 | E2 | Skill sem `SKILL.md` (só o inglês) | checagem de pares | `test_reports_missing_pt` |
 | E3 | `SKILL.md` sem link para o `SKILL.en.md` | checagem de pares | `test_reports_missing_link_to_en` |
 | E4 | Link existe, mas não no topo (topo = primeira linha depois do frontmatter) | checagem de pares | `test_reports_link_not_at_top` |
-| E5 | Mudança que altera só um lado do par, sem a declaração da linha "(proposta)" | checagem de pares | `test_reports_change_to_one_side_only` |
+| E5 | Mudança que altera só um lado do par, sem o trailer `Skill-Pair-Exempt: <skill>: <motivo>` | checagem de pares | `test_reports_change_to_one_side_only` |
 | E6 | Ref de base do diff não existe (ex.: clone raso na CI): falha com mensagem, nunca passa em silêncio | checagem de pares | `test_fails_when_base_ref_is_missing` |
 | E7 | Vários problemas: todos aparecem na mesma execução, não só o primeiro | checagem de pares | `test_reports_every_problem_in_one_run` |
 | E8 | Teste sem `// when` | check | `reportsMissingWhen` |
@@ -78,7 +76,7 @@ mensagem por problema; o check registra uma violação do Checkstyle.
 | E10 | Mais de um `// when` | check | `reportsMoreThanOneWhen` |
 | E11 | Seções fora de ordem (`// then` antes de `// when`; `// given` depois de `// when`) | check | `reportsSectionsOutOfOrder` |
 | E12 | `// when / then` num comentário só (estilo das skills de Spring Boot) | check | `reportsCombinedWhenThenComment` |
-| E13 | Marcador com maiúscula (`// Given`) é tratado como marcador errado (proposta) | check | `reportsCapitalizedMarker` |
+| E13 | Marcador com maiúscula (`// Given`) é tratado como marcador errado | check | `reportsCapitalizedMarker` |
 | E14 | A violação aponta a linha do método de teste, com mensagem que diz qual regra falhou | check | `reportsViolationAtTestMethodLine` |
 
 ## O que não será testado, e por quê

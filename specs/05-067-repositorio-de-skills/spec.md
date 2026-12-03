@@ -74,11 +74,7 @@ Novo repositório; não há `.feature` neste.
 
 ## Decisões em aberto
 
-Três, levantadas ao escrever o `tests.md` (T006), com proposta no `plan.md`:
-
-1. **Mudança só de um lado do par** (ex.: erro de digitação no inglês): como liberar.
-2. **Marcador com maiúscula** (`// Given`): violação ou não.
-3. **Linguagem da checagem de pares.**
+Nenhuma.
 
 Resolvidas pela Leila em 2026-12-02 e registradas no `plan.md`:
 
@@ -89,3 +85,10 @@ Resolvidas pela Leila em 2026-12-02 e registradas no `plan.md`:
 - **Constitution agnóstica:** entra como arquivo referenciado e como skill.
 - **Licença do `dev-process`:** Apache-2.0, com um `NOTICE` listando as fontes adaptadas (decidida
   na T002, depois da análise das referências).
+
+Resolvidas pela Leila em 2026-12-03, levantadas ao escrever o `tests.md` (T006):
+
+- **Mudança só de um lado do par:** passa quando o commit traz o trailer
+  `Skill-Pair-Exempt: <skill>: <motivo>`; sem ele, a checagem falha.
+- **Marcador com maiúscula** (`// Given`): é violação.
+- **Linguagem da checagem de pares:** Python 3 com pytest.

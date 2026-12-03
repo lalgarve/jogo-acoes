@@ -56,3 +56,7 @@ código do check).
   surgiram e estão em aberto no `plan.md`, com proposta: liberação de mudança num lado só,
   marcador com maiúscula, linguagem da checagem. As linhas que dependem delas estão marcadas
   "(proposta)" no `tests.md`. A T003 continua com a checagem de pares, testes vermelhos primeiro.
+- 2026-12-03, T006 (fim): a Leila aceitou as três propostas: trailer
+  `Skill-Pair-Exempt: <skill>: <motivo>` para mudança num lado só, `// Given` com maiúscula é
+  violação, checagem de pares em Python 3 com pytest. `plan.md`, `spec.md` e `tests.md`
+  atualizados.
