@@ -145,3 +145,21 @@ código do check).
   `dev-process:gherkin`. CI: <https://github.com/lalgarve/dev-process/actions/runs/47255893552>,
   `success`. Os `.feature` do `jogo-acoes` que divergem (ex.: "should" no `Then`, "click the
   \"create\" button") ficam para a análise da 05-068.
+- 2026-12-04, T007 (vermelho): módulo `checkstyle-checks` no `dev-process` (commit `0ada1e7`),
+  `dev.leilaalgarve.devprocess:checkstyle-checks:0.1.0-SNAPSHOT`, Checkstyle 14.5.0. Os 13
+  testes de `GivenWhenThenCheckTest` rodam o `Checker` real do Checkstyle num arquivo de exemplo
+  por caso (`src/test/resources/.../Input*.java`); o teste de integração (invoker,
+  `src/it/uses-check`) roda o check pelo `maven-checkstyle-plugin` 3.6.0 num build de exemplo
+  com uma violação. O check é um stub sem tokens (regra do stub, requisito 8). `mvn -B verify`:
+  - `Tests run: 13, Failures: 8, Errors: 0`. As oito falhas são de asserção
+    (`AssertionFailedError`; ex.: `reportsViolationAtTestMethodLine`: "Expected size: 1 but
+    was: 0"): `checksEveryKindOfTestMethod`, `reportsMissingWhen`, `reportsMissingThen`,
+    `reportsMoreThanOneWhen`, `reportsSectionsOutOfOrder`, `reportsCombinedWhenThenComment`,
+    `reportsCapitalizedMarker`, `reportsViolationAtTestMethodLine`.
+  - Passam já com o stub, porque esperam nenhuma violação: `acceptsGivenWhenThenInOrder`,
+    `acceptsMissingGivenWhenNothingToPrepare`, `ignoresNonTestMethods`, `ignoresArchUnitRules`,
+    `ignoresCucumberStepDefinitions`. Viram prova de verdade no verde, junto com os outros.
+  - Invoker: `uses-check ... FAILED`, "violation not reported; expected: SampleTest.java:8:5:
+    Test method 'sendsTheEmail' has no '// when' comment: mark the action under test.
+    [GivenWhenThen]". O build de exemplo carregou o check (o `checkstyle:check` rodou sem erro
+    de configuração); falha só a asserção.
