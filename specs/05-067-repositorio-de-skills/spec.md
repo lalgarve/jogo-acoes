@@ -78,6 +78,9 @@ Novo repositório; não há `.feature` neste.
    Vale também no `jogo-acoes` desde já (decisão da Leila, 2026-12-04): a constitution e o
    `memory/processo/procedimentos.md` daqui recebem o mesmo texto, exceção explícita ao "esta
    spec não modifica o `jogo-acoes`" do requisito 3.
+9. **Skill `gherkin`** (pedido da Leila, 2026-12-04): adaptada do guia da AutomationPanda, como
+   na análise das referências do `plan.md`; os `.feature` atuais que divergem vão para a análise
+   da spec 05-068.
 
 ## Requisitos não-funcionais
 

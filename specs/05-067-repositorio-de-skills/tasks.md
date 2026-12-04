@@ -20,6 +20,7 @@ código do check).
 | ~~T006~~ | ~~`tests.md` desta spec (template `templates/tests-template.md`, spec 05-066): o check de given/when/then (requisito 5) e a checagem de pares pt/en da CI (requisito 4), com os caminhos de erro~~ | T001 | [P] | #221 |
 | T007 | Check de Checkstyle: testes do `tests.md` com arquivos de exemplo (vermelho), depois o check; publicação no Maven Central | T003, T006 | | #221 |
 | ~~T008~~ | ~~Fase vermelha de código novo (requisito 8): frase na seção "Fase vermelha" da constitution agnóstica e detalhe na skill `red-phase` (pt + en); no `jogo-acoes`, já feito em 2026-12-04~~ | T004, T005 | | #221 |
+| T009 | Skill `gherkin` (pt + en), adaptada do guia da AutomationPanda (`gherkin-guidelines.md`, MIT) como na análise da T002: as regras do guia, com o nome de arquivo `.feature` seguindo o projeto (`processo/` do projeto); `NOTICE` com a fonte e a licença | T005 | | #221 |
 
 ## Registro
 
@@ -134,3 +135,4 @@ código do check).
     não está no requisito 2. Fica para decidir.
 - 2026-12-04, T008 (fim): a parte do `dev-process` está na constitution agnóstica (parágrafo do
   stub, copiado na T004) e na skill `red-phase` (passo 3 e o exemplo da checagem de pares).
+- 2026-12-04: task nova T009, a pedido da Leila: a skill `gherkin` proposta na análise da T002.
