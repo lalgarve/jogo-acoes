@@ -20,7 +20,7 @@ código do check).
 | ~~T006~~ | ~~`tests.md` desta spec (template `templates/tests-template.md`, spec 05-066): o check de given/when/then (requisito 5) e a checagem de pares pt/en da CI (requisito 4), com os caminhos de erro~~ | T001 | [P] | #221 |
 | T007 | Check de Checkstyle: testes do `tests.md` com arquivos de exemplo (vermelho), depois o check; publicação no Maven Central | T003, T006 | | #221 |
 | ~~T008~~ | ~~Fase vermelha de código novo (requisito 8): frase na seção "Fase vermelha" da constitution agnóstica e detalhe na skill `red-phase` (pt + en); no `jogo-acoes`, já feito em 2026-12-04~~ | T004, T005 | | #221 |
-| T009 | Skill `gherkin` (pt + en), adaptada do guia da AutomationPanda (`gherkin-guidelines.md`, MIT) como na análise da T002: as regras do guia, com o nome de arquivo `.feature` seguindo o projeto (`processo/` do projeto); `NOTICE` com a fonte e a licença | T005 | | #221 |
+| ~~T009~~ | ~~Skill `gherkin` (pt + en), adaptada do guia da AutomationPanda (`gherkin-guidelines.md`, MIT) como na análise da T002: as regras do guia, com o nome de arquivo `.feature` seguindo o projeto (`processo/` do projeto); `NOTICE` com a fonte e a licença~~ | T005 |  | #221 |
 
 ## Registro
 
@@ -136,3 +136,12 @@ código do check).
 - 2026-12-04, T008 (fim): a parte do `dev-process` está na constitution agnóstica (parágrafo do
   stub, copiado na T004) e na skill `red-phase` (passo 3 e o exemplo da checagem de pares).
 - 2026-12-04: task nova T009, a pedido da Leila: a skill `gherkin` proposta na análise da T002.
+- 2026-12-04, T009: skill `gherkin` no `dev-process` (commit `39101e9`), `SKILL.md` e
+  `SKILL.en.md`, adaptada do `gherkin-guidelines.md` da AutomationPanda: princípios, formatação,
+  `Feature`/`Background`/vocabulário, cenários, passos, checklist e esqueleto. Mudança em relação
+  ao guia: nome e pasta dos `.feature` seguem o projeto, em vez de kebab-case; `Rule` entra na
+  lista de seções indentadas. `NOTICE` e `licenses/automationpanda-gherkin-guidelines-for-ai.txt`
+  no mesmo commit. Checagem de pares: 0. `claude plugin validate .`: "Validation passed", com
+  `dev-process:gherkin`. CI: <https://github.com/lalgarve/dev-process/actions/runs/47255893552>,
+  `success`. Os `.feature` do `jogo-acoes` que divergem (ex.: "should" no `Then`, "click the
+  \"create\" button") ficam para a análise da 05-068.
