@@ -75,9 +75,9 @@ Novo repositório; não há `.feature` neste.
    - exemplo: a checagem de pares desta spec (`dev-process`, commits `fb5c34a`, `7fcfd13`,
      `88e52dd`).
 
-   Vale para a constitution do `dev-process`; o `jogo-acoes` passa a seguir quando referenciar
-   essa versão (spec [05-069](../05-069-refatoracao-guiada-pela-analise/spec.md)), como no
-   requisito 3.
+   Vale também no `jogo-acoes` desde já (decisão da Leila, 2026-12-04): a constitution e o
+   `memory/processo/procedimentos.md` daqui recebem o mesmo texto, exceção explícita ao "esta
+   spec não modifica o `jogo-acoes`" do requisito 3.
 
 ## Requisitos não-funcionais
 

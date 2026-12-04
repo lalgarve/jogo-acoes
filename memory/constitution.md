@@ -303,6 +303,10 @@ não existe. Falha de compilação, de ambiente ou exceção inesperada não con
 contra o código atual, ou falha por outro motivo, a sessão **para e pergunta**, sem contornar
 (nem mudando o teste, nem adiantando código de produção).
 
+Quando o teste cobre código que ainda não existe, o commit `test:` traz junto o mínimo para o
+teste rodar: a assinatura, com resposta neutra (zero, vazio, `null`, nenhuma ação), sem lógica e
+sem lançar exceção. A falha conta quando é a asserção sobre o comportamento que falta.
+
 A prova tem que existir: um commit `test:` com os testes **antes** do commit `feat:`/`fix:` do
 código, e a saída da falha no `Registro` do `tasks.md`. Formato:
 [`processo/procedimentos.md`](processo/procedimentos.md).

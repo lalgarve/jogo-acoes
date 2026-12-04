@@ -81,6 +81,17 @@ outro.
    mostra cada teste novo falhando pelo motivo esperado (asserção e valor obtido). Um teste novo
    que já passava antes do código também é registrado, com o porquê (ex.: protege um
    comportamento que já existia).
+3. **Código que ainda não existe**: o stub vai no próprio commit `test:` (ou num segundo commit
+   `test:` logo depois, antes do `feat:`/`fix:`).
+   - Só a assinatura (classe, método, script com os argumentos) e um retorno neutro: zero, vazio,
+     `null`, código de saída 0, nenhuma ação. Nenhuma lógica.
+   - Nunca `UnsupportedOperationException`, `NotImplementedError` ou parecido: a falha viraria
+     "exceção inesperada", que não conta.
+   - Teste que já passa contra o stub (em geral os de "aceita") vai para o `Registro` com o
+     porquê, como no item 2.
+   - Exemplo: a checagem de pares pt/en do `dev-process` (spec
+     [05-067](../../specs/05-067-repositorio-de-skills/spec.md), commits `fb5c34a`, `7fcfd13` e
+     `88e52dd` daquele repositório; registro no `tasks.md` da spec).
 
 ## Verificação manual (skill `manual-verification`)
 

@@ -14,12 +14,12 @@ código do check).
 |---|---|---|---|---|
 | ~~T001~~ | ~~Resolver as decisões em aberto da `spec.md` num commit `decision:`~~ | — | | #221 |
 | ~~T002~~ | ~~Analisar as quatro referências e preencher a tabela do `plan.md` (licença incluída); decidir a licença do `dev-process` num commit `decision:`~~ | — | [P] | #221 |
-| T003 | Criar o repositório (pela Leila; feito em 2026-12-02) e o esqueleto: marketplace, `LICENSE`, CI de pares pt/en | T001, T002 | | #221 |
+| ~~T003~~ | ~~Criar o repositório (pela Leila; feito em 2026-12-02) e o esqueleto: marketplace, `LICENSE`, CI de pares pt/en~~ | T001, T002 | | #221 |
 | T004 | Mover a constitution agnóstica (saída da spec 05-065) | T003, 05-065 | | #221 |
 | T005 | Skills do processo, uma por commit, pt + en | T002, T003, 05-065 | | #221 |
 | ~~T006~~ | ~~`tests.md` desta spec (template `templates/tests-template.md`, spec 05-066): o check de given/when/then (requisito 5) e a checagem de pares pt/en da CI (requisito 4), com os caminhos de erro~~ | T001 | [P] | #221 |
 | T007 | Check de Checkstyle: testes do `tests.md` com arquivos de exemplo (vermelho), depois o check; publicação no Maven Central | T003, T006 | | #221 |
-| T008 | Fase vermelha de código novo (requisito 8): frase na seção "Fase vermelha" da constitution agnóstica e detalhe na skill `red-phase` (pt + en) | T004, T005 | | #221 |
+| T008 | Fase vermelha de código novo (requisito 8): frase na seção "Fase vermelha" da constitution agnóstica e detalhe na skill `red-phase` (pt + en); no `jogo-acoes`, já feito em 2026-12-04 | T004, T005 | | #221 |
 
 ## Registro
 
@@ -85,3 +85,15 @@ código do check).
 - 2026-12-03: requisito 8 e task T008 novos, a pedido da Leila: regra para a fase vermelha de
   código que ainda não existe (stub com resposta neutra no commit `test:`), na constitution do
   `dev-process` e na skill `red-phase`. Origem: a parada da T003 na checagem de pares.
+- 2026-12-04, T003, conferência manual do `tests.md`: branch temporário
+  `claude/t003-manual-red-check` no `dev-process` (commit `7041bc1`) com `skills/manual-check/`
+  só com `SKILL.md`. CI <https://github.com/lalgarve/dev-process/actions/runs/47253752161>:
+  `failure`; o passo "Test the pair check" passou (`11 passed`) e o passo "Check skill pairs"
+  saiu com 1, mostrando `No base commit (new branch): checking folders only.` e
+  `skills/manual-check: missing SKILL.en.md`. T003 concluída. O branch local foi apagado; apagar
+  o remoto pela sessão (`git push origin --delete`) foi recusado pelo proxy (HTTP 403), então ele
+  fica para a Leila apagar no GitHub.
+- 2026-12-04, T008 (parte do `jogo-acoes`): a Leila decidiu que a regra já vale aqui.
+  Constitution, "Fase vermelha": parágrafo do stub com resposta neutra.
+  `memory/processo/procedimentos.md`, "Fase vermelha": item 3 com o detalhe e o exemplo. Falta a
+  parte do `dev-process` (constitution agnóstica e skill `red-phase`), depois da T004 e da T005.
