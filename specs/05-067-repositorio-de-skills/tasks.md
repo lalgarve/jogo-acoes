@@ -163,3 +163,13 @@ código do check).
     Test method 'sendsTheEmail' has no '// when' comment: mark the action under test.
     [GivenWhenThen]". O build de exemplo carregou o check (o `checkstyle:check` rodou sem erro
     de configuração); falha só a asserção.
+- 2026-12-04, T007 (verde): `GivenWhenThenCheck` no `dev-process` (commit `c984c87`), com as
+  mensagens em `messages.properties`. Visita `METHOD_DEF` com nós de comentário; teste é método
+  com `@Test`, `@ParameterizedTest`, `@RepeatedTest` ou `@TestFactory` (nome simples ou
+  qualificado), fora de classe com `@AnalyzeClasses`. Marcador é comentário de linha cujo texto
+  inteiro é `given`, `when` ou `then`, em minúscula. Uma violação por método, a primeira regra
+  quebrada, na linha do tipo de retorno: maiúscula, comentário combinado, sem `// when`, mais de
+  um `// when`, fora de ordem, sem `// then`. `mvn -B verify`: `Tests run: 13, Failures: 0`;
+  invoker `uses-check ... SUCCESS`. Job `checkstyle-checks` na CI (commit `bca5f03`, Java 21,
+  `mvn -B verify`): <https://github.com/lalgarve/dev-process/actions/runs/47258229389>,
+  `success`. Falta a publicação no Maven Central; a T007 continua aberta.

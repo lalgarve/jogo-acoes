@@ -36,20 +36,20 @@ não no `jogo-acoes`:
 
 | Requisito / caminho de erro | Categoria | Teste | Status |
 |---|---|---|---|
-| R5: `// given`, `// when`, `// then`, nessa ordem, passa | unidade | `GivenWhenThenCheckTest#acceptsGivenWhenThenInOrder` | vermelho |
-| R5: sem `// given` (nada a preparar), passa | unidade | `GivenWhenThenCheckTest#acceptsMissingGivenWhenNothingToPrepare` | vermelho |
-| R5: vale para `@ParameterizedTest`, `@RepeatedTest` e `@TestFactory`, não só `@Test` | unidade | `GivenWhenThenCheckTest#checksEveryKindOfTestMethod` | vermelho |
-| R5: métodos que não são teste (auxiliar, `@BeforeEach`, `@AfterEach`) ficam de fora | unidade | `GivenWhenThenCheckTest#ignoresNonTestMethods` | vermelho |
-| R5: regras de arquitetura (campo `@ArchTest`; classe com `@AnalyzeClasses`) ficam de fora | unidade | `GivenWhenThenCheckTest#ignoresArchUnitRules` | vermelho |
-| R5: steps do Cucumber (`@Given`, `@When`, `@Then`) ficam de fora | unidade | `GivenWhenThenCheckTest#ignoresCucumberStepDefinitions` | vermelho |
-| R5: o artefato funciona num build Maven com o `maven-checkstyle-plugin`, como o `jogo-acoes` vai usar | integração | invoker `checkstyle-checks/src/it/uses-check` (build de exemplo, uma violação esperada) | vermelho |
-| E8 | unidade | `GivenWhenThenCheckTest#reportsMissingWhen` | vermelho |
-| E9 | unidade | `GivenWhenThenCheckTest#reportsMissingThen` | vermelho |
-| E10 | unidade | `GivenWhenThenCheckTest#reportsMoreThanOneWhen` | vermelho |
-| E11 | unidade | `GivenWhenThenCheckTest#reportsSectionsOutOfOrder` | vermelho |
-| E12 | unidade | `GivenWhenThenCheckTest#reportsCombinedWhenThenComment` | vermelho |
-| E13 | unidade | `GivenWhenThenCheckTest#reportsCapitalizedMarker` | vermelho |
-| E14 | unidade | `GivenWhenThenCheckTest#reportsViolationAtTestMethodLine` | vermelho |
+| ~~R5: `// given`, `// when`, `// then`, nessa ordem, passa~~ | ~~unidade~~ | ~~`GivenWhenThenCheckTest#acceptsGivenWhenThenInOrder`~~ | ~~verde~~ |
+| ~~R5: sem `// given` (nada a preparar), passa~~ | ~~unidade~~ | ~~`GivenWhenThenCheckTest#acceptsMissingGivenWhenNothingToPrepare`~~ | ~~verde~~ |
+| ~~R5: vale para `@ParameterizedTest`, `@RepeatedTest` e `@TestFactory`, não só `@Test`~~ | ~~unidade~~ | ~~`GivenWhenThenCheckTest#checksEveryKindOfTestMethod`~~ | ~~verde~~ |
+| ~~R5: métodos que não são teste (auxiliar, `@BeforeEach`, `@AfterEach`) ficam de fora~~ | ~~unidade~~ | ~~`GivenWhenThenCheckTest#ignoresNonTestMethods`~~ | ~~verde~~ |
+| ~~R5: regras de arquitetura (campo `@ArchTest`; classe com `@AnalyzeClasses`) ficam de fora~~ | ~~unidade~~ | ~~`GivenWhenThenCheckTest#ignoresArchUnitRules`~~ | ~~verde~~ |
+| ~~R5: steps do Cucumber (`@Given`, `@When`, `@Then`) ficam de fora~~ | ~~unidade~~ | ~~`GivenWhenThenCheckTest#ignoresCucumberStepDefinitions`~~ | ~~verde~~ |
+| ~~R5: o artefato funciona num build Maven com o `maven-checkstyle-plugin`, como o `jogo-acoes` vai usar~~ | ~~integração~~ | ~~invoker `checkstyle-checks/src/it/uses-check` (build de exemplo, uma violação esperada)~~ | ~~verde~~ |
+| ~~E8~~ | ~~unidade~~ | ~~`GivenWhenThenCheckTest#reportsMissingWhen`~~ | ~~verde~~ |
+| ~~E9~~ | ~~unidade~~ | ~~`GivenWhenThenCheckTest#reportsMissingThen`~~ | ~~verde~~ |
+| ~~E10~~ | ~~unidade~~ | ~~`GivenWhenThenCheckTest#reportsMoreThanOneWhen`~~ | ~~verde~~ |
+| ~~E11~~ | ~~unidade~~ | ~~`GivenWhenThenCheckTest#reportsSectionsOutOfOrder`~~ | ~~verde~~ |
+| ~~E12~~ | ~~unidade~~ | ~~`GivenWhenThenCheckTest#reportsCombinedWhenThenComment`~~ | ~~verde~~ |
+| ~~E13~~ | ~~unidade~~ | ~~`GivenWhenThenCheckTest#reportsCapitalizedMarker`~~ | ~~verde~~ |
+| ~~E14~~ | ~~unidade~~ | ~~`GivenWhenThenCheckTest#reportsViolationAtTestMethodLine`~~ | ~~verde~~ |
 
 - **Requisito / caminho de erro:** `R4` e `R5` são os requisitos funcionais 4 e 5 do `spec.md`;
   `E<n>` é um item de "Caminhos de erro previstos". Um requisito pode ter mais de uma linha.
