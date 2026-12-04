@@ -15,7 +15,7 @@ código do check).
 | ~~T001~~ | ~~Resolver as decisões em aberto da `spec.md` num commit `decision:`~~ | — | | #221 |
 | ~~T002~~ | ~~Analisar as quatro referências e preencher a tabela do `plan.md` (licença incluída); decidir a licença do `dev-process` num commit `decision:`~~ | — | [P] | #221 |
 | ~~T003~~ | ~~Criar o repositório (pela Leila; feito em 2026-12-02) e o esqueleto: marketplace, `LICENSE`, CI de pares pt/en~~ | T001, T002 | | #221 |
-| T004 | Mover a constitution agnóstica (saída da spec 05-065) | T003, 05-065 | | #221 |
+| ~~T004~~ | ~~Mover a constitution agnóstica (saída da spec 05-065)~~ | T003, 05-065 | | #221 |
 | T005 | Skills do processo, uma por commit, pt + en | T002, T003, 05-065 | | #221 |
 | ~~T006~~ | ~~`tests.md` desta spec (template `templates/tests-template.md`, spec 05-066): o check de given/when/then (requisito 5) e a checagem de pares pt/en da CI (requisito 4), com os caminhos de erro~~ | T001 | [P] | #221 |
 | T007 | Check de Checkstyle: testes do `tests.md` com arquivos de exemplo (vermelho), depois o check; publicação no Maven Central | T003, T006 | | #221 |
@@ -97,3 +97,20 @@ código do check).
   Constitution, "Fase vermelha": parágrafo do stub com resposta neutra.
   `memory/processo/procedimentos.md`, "Fase vermelha": item 3 com o detalhe e o exemplo. Falta a
   parte do `dev-process` (constitution agnóstica e skill `red-phase`), depois da T004 e da T005.
+- 2026-12-04, T004: `constitution/constitution.md` no `dev-process` (commit `1d76465`), copiada
+  de `memory/constitution.md` deste repositório. Só mudou o que a prendia ao `jogo-acoes` (69
+  linhas no `diff`):
+  - cabeçalho: diz que o arquivo vem do `dev-process`, que o projeto que adota guarda o detalhe
+    em `memory/processo/` e que os procedimentos são as skills; origem: spec 05-065 daqui;
+  - links `processo/<arquivo>.md` viraram referência em texto ao arquivo do projeto que adota
+    (não há esses arquivos no `dev-process`);
+  - links para `procedimentos.md` viraram o nome da skill: `commit`, `new-spec`,
+    `validate-mermaid`, `red-phase`;
+  - saíram os números de spec daqui (05-066, 05-067, 05-068, 05-071) e o sufixo "— a partir da
+    Iteração 5" de dois títulos (o começo do título não mudou, então quem cita pelo nome continua
+    achando).
+  - O texto das regras não mudou, inclusive o parágrafo do stub da fase vermelha: a parte da
+    constitution da T008 já está feita no `dev-process`; falta a skill `red-phase`.
+  - Ficaram referências a Java e ao ecossistema (título "Baseline Java e upgrades de LTS",
+    "serviço Java" na fronteira entre módulos, JPA, Cucumber, Checkstyle), como exemplo.
+  `check_skill_pairs.py --root .`: sai com 0 (a pasta `constitution/` não é skill).
