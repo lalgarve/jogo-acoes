@@ -16,10 +16,10 @@ código do check).
 | ~~T002~~ | ~~Analisar as quatro referências e preencher a tabela do `plan.md` (licença incluída); decidir a licença do `dev-process` num commit `decision:`~~ | — | [P] | #221 |
 | ~~T003~~ | ~~Criar o repositório (pela Leila; feito em 2026-12-02) e o esqueleto: marketplace, `LICENSE`, CI de pares pt/en~~ | T001, T002 | | #221 |
 | ~~T004~~ | ~~Mover a constitution agnóstica (saída da spec 05-065)~~ | T003, 05-065 | | #221 |
-| T005 | Skills do processo, uma por commit, pt + en | T002, T003, 05-065 | | #221 |
+| ~~T005~~ | ~~Skills do processo, uma por commit, pt + en~~ | T002, T003, 05-065 | | #221 |
 | ~~T006~~ | ~~`tests.md` desta spec (template `templates/tests-template.md`, spec 05-066): o check de given/when/then (requisito 5) e a checagem de pares pt/en da CI (requisito 4), com os caminhos de erro~~ | T001 | [P] | #221 |
 | T007 | Check de Checkstyle: testes do `tests.md` com arquivos de exemplo (vermelho), depois o check; publicação no Maven Central | T003, T006 | | #221 |
-| T008 | Fase vermelha de código novo (requisito 8): frase na seção "Fase vermelha" da constitution agnóstica e detalhe na skill `red-phase` (pt + en); no `jogo-acoes`, já feito em 2026-12-04 | T004, T005 | | #221 |
+| ~~T008~~ | ~~Fase vermelha de código novo (requisito 8): frase na seção "Fase vermelha" da constitution agnóstica e detalhe na skill `red-phase` (pt + en); no `jogo-acoes`, já feito em 2026-12-04~~ | T004, T005 | | #221 |
 
 ## Registro
 
@@ -114,3 +114,23 @@ código do check).
   - Ficaram referências a Java e ao ecossistema (título "Baseline Java e upgrades de LTS",
     "serviço Java" na fronteira entre módulos, JPA, Cucumber, Checkstyle), como exemplo.
   `check_skill_pairs.py --root .`: sai com 0 (a pasta `constitution/` não é skill).
+- 2026-12-04, T005: nove skills no `dev-process`, um commit `feat:` por skill, cada uma com
+  `SKILL.md` (pt) e `SKILL.en.md` (en): `constitution` (`8df444b`), `commit` (`03cca14`),
+  `open-pr` (`eb2c1b9`), `epic-issue` (`18874e0`), `new-spec` (`d076e86`), `red-phase`
+  (`b31f9c5`), `exception-inventory` (`83242f6`), `manual-verification` (`6f13cff`),
+  `validate-mermaid` (`b6c1374`). As oito do requisito 2 mais a `constitution` (estrutura do
+  `plan.md`). O conteúdo vem da constitution e do `memory/processo/procedimentos.md` daqui, sem
+  os detalhes do `jogo-acoes`, que ficam no `processo/` do projeto que adota.
+  - Adaptado de `addyosmani/agent-skills` (MIT), como na análise da T002: `commit`
+    (`git-workflow-and-versioning`), `new-spec` (`spec-driven-development`,
+    `planning-and-task-breakdown`), `red-phase` (`test-driven-development`, padrão "reproduzir
+    antes de corrigir"). Cada arquivo diz a fonte no topo; `NOTICE` e
+    `licenses/addyosmani-agent-skills.txt` entraram no commit da `commit`. A `open-pr` não
+    aproveitou conteúdo de lá (trunk-based e feature flag foram descartados), então não cita fonte.
+  - `check_skill_pairs.py --root . --base 1d76465`: sai com 0. `claude plugin validate .`:
+    "Validation passed", com as nove skills listadas (`dev-process:<skill>`); único aviso: sem
+    ícone. CI: <https://github.com/lalgarve/dev-process/actions/runs/47255404865>, `success`.
+  - A skill `gherkin`, que a análise da T002 propôs adaptar do guia da AutomationPanda, não entrou:
+    não está no requisito 2. Fica para decidir.
+- 2026-12-04, T008 (fim): a parte do `dev-process` está na constitution agnóstica (parágrafo do
+  stub, copiado na T004) e na skill `red-phase` (passo 3 e o exemplo da checagem de pares).
