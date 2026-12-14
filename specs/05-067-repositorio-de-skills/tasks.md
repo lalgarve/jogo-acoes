@@ -173,3 +173,14 @@ código do check).
   invoker `uses-check ... SUCCESS`. Job `checkstyle-checks` na CI (commit `bca5f03`, Java 21,
   `mvn -B verify`): <https://github.com/lalgarve/dev-process/actions/runs/47258229389>,
   `success`. Falta a publicação no Maven Central; a T007 continua aberta.
+- 2026-12-14, T007 (publicação, preparo): a Leila gerou a chave GPG (RSA 4096, impressão
+  digital `9AE59A4D54FF929FC2C76856BE22E551A3AAF6C8`, válida até 2028-12-08), publicou em
+  `keyserver.ubuntu.com` e `keys.openpgp.org` e cadastrou no `dev-process` os secrets
+  `CENTRAL_USERNAME`, `CENTRAL_TOKEN`, `GPG_PRIVATE_KEY` e `GPG_PASSPHRASE`. No `dev-process`:
+  perfil `release` no `pom.xml` (commit `9349665`: sources, javadoc, assinatura GPG,
+  `central-publishing-maven-plugin` 0.12.0 com `autoPublish=false`, o deploy para em
+  "validated" e é publicado à mão no portal) e workflow `release.yml` (commit `619e6b9`:
+  roda com a tag `checkstyle-checks-v<versão>` e falha se a tag não bate com a versão do
+  `pom.xml`). Conferido aqui com uma chave descartável: `mvn -Prelease verify` gera e assina
+  os quatro arquivos. CI: <https://github.com/lalgarve/dev-process/actions/runs/49343210507>,
+  `success`. A release em si ainda não rodou.
