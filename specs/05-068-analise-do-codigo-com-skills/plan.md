@@ -4,8 +4,16 @@ Traduz `spec.md` em decisões técnicas. Valida contra `memory/constitution.md`.
 
 ## Contexto técnico
 
-- Depende da spec 05-067 (skills disponíveis). As skills são usadas a partir do repositório de
-  skills, sem instalar nada no `jogo-acoes`: a instalação do plugin é feita depois, na spec 05-069.
+- Depende da spec 05-067 (concluída), cuja análise das referências escolheu as skills desta
+  análise. Nada é instalado no `jogo-acoes`: o plugin só é instalado depois, na spec 05-069.
+- O `dev-process` tem só as skills de processo, a `gherkin` e a constitution. As skills adotadas
+  do `agent-skills` e do `spring-boot-skills` continuam nos repositórios de origem. Todas são
+  lidas de clones só de leitura, fora do `jogo-acoes` (no diretório temporário da sessão), nas
+  versões que a 05-067 analisou:
+  - `addyosmani/agent-skills` `e997ac5`;
+  - `rrezartprebreza/spring-boot-skills` `b90c3db`, pasta `spring-boot-4`;
+  - `lalgarve/dev-process` no commit ou tag da hora da análise, registrado no `Registro` do
+    `tasks.md`.
 - Regras já automatizadas por ArchUnit em `app` e `email-service` (camadas, ciclos, isolamento de
   repositories, fronteira entre serviços): achados que elas já cobririam não se repetem.
 
@@ -28,8 +36,14 @@ specs/05-068-analise-do-codigo-com-skills/
   analise.md        # achados
 ```
 
+## Testes
+
+Esta spec não tem código testável (só análise e documento), então não tem `tests.md`.
+
 ## Riscos e trade-offs
 
 - **Lista longa demais para agir.** Mitigação: severidade e esforço permitem cortar.
+- **Skills externas mudam depois da análise.** Mitigação: commits fixados (ver "Contexto
+  técnico"); o achado cita a skill na versão lida.
 - **Skill genérica contra decisão local** (ex.: Testcontainers): o achado é marcado como conflito
   com a constitution e não vira tarefa.

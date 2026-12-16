@@ -6,9 +6,14 @@
 
 ## Resumo
 
-Analisa o código do `jogo-acoes` com as skills adotadas na spec
-[05-067](../05-067-repositorio-de-skills/spec.md) (DDD, Spring Boot, Gherkin e as de processo) e
-produz um documento de achados, incluindo uma análise detalhada das classes de teste. Cada
+Analisa o código do `jogo-acoes` com as skills que a spec
+[05-067](../05-067-repositorio-de-skills/spec.md) marcou para esta análise:
+- do `agent-skills`: revisão de código, segurança e simplificação;
+- as de Spring Boot do `spring-boot-skills`;
+- a `testing-pyramid`, como critério;
+- a `gherkin` do `dev-process`.
+
+O resultado é um documento de achados, com uma análise detalhada das classes de teste. Cada
 achado sai com severidade, esforço e decisão. O documento é a referência da refatoração (spec [05-069](../05-069-refatoracao-guiada-pela-analise/spec.md)).
 
 ## Motivação
@@ -36,7 +41,9 @@ Só análise; nenhum código muda. Não há `.feature`.
    - esforço (P / M / G);
    - decisão: **fazer**, **adiar** ou **não fazer**, com o motivo.
 4. **Análise detalhada dos testes**, partindo do levantamento preliminar da spec
-   [05-066](../05-066-processo-de-testes/spec.md) (seção "Motivação"). Classe por classe:
+   [05-066](../05-066-processo-de-testes/spec.md) (seção "Motivação"). Esse levantamento é de
+   2026-12-01 e serve só de ponto de partida: a contagem é refeita no começo da análise. Classe
+   por classe:
    categoria real (o que ela usa de infraestrutura, não o que a anotação sugere), se o nome
    bate com a categoria, uso de mock diante do critério da 05-066, e estrutura given/when/then.
    Avalia também os pontos que a 05-066 deixou para depois:

@@ -3,7 +3,8 @@
 Quebra `plan.md` em tarefas pequenas, ordenadas, prontas para virar Issues (ver
 "Rastreamento de trabalho via Issues" em `memory/constitution.md`).
 
-Depende da spec 05-067. Nenhuma task começa sem pedido explícito. Nenhuma task muda código.
+Depende da spec 05-067. Nenhuma task começa sem pedido explícito. Nenhuma task muda código. A
+spec não tem código testável, então não há `tests.md` nem task de conferência dele.
 
 | ID | Descrição | Depende de | Paralelizável | Issue |
 |---|---|---|---|---|
