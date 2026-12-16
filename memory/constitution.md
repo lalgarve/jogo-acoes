@@ -11,13 +11,15 @@ história deste arquivo: [`processo/sdd.md`](processo/sdd.md).
 | O quê | Idioma |
 |---|---|
 | Código: identificadores, comentários, nomes de arquivo de código | Inglês |
+| Nomes de skill, de plugin e de repositório | Inglês |
 | Mensagens de commit | Inglês |
 | Especificações de comportamento (Gherkin, `.feature`) | Inglês |
 | Issues e Pull Requests (título e descrição) | Inglês |
 | Documentação de projeto (`README.md`, `docs/*.md`, `specs/**/*.md`) | Português |
 
 Código em inglês porque é o padrão do ecossistema (bibliotecas, mensagens de erro,
-convenções da linguagem). Documentação em português porque é o idioma da equipe — não faz
+convenções da linguagem). Nome de skill, de plugin e de repositório segue o código: vira comando
+(`/<plugin>:<skill>`) e identificador, mesmo quando o conteúdo da skill é em português. Documentação em português porque é o idioma da equipe — não faz
 sentido traduzir decisões e raciocínio para um idioma que não é o nativo de quem escreve e
 lê.
 
@@ -300,6 +302,10 @@ mudança de produção, e falham pelo motivo esperado: uma asserção sobre o co
 não existe. Falha de compilação, de ambiente ou exceção inesperada não conta. Se o teste não roda
 contra o código atual, ou falha por outro motivo, a sessão **para e pergunta**, sem contornar
 (nem mudando o teste, nem adiantando código de produção).
+
+Quando o teste cobre código que ainda não existe, o commit `test:` traz junto o mínimo para o
+teste rodar: a assinatura, com resposta neutra (zero, vazio, `null`, nenhuma ação), sem lógica e
+sem lançar exceção. A falha conta quando é a asserção sobre o comportamento que falta.
 
 A prova tem que existir: um commit `test:` com os testes **antes** do commit `feat:`/`fix:` do
 código, e a saída da falha no `Registro` do `tasks.md`. Formato:

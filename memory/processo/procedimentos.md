@@ -5,7 +5,7 @@ Procedimentos passo a passo movidos de `memory/constitution.md` (spec
 repositório de skills (spec [05-067](../../specs/05-067-repositorio-de-skills/spec.md)); até lá,
 o texto fica aqui. A obrigação de cada um continua na constitution: aqui está só o como.
 
-## Nova spec (skill `nova-spec`)
+## Nova spec (skill `new-spec`)
 
 - Cada feature nasce a partir de `templates/` (`spec-template.md`, `plan-template.md`,
   `tests-template.md`, `tasks-template.md`, `data-model-template.md`,
@@ -62,7 +62,7 @@ Ativar uma vez por clone/sessão:
 git config core.hooksPath .githooks
 ```
 
-## Branch e PR (skill `abrir-pr`)
+## Branch e PR (skill `open-pr`)
 
 A regra de reaproveitar o branch não tem exceção por tipo de mudança nem por onde a sessão está
 rodando: uma continuação pequena, só de documentação, ou uma correção de CI ainda pertence à
@@ -72,7 +72,7 @@ da linha de trabalho, não da sessão nem da ferramenta que a executa. Antes de 
 checar se já existe um branch/PR abordando a mesma iteração e reaproveitar esse em vez de abrir
 outro.
 
-## Fase vermelha (skill `fase-vermelha`)
+## Fase vermelha (skill `red-phase`)
 
 1. **Commit próprio dos testes, antes do código**: `test: <resumo> (spec NN-NNN)`, seguido do
    commit `feat:`/`fix:` com o código. Uma PR com `feat:` sem o `test:` antes dele denuncia que a
@@ -81,15 +81,26 @@ outro.
    mostra cada teste novo falhando pelo motivo esperado (asserção e valor obtido). Um teste novo
    que já passava antes do código também é registrado, com o porquê (ex.: protege um
    comportamento que já existia).
+3. **Código que ainda não existe**: o stub vai no próprio commit `test:` (ou num segundo commit
+   `test:` logo depois, antes do `feat:`/`fix:`).
+   - Só a assinatura (classe, método, script com os argumentos) e um retorno neutro: zero, vazio,
+     `null`, código de saída 0, nenhuma ação. Nenhuma lógica.
+   - Nunca `UnsupportedOperationException`, `NotImplementedError` ou parecido: a falha viraria
+     "exceção inesperada", que não conta.
+   - Teste que já passa contra o stub (em geral os de "aceita") vai para o `Registro` com o
+     porquê, como no item 2.
+   - Exemplo: a checagem de pares pt/en do `dev-process` (spec
+     [05-067](../../specs/05-067-repositorio-de-skills/spec.md), commits `fb5c34a`, `7fcfd13` e
+     `88e52dd` daquele repositório; registro no `tasks.md` da spec).
 
-## Verificação manual (skill `verificacao-manual`)
+## Verificação manual (skill `manual-verification`)
 
 - Só os serviços que a verificação usa; `--build` sempre que o código mudou, para não testar a
   imagem antiga; `docker compose down -v` antes quando o estado anterior atrapalha.
 
 A sequência de subida deste projeto está em `ambiente-de-teste.md`.
 
-## Validar Mermaid (skill `validar-mermaid`)
+## Validar Mermaid (skill `validate-mermaid`)
 
 Exemplo deste projeto: `npx @mermaid-js/mermaid-cli` (mesmo motor que o GitHub
 embute pra renderizar blocos ```` ```mermaid ```` em Markdown) rodando localmente reproduziu,
