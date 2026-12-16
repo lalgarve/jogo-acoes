@@ -1028,9 +1028,11 @@ specs 05-030 e 05-042.
 - **Evidência:** confirmado.
 - **Severidade / Esforço:** baixa / P.
 - **Muda comportamento?** Não.
-- **Decisão proposta:** não fazer. Um arquivo comum aos dois perfis também valeria para o docker,
-  porque o backend nativo não tem herança entre perfis, e a saída daria mais trabalho que a cópia.
-  APP-004 corrige a divergência visível. Reavaliar quando staging existir.
+- **Decisão proposta:** não fazer agora. Um `jogo-acoes.yml` comum valeria também para o docker.
+  A saída seria um terceiro perfil, ativado junto com `staging` ou `production`
+  (`SPRING_PROFILES_ACTIVE=deployed,production`), o que acrescenta uma variável a lembrar em cada
+  ambiente, o mesmo tipo de risco de CFG-001. APP-004 corrige a divergência visível. Reavaliar
+  quando staging existir.
 
 #### CFG-005: `config-server` com uma credencial só para todos os clientes
 
