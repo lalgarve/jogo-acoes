@@ -68,6 +68,8 @@ módulos, repositório só no módulo dono e fronteira com o `email-service` e o
 | APP-026 | Listas sem paginação e filtro feito em memória | baixa | M | sim | não fazer |
 | APP-027 | Papéis semeados por migration (V5) | baixa | P | não | não fazer |
 | APP-028 | Retry feito à mão com `Thread.sleep` no `EmailServiceGateway` | baixa | P | não | não fazer |
+| APP-029 | Métodos de repositório usados só por testes | alta | P | não | fazer |
+| APP-030 | Descrição do `app/pom.xml` em português | alta | P | não | fazer |
 
 Três achados de segurança da sessão mudam comportamento: APP-003, APP-006 e APP-007. A proposta é
 juntar os três numa spec de correção só, porque tocam o mesmo fluxo (`LinkService.consume` →
@@ -534,3 +536,390 @@ de entrada.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** não fazer. Trocar por `@Retryable` exige um bean separado para o proxy e
   não reduz conceitos. O detalhe da interrupção é muito pequeno para virar mudança.
+
+#### APP-029: métodos de repositório usados só por testes
+
+Achado durante a T003, com a mesma busca que deu EMS-001.
+
+- **Local:**
+  - `link/LinkRecordRepository.java:14`
+    (`findFirstByUserIdAndUsedAtIsNullAndInvalidatedAtIsNullOrderByIdDesc`), usado só por
+    `LoginSteps` e `RedirectAfterLoginSteps`;
+  - `email/SentEmailRepository.java:10` (`findByLink`), usado só por `StubEmailSenderTest` e
+    `EmailServiceClientIntegrationTest`.
+- **Critério:** constitution, "Código de teste/dev nunca dentro da aplicação" ("nenhum código que
+  existe só para testar").
+- **Descrição:** os dois métodos de consulta existem para os testes acharem o link ou o e-mail
+  gravado. Ficam na interface de produção e qualquer serviço pode passar a usá-los.
+  `LogRepository.findFiltered` também não tem uso no código de produção, mas não é código de
+  teste: `docs/diagrams/modulos.md` registra a consulta como pronta para uma futura tela de
+  auditoria.
+- **Evidência:** confirmado com `grep` de cada método em `app/src/main` e `app/src/test`.
+- **Severidade / Esforço:** alta (regra da constitution) / P.
+- **Muda comportamento?** Não.
+- **Decisão proposta:** fazer. Os testes passam a consultar pelo `JdbcTemplate`, ou por um
+  repositório declarado em `app/src/test`.
+
+#### APP-030: descrição do `app/pom.xml` em português
+
+Achado durante a T003, junto com EMS-011.
+
+- **Local:** `app/pom.xml:18` ("Jogo de simulacao de negociacao de acoes em competicoes").
+- **Critério:** constitution, "Idioma": código em inglês.
+- **Descrição:** é o único texto em português no código do `app`. As outras ocorrências de
+  palavras em português citam o nome de seções de documentos, como "Decisões em aberto".
+- **Evidência:** confirmado com `grep` de caracteres acentuados no código e na configuração dos
+  módulos.
+- **Severidade / Esforço:** alta (regra da constitution) / P.
+- **Muda comportamento?** Não.
+- **Decisão proposta:** fazer.
+
+## `email-service` e `email-lambda` (T003)
+
+Escopo:
+- **`email-service`:** o código de `src/main` (Java, `application.yml`, `orm.xml`, migrations V1 a
+  V8 e o seed V6_1), o `email-service/pom.xml` e o `email-service/Dockerfile`. Também os
+  `config-repo/email-service-*.yml`, só onde mudam um achado.
+- **`email-lambda`:** as duas classes, o `application.properties` e o `pom.xml`. Pelo
+  `plan.md`, "Critérios por skill", as skills de Spring não se aplicam a ela. Ficam
+  `code-review-and-quality`, `security-and-hardening`, `code-simplification` e
+  `idempotency-patterns`.
+
+As regras que o `ArchitectureTest` do `email-service` já verifica não geram achado: biblioteca
+`api-key` e headers só no pacote `auth`, nenhuma dependência do `app`, ciclos, APIs de banco só em
+repositório, e controller sem repositório.
+
+**Já coberto por outras specs, então sem achado novo:**
+- **Spec 05-064 (aprovada, ainda não implementada):**
+  - tempo limite nas chamadas ao SES e ao SQS (hoje o SES não tem limite, e o SQS usa 10 s fixos);
+  - status de erro iguais aos do contrato;
+  - o inventário das exceções.
+- **Spec 05-060 (rascunho):** a mesma mensagem mandada duas vezes. Isso acontece quando o SQS
+  entrega de novo, quando uma invocação falha e o lote inteiro volta, ou quando o
+  `EmailQueuePublisher` publica e o commit falha.
+- **Spec 05-070 (rascunho):** a saída dos dois módulos para um repositório próprio. Os achados
+  daqui seguem com os módulos.
+
+### Resumo
+
+| ID | Achado | Severidade | Esforço | Muda comportamento? | Decisão proposta |
+|---|---|---|---|---|---|
+| EMS-001 | `ApprovedDomainRepository.deleteAllNotSeeded` existe só para os testes | alta | P | não | fazer |
+| EMS-002 | Migration V4 semeia em todo ambiente um domínio usado pelos testes | média | P | não | fazer |
+| EMS-003 | `POST /emails` consulta DNS dentro da transação e abre uma segunda conexão | média | P | não | fazer |
+| EMS-004 | Importação diária sem coordenação entre instâncias; duas importações simultâneas apagam domínios | média | M | não | adiar |
+| EMS-005 | Permissão por rota libera, por padrão, o que não está na lista | média | P | não (hoje) | fazer |
+| EMS-006 | Sem tratamento para exceção genérica: 500 fora do formato `Error` | média | M | sim | fazer (com APP-011) |
+| EMS-007 | Nome do template no SES pode colidir entre clientes | baixa | P | sim | adiar |
+| EMS-008 | Criação de template confere e depois grava: corrida dá 500 e deixa o SES diferente do banco | baixa | P | sim | fazer (spec própria ou 05-064) |
+| EMS-009 | Agendamento ligado duas vezes, cron sem fuso, uma thread para todas as tarefas | baixa | P | não | fazer |
+| EMS-010 | Download de lista sem proteção contra SSRF | baixa | M | sim | não fazer |
+| EMS-011 | Descrição do `email-service/pom.xml` em português | alta | P | não | fazer |
+| EMS-012 | `pom.xml`: starters fora do padrão do Boot 4 | baixa | P | não | fazer (com APP-019) |
+| EMS-013 | Gerador do OpenAPI configurado para Boot 3, com nomes que colidem com o domínio | média | M | não | fazer (com APP-015) |
+| EMS-014 | Imagem roda como root, com imagens base sem digest | média | P | não | fazer (com APP-016) |
+| EMS-015 | Configuração espalhada em `@Value` | baixa | P | não | fazer (com APP-020) |
+| EMS-016 | Hora sem `Clock`, com três jeitos de tratar o fuso | baixa | M | não | adiar (com APP-024) |
+| LBD-001 | Mensagem malformada vai inteira para o log, com o link de login | média | P | não | fazer |
+| LBD-002 | Comentários desatualizados no `email-lambda/pom.xml` e no `EmailQueueMessage` | baixa | P | não | fazer |
+
+Vários achados repetem um do `app` (EMS-006, EMS-012 a EMS-016). A proposta é tratar cada par
+num commit só da 05-069, ou na mesma spec própria, para os dois serviços ficarem iguais.
+
+### Achados
+
+#### EMS-001: `ApprovedDomainRepository.deleteAllNotSeeded` existe só para os testes
+
+- **Local:** `domain/ApprovedDomainRepository.java:27-30`. Os únicos usos são
+  `common/testsupport/ApprovedDomainCleanupHooks.java:22` e
+  `domain/RecipientDomainVerifierTest.java:36`, em `src/test`.
+- **Critério:** constitution, "Código de teste/dev nunca dentro da aplicação".
+- **Descrição:** é um `DELETE` em massa da lista de domínios aprovados, declarado no repositório
+  de produção só para limpar o banco entre testes. Mesmo caso de APP-029.
+- **Evidência:** confirmado com `grep`.
+- **Severidade / Esforço:** alta (regra da constitution) / P.
+- **Muda comportamento?** Não.
+- **Decisão proposta:** fazer. A limpeza vai para o `testsupport`, com SQL direto.
+
+#### EMS-002: migration V4 semeia em todo ambiente um domínio usado pelos testes
+
+- **Local:** `db/migration-email-service/V4__create_approved_domain_table.sql:11-14`.
+- **Critério:** constitution, "Código de teste/dev nunca dentro da aplicação", que cita "seed de
+  dados".
+- **Descrição:** a migration aprova `simulator.amazonses.com`. O comentário diz que o domínio é
+  "used by the tests in every environment", porque o DNS de teste do docker não o conhece. Em
+  staging e produção, o DNS real responde por ele, então o seed só serve aos testes. É um conflito
+  possível, e não certo: o simulador do SES também serve para testes manuais em staging.
+- **Evidência:** confirmado.
+- **Severidade / Esforço:** média / P.
+- **Muda comportamento?** Não, para um envio real: o DNS aprova o domínio.
+- **Decisão proposta:** fazer, se a Leila confirmar que o seed é só de teste. O domínio entra na
+  zona do DNS de teste (`docker/dns/`), e uma migration nova apaga a linha `SEED`.
+
+#### EMS-003: `POST /emails` consulta DNS dentro da transação e abre uma segunda conexão
+
+- **Local:**
+  - `send/EmailSendService.java:71`: a transação envolve todo o `record`;
+  - `:92-98`: o remetente, o template e o domínio são conferidos (`recipientDomainVerifier.verify`)
+    antes do `saveAndFlush`;
+  - `domain/ApprovedDomainRepository.java:20-24`: o `approve` roda em `REQUIRES_NEW`.
+- **Critério:** `transactional-patterns`: chamada externa fora da transação, e "`REQUIRES_NEW`
+  needs another connection while the outer transaction retains its resources".
+- **Descrição:**
+  - **Conexão presa durante o DNS:** para um domínio novo, a requisição segura uma conexão do
+    pool enquanto espera o DNS. São até três consultas (MX, A, AAAA), cada uma com 2 s de limite
+    e uma nova tentativa.
+  - **Segunda conexão:** quando o DNS aprova o domínio, o `approve` pede outra conexão ao pool.
+  - **Risco:** com várias requisições simultâneas para domínios novos, todas as conexões podem
+    ficar presas em transações externas, cada uma esperando a segunda. Nenhuma das conferências
+    precisa da transação; só a gravação precisa.
+- **Evidência:** a estrutura está confirmada no código. O esgotamento do pool é suspeito: não foi
+  provocado.
+- **Severidade / Esforço:** média / P.
+- **Muda comportamento?** Não. A ordem das conferências e as respostas continuam iguais.
+- **Decisão proposta:** fazer. As conferências passam para antes de `transaction.execute`, e só o
+  `saveAndFlush` fica dentro da transação.
+
+#### EMS-004: importação diária sem coordenação entre instâncias
+
+- **Local:**
+  - `disposable/DisposableDomainImportService.java:60-65`: o `start` é `synchronized`, e a
+    conferência "already running" lê o banco antes de começar;
+  - `disposable/DisposableDomainImportScheduler.java:25`: o cron;
+  - `disposable/DisposableDomainRepository.java:43-44`: o `deleteNotSeenIn`.
+- **Critério:** `scheduled-tasks` ("Every application instance can register the trigger…
+  Neither is a cluster-wide lock") e `idempotency-patterns`.
+- **Descrição:**
+  - **Por que o lock atual não basta:** o `synchronized` e o executor de uma thread só valem
+    dentro de uma JVM. Com duas instâncias, o cron das 04:00 dispara nas duas ao mesmo tempo, e as
+    duas passam pela conferência.
+  - **Como a lista se apaga:** duas importações do mesmo repositório marcam as linhas com
+    `last_seen_execution_id`, uma por cima da outra. A primeira a terminar apaga o que a outra
+    marcou por último, e a segunda faz o mesmo. A lista pode acabar quase vazia, e domínios
+    descartáveis passam.
+- **Evidência:** suspeito. Depende de mais de uma instância, e ainda não há staging de pé.
+- **Severidade / Esforço:** média / M.
+- **Muda comportamento?** Não, com uma instância.
+- **Decisão proposta:** adiar, com Issue, até staging ter réplicas. O caminho provável é um lock
+  consultivo do PostgreSQL (`pg_try_advisory_lock`) por repositório, ou o ShedLock no cron.
+
+#### EMS-005: permissão por rota libera, por padrão, o que não está na lista
+
+- **Local:**
+  - `auth/PermissionInterceptor.java:38-45`: o mapeamento rota → permissão devolve `null` para
+    rota desconhecida;
+  - `:53`: com `null`, a rota passa;
+  - `auth/ApiKeyAuthenticationFilter.java:45` e `:61-70`: com
+    `springdoc.swagger-ui.enabled` ausente, o padrão é `true`, e as rotas do Swagger abrem sem
+    chave.
+- **Critério:** `security-and-hardening` e `spring-security-review` (negar por padrão).
+- **Descrição:**
+  - **Rota nova:** o filtro diz que usa "a closed list of paths, so no new route of the API is
+    ever born open by mistake", mas o interceptor faz o contrário. Uma rota nova fora de
+    `/emails`, `/templates…` ou `/disposable-domain-…` aceita qualquer chave válida, inclusive a
+    de um cliente sem a permissão de administrador. Um exemplo é `/emails/{id}`: o teste é
+    `path.equals("/emails")`, e `/emails/{id}` não passa nele.
+  - **Swagger:** se staging ou produção esquecerem a chave, o Swagger e o contrato abrem sem chave.
+    O contrato já é público no repositório, então o risco é pequeno.
+- **Evidência:** confirmado pela leitura. Hoje todas as rotas estão no mapeamento.
+- **Severidade / Esforço:** média / P.
+- **Muda comportamento?** Não, para as rotas de hoje.
+- **Decisão proposta:** fazer:
+  - rota sem permissão mapeada recebe 403;
+  - um teste percorre os mapeamentos do Spring MVC e confere que toda rota tem permissão;
+  - o padrão do `@Value` do Swagger passa a ser `false`.
+
+#### EMS-006: sem tratamento para exceção genérica
+
+- **Local:** `common/ApiExceptionHandler.java:34`. Exemplos de exceção sem tratamento:
+  - o `IllegalStateException` de `template/MimeRenderedTemplateParser.java:36`;
+  - o `DataIntegrityViolationException` de EMS-008;
+  - o `IllegalStateException` de `DisposableDomainImportService.launch`.
+- **Critério:** `rest-api-conventions` (resposta de erro consistente). É o mesmo padrão de
+  APP-011.
+- **Descrição:** o handler cobre bem as exceções do domínio, mas não há tratamento para exceção
+  genérica. O resto cai no corpo padrão do Spring, fora do `Error` do contrato. A 05-064 compara os
+  status com o contrato, mas só nos caminhos que os testes exercitam.
+- **Evidência:** confirmado pela leitura.
+- **Severidade / Esforço:** média / M.
+- **Muda comportamento?** Sim: o corpo do 500.
+- **Decisão proposta:** fazer, junto com APP-011 e depois da 05-064, para os dois serviços terem o
+  mesmo tratamento.
+
+#### EMS-007: nome do template no SES pode colidir entre clientes
+
+- **Local:** `template/SesTemplateClient.java:43-44` (`clientId + "__" + name`) e
+  `docs/openapi-email-service.yaml:546-552`, onde o nome aceita qualquer texto que não seja só
+  espaços.
+- **Critério:** `security-and-hardening` (isolamento entre clientes).
+- **Descrição:** o cliente `a` com o template `b__c` e o cliente `a__b` com o template `c` dão o
+  mesmo nome no SES. Um sobrescreve o template do outro, e o banco de cada um continua achando
+  que tem o seu. O nome do cliente vem do `--client` da CLI `api-key`, decidido pela operação, o
+  que torna o caso improvável. O SES aceita só letras, dígitos, `_` e `-`, com até 64
+  caracteres, então nomes fora disso já viram 422.
+- **Evidência:** confirmado no código. Depende de um nome de cliente com `__`.
+- **Severidade / Esforço:** baixa / P.
+- **Muda comportamento?** Sim: o contrato passaria a restringir o nome.
+- **Decisão proposta:** adiar, com Issue. A correção natural é o contrato aceitar só o que o SES
+  aceita, sem `__`, e isso é mudança de contrato.
+
+#### EMS-008: criação de template confere e depois grava
+
+- **Local:** `template/TemplateService.java:58` (`existsByClientIdAndName`), `:64` (SES) e `:68`
+  (banco).
+- **Critério:** `idempotency-patterns` ("Agent checks existence then inserts - enforce
+  uniqueness in the database").
+- **Descrição:** dois `POST /templates` simultâneos com o mesmo nome passam pela conferência. Os
+  dois gravam no SES, e o último a gravar fica valendo lá. No banco, um dos dois falha na
+  restrição única (`UNIQUE (client_id, name)`, V1), e a resposta é 500 (EMS-006). Se quem perde
+  no banco gravou por último no SES, o SES fica com o conteúdo do pedido recusado. A
+  reconciliação não corrige isso, porque só cria o que falta (`createIfAbsent`).
+- **Evidência:** suspeito. Falta um teste com dois pedidos simultâneos.
+- **Severidade / Esforço:** baixa / P.
+- **Muda comportamento?** Sim: o 500 vira 409, e o SES volta ao conteúdo do banco.
+- **Decisão proposta:** fazer, numa spec própria ou dentro da 05-064, que ainda não começou.
+  Depende da decisão da Leila de ampliar a 05-064.
+
+#### EMS-009: agendamento ligado duas vezes, cron sem fuso, uma thread para todas as tarefas
+
+- **Local:**
+  - `common/SchedulingConfiguration.java:11` e `disposable/DisposableDomainImportScheduler.java:14`
+    (dois `@EnableScheduling`);
+  - `DisposableDomainImportScheduler.java:25` (cron sem `zone`), com
+    `config-repo/email-service-{staging,production}.yml` ("04:00 (server time)").
+- **Critério:** `scheduled-tasks`: "Enable scheduling once" e "Specify a zone rather than relying
+  on a deployment host default".
+- **Descrição:** o agendador do Spring tem uma thread só por padrão. Três tarefas dividem essa
+  thread: o publicador, a cada segundo; a reconciliação; e o cron da importação. Se uma rodada do
+  publicador demorar, por exemplo com o SQS sem responder, a importação espera.
+- **Evidência:** confirmado.
+- **Severidade / Esforço:** baixa / P.
+- **Muda comportamento?** Não, se o servidor estiver em UTC.
+- **Decisão proposta:** fazer:
+  - um `@EnableScheduling` só;
+  - `zone = "UTC"` no cron;
+  - `spring.task.scheduling.pool.size` com uma thread por tarefa.
+
+#### EMS-010: download de lista sem proteção contra SSRF
+
+- **Local:** `disposable/batch/DownloadListTasklet.java:62` (segue redirecionamentos) e `:103`.
+- **Critério:** `security-and-hardening`, "Server-side fetches (SSRF)": "reject any private or
+  reserved address… and forbid redirects".
+- **Descrição:** quem tem a permissão `disposable-email:admin` cadastra qualquer URL `http(s)`, e
+  o serviço baixa o conteúdo de dentro da rede, inclusive de endereço interno, como o
+  `169.254.169.254` da AWS. O corpo nunca volta para quem pediu: só a contagem de linhas que
+  pareciam domínio e a mensagem de erro, com o status HTTP.
+- **Evidência:** confirmado pela leitura.
+- **Severidade / Esforço:** baixa / M.
+- **Muda comportamento?** Sim: algumas URLs passariam a ser recusadas.
+- **Decisão proposta:** não fazer. Só um operador com chave de administrador cadastra URL, e o
+  que vaza é quase nada. Fica registrado para rever se a permissão um dia for dada a clientes.
+
+#### EMS-011: descrição do `email-service/pom.xml` em português
+
+- **Local:** `email-service/pom.xml:18-22`.
+- **Critério:** constitution, "Idioma": código em inglês. É o mesmo caso de APP-030.
+- **Descrição:** é o único texto em português no código do `email-service`.
+- **Evidência:** confirmado com `grep`.
+- **Severidade / Esforço:** alta (regra da constitution) / P.
+- **Muda comportamento?** Não.
+- **Decisão proposta:** fazer, no mesmo commit de APP-030.
+
+#### EMS-012: `pom.xml` com starters fora do padrão do Boot 4
+
+- **Local:** `email-service/pom.xml:75` (`spring-boot-starter-web`) e `:119-124`
+  (`spring-boot-flyway` + `flyway-core`).
+- **Critério:** `multi-module-maven` e `flyway-migrations`, como em APP-019.
+- **Descrição:** o `spring-retry` 2.0.13 fica, pelo mesmo motivo do `app`. Não há versão repetida
+  do BOM, como havia no `app`.
+- **Evidência:** confirmado.
+- **Severidade / Esforço:** baixa / P.
+- **Muda comportamento?** Não.
+- **Decisão proposta:** fazer, junto com APP-019.
+
+#### EMS-013: gerador do OpenAPI configurado para Boot 3
+
+- **Local:** `email-service/pom.xml:308` (`useSpringBoot3`) e `:229`
+  (`jackson-databind-nullable`). Nomes por extenso: `template/TemplateService.java`,
+  `template/TemplateController.java` e `disposable/DisposableDomainSourceService.java`
+  (`dev.leilaalgarve.jogoacoes.emailservice.api.model.EmailTemplate` e
+  `…DisposableDomainSource`). O `Error` gerado também esconde `java.lang.Error`.
+- **Critério:** `openapi-first`, como em APP-015.
+- **Descrição:** mesmo problema do `app`, com as mesmas colisões entre modelo gerado e entidade.
+- **Evidência:** confirmado pela leitura.
+- **Severidade / Esforço:** média / M.
+- **Muda comportamento?** Não.
+- **Decisão proposta:** fazer, junto com APP-015.
+
+#### EMS-014: imagem roda como root, com imagens base sem digest
+
+- **Local:** `email-service/Dockerfile:6`, `:28` e `:32`, sem `USER`.
+- **Critério:** `java-supply-chain-security` e `security-and-hardening`, como em APP-016.
+- **Descrição:** a imagem não leva o JaCoCo, ao contrário da do `app`.
+- **Evidência:** confirmado.
+- **Severidade / Esforço:** média / P.
+- **Muda comportamento?** Não.
+- **Decisão proposta:** fazer, junto com APP-016. O digest fica para a 05-071.
+
+#### EMS-015: configuração espalhada em `@Value`
+
+- **Local:** 16 `@Value` em 8 classes. Exemplos:
+  - `email.publisher.*` em `send/EmailQueuePublisher.java` e `send/RetryPolicy.java`;
+  - `email.ses.reconciliation.*` em `template/SesTemplateReconciler.java`, só com o padrão no
+    código e fora do `application.yml`;
+  - `email.disposable-domains.*` em `disposable/batch/DownloadListTasklet.java`;
+  - `email.domain-check.*` em `domain/DnsMailDomainLookup.java`.
+- **Critério:** `configuration-properties`, como em APP-020.
+- **Descrição:** os padrões aparecem duas vezes, no `application.yml` e no `@Value`, e nada é
+  validado. Por exemplo, um `batch-size` 0 faria o laço do publicador nunca parar.
+- **Evidência:** confirmado.
+- **Severidade / Esforço:** baixa / P.
+- **Muda comportamento?** Não, com valores válidos.
+- **Decisão proposta:** fazer, junto com APP-020.
+
+#### EMS-016: hora sem `Clock`, com três jeitos de tratar o fuso
+
+- **Local:**
+  - `Instant.now()` em `send/` e `template/`;
+  - `LocalDateTime.now(ZoneOffset.UTC)` em `disposable/`;
+  - `ZoneId.systemDefault()` em `disposable/DisposableDomainImportService.java:173`, para as
+    datas do Spring Batch.
+
+  As colunas são `TIMESTAMP` sem fuso.
+- **Critério:** `scheduled-tasks` e `configuration-properties` (`Clock` injetado), como em
+  APP-024.
+- **Descrição:** num servidor fora de UTC, a importação mostra horários com deslocamento diferente
+  do resto do serviço.
+- **Evidência:** confirmado.
+- **Severidade / Esforço:** baixa / M.
+- **Muda comportamento?** Não, com o servidor em UTC.
+- **Decisão proposta:** adiar, junto com APP-024.
+
+#### LBD-001: mensagem malformada vai inteira para o log, com o link de login
+
+- **Local:** `email-lambda/src/main/java/dev/leilaalgarve/jogoacoes/email/lambda/EmailSendHandler.java:91`
+  e `:103`.
+- **Critério:** `security-and-hardening`, "Never log sensitive data", como em APP-004.
+- **Descrição:** quando falta um campo ou o JSON não lê, a exceção leva o corpo inteiro da
+  mensagem, com o destinatário e o `templateData`. A invocação falha, e o runtime da Lambda grava a
+  exceção no CloudWatch. No e-mail de login, o `templateData` tem o link com o token.
+- **Evidência:** confirmado pela leitura.
+- **Severidade / Esforço:** média / P.
+- **Muda comportamento?** Não, para o envio. Muda só o texto do erro.
+- **Decisão proposta:** fazer. A mensagem de erro passa a citar só o `correlationId`, quando
+  existir, e o campo que falta.
+
+#### LBD-002: comentários desatualizados
+
+- **Local:**
+  - `email-lambda/pom.xml:23-24` ("not yet actually built/run anywhere Docker is available"), mas
+    a suíte roda contra o LocalStack desde a 05-053;
+  - `:77`, sobre a rede de uma sessão antiga;
+  - `email-service/…/send/EmailQueueMessage.java:8`, que cita um `EmailMessage` do `app` que não
+    existe mais.
+- **Critério:** `code-review-and-quality` (comentários que enganam).
+- **Descrição:** os comentários descrevem um estado antigo do projeto.
+- **Evidência:** confirmado com `grep`.
+- **Severidade / Esforço:** baixa / P.
+- **Muda comportamento?** Não.
+- **Decisão proposta:** fazer.

@@ -10,7 +10,7 @@ spec não tem código testável, então não há `tests.md` nem task de conferê
 |---|---|---|---|---|
 | ~~T001~~ | ~~Resolver as decisões em aberto da `spec.md` e os critérios por skill no `plan.md`, num commit `decision:`~~ | 05-067 | | — |
 | ~~T002~~ | ~~Análise do `app`~~ | T001 | [P] | — |
-| T003 | Análise do `email-service` e da `email-lambda` | T001 | [P] | — |
+| ~~T003~~ | ~~Análise do `email-service` e da `email-lambda`~~ | T001 | [P] | — |
 | T004 | Análise do `config-server` e do `config-repo/` | T001 | [P] | — |
 | T005 | Análise dos `.feature` do `app`, do `email-service` e do `blackbox-tests/` (skill `gherkin`) | T001 | [P] | — |
 | T005a | Recontar as classes de teste; análise detalhada, classe por classe, no `analise-testes.md`, e dos pontos adiados pela 05-066 (requisito 4 da `spec.md`) | T001 | [P] | — |
@@ -43,4 +43,14 @@ spec não tem código testável, então não há `tests.md` nem task de conferê
     ele gerencia `spring-session` 4.1.0 e não gerencia `spring-retry`.
   - Nada foi executado contra o ambiente. Os achados marcados "suspeito" (APP-006, APP-007) e o
     500 de APP-010 pedem um teste para virar "confirmado".
+  - As decisões são propostas; a confirmação fica para a T006.
+- 2026-12-16, T003: análise do `email-service` e da `email-lambda`, com os achados EMS-001 a
+  EMS-016 e LBD-001 e LBD-002 no `analise.md`. Mesmas versões da T002.
+  - Lido: todo o código de `src/main` dos dois módulos, as migrations V1 a V8 e o seed V6_1, os
+    dois `pom.xml`, o `email-service/Dockerfile` e os `config-repo/email-service-*.yml`. Também os
+    `spec.md` da 05-059, da 05-060, da 05-064 e da 05-070, para não repetir o que elas já cobrem.
+  - A busca por métodos de repositório sem uso no código de produção achou também dois casos no
+    `app`, que entraram como APP-029. A busca por texto em português no código achou também a
+    descrição do `app/pom.xml`, que entrou como APP-030.
+  - Nada foi executado. EMS-003, EMS-004 e EMS-008 estão marcados "suspeito" e pedem um teste.
   - As decisões são propostas; a confirmação fica para a T006.
