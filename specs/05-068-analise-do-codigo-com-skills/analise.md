@@ -1076,3 +1076,349 @@ specs 05-030 e 05-042.
 - **Severidade / Esforço:** média / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer, junto com APP-016 e EMS-014. O digest fica para a 05-071.
+
+## `.feature` (T005)
+
+Escopo: os 16 arquivos `.feature`, com 1313 linhas:
+- 11 do `app`, em `app/src/test/resources/features/`;
+- 3 do `email-service`, em `email-service/src/test/resources/features/`;
+- 2 do `blackbox-tests/features/`.
+
+Critério: a skill `gherkin` do `dev-process` (`1a1ae09`) e a constitution, "Idioma" (Gherkin em
+inglês).
+
+Método:
+- **Varredura automática:** um script procurou "should", mecânica de tela ou de HTTP, passos fora
+  da ordem Given → When → Then, cenários com 10 passos ou mais, linhas com 120 caracteres ou
+  mais, comentários e história incompleta.
+- **Leitura de cada arquivo:** confirmou o que o script achou e pegou o que ele não vê.
+- **O que não virou achado:** os domínios `.test` dos cenários do `email-service`. São o TLD que
+  a RFC 2606 reserva para teste e são dados realistas para o caso.
+- **Exceção da skill:** "SES", "send queue", "dead-letter queue" e "API key" nos cenários do
+  `email-service` também não viraram achado. A skill aceita detalhe técnico quando o
+  comportamento especificado é dessa camada, e o `email-service` só existe como API.
+
+Os arquivos não têm a mesma qualidade. Os mais antigos do `app` têm a maior parte dos problemas:
+`create_competition`, `request_competition_entry`, `login`, `manage_competition_players` e
+`redirect_after_login`. Os mais novos seguem a skill quase sem desvio: `search_players`,
+`view_player_profile`, `manage_active_sessions` e `browse_public_competitions`. Isso confirma o
+que a 05-067 viu.
+
+### Resumo
+
+| ID | Achado | Severidade | Esforço | Muda comportamento? | Decisão proposta |
+|---|---|---|---|---|---|
+| FEA-001 | Cenários antigos do `app` descrevem telas e botões de uma interface que o `app` não tem | média | M | não | fazer |
+| FEA-002 | Cenários fora da ordem Given → When → Then | média | M | não | fazer |
+| FEA-003 | "Serviço de E-mail", em português, nos `.feature` do `email-service` | alta | P | não | fazer |
+| FEA-004 | Formato: história incompleta, linhas longas, comentários | baixa | P | não | fazer |
+| FEA-005 | Redação: sujeito faltando, "should", dois comportamentos num cenário, *Outline* de um exemplo | baixa | P | não | fazer |
+| FEA-006 | Cenário black-box especifica o desvio do captcha | média | P | sim | fazer (com APP-001) |
+
+Mudar o texto de um cenário muda também a classe de *steps* que o executa, mas não o
+comportamento do sistema. Por isso FEA-001, FEA-002, FEA-004 e FEA-005 cabem na 05-069. Cada
+arquivo reescrito precisa da leitura da Leila, porque os `.feature` são o contrato de aceite que
+as specs referenciam.
+
+### Achados
+
+#### FEA-001: cenários antigos do `app` descrevem telas e botões
+
+- **Local:**
+  - `create_competition.feature:10` ("is on the competition creation screen"), `:14`, `:20` e
+    `:33` ("click the "create" button", em 10 cenários), `:16`, `:21` e `:34` ("success
+    screen"), e `:98-101`;
+  - `request_competition_entry.feature:7-8`, `:15-16`, `:23-24`, `:30`, `:36-37` e `:43-44`
+    ("clicked on Join a Competition", "clicked on a public competition");
+  - `manage_competition_players.feature:9` ("player management screen");
+  - `view_my_competitions.feature:55`, `:57` e `:60` ("from that screen").
+- **Critério:** `gherkin`: "Declarativo e no nível do domínio: sem seletor, clique…" e "Estado em
+  vez de navegação". A 05-067 já tinha apontado esse desvio.
+- **Descrição:** o `app` é uma API. Os passos falam de telas, botões e navegação que não existem,
+  e a classe de *steps* traduz cada clique numa chamada HTTP. Quem lê o cenário imagina uma
+  interface. O nível certo é o dos arquivos novos, por exemplo "Given the user is the system
+  administrator / When they create a public competition / Then the system creates the
+  competition". "Click the login link received by e-mail", do `login.feature`, fica: abrir o link
+  do e-mail é a ação de domínio do login sem senha.
+- **Evidência:** confirmado.
+- **Severidade / Esforço:** média / M, para quatro arquivos e as classes de *steps*.
+- **Muda comportamento?** Não.
+- **Decisão proposta:** fazer, um arquivo por commit.
+
+#### FEA-002: cenários fora da ordem Given → When → Then
+
+- **Local:**
+  - **Sem `When`, com a ação no `Given`:** `request_competition_entry.feature:5-11`, `:13-19` e
+    `:21-26`;
+  - **Ação do sistema no `Given`:** `create_competition.feature:21` e `:34` ("And the system
+    creates the new private competition…");
+  - **`When` que é ação do sistema:** `login.feature:74` ("When the system validates the link");
+  - **Ação dentro do `Then`:** `redirect_after_login.feature:10` e `:16` ("And clicking that link
+    logs them in…");
+  - **Duas rodadas de `When`/`Then`:**
+    - `manage_competition_players.feature:11-15` (`Given`/`Then`/`When`/`Then`);
+    - `send_email.feature:66-73` e `:75-82`, este com uma conferência dentro do `When`, na
+      linha 78;
+    - `disposable_domains.feature:45-50` e `:56-…`;
+    - `blackbox-tests/features/public_competition_entry.feature:9-16`.
+- **Critério:** `gherkin`: "`Given` prepara, `When` age, `Then` confere, nessa ordem, sem repetir
+  fases no cenário".
+- **Descrição:** cada cenário com duas rodadas prova duas coisas. Quando o segundo `Then` falha,
+  o relatório não diz qual comportamento quebrou. Os cenários sem `When` escondem qual é a ação
+  sob teste.
+- **Evidência:** confirmado.
+- **Severidade / Esforço:** média / M.
+- **Muda comportamento?** Não. Os cenários com duas rodadas viram dois cenários.
+- **Decisão proposta:** fazer, junto com FEA-001 nos arquivos do `app`.
+
+#### FEA-003: "Serviço de E-mail", em português, nos `.feature` do `email-service`
+
+- **Local:** `send_email.feature:2`, `register_templates.feature:2` e
+  `disposable_domains.feature:4`.
+- **Critério:** constitution, "Idioma": "Especificações de comportamento (Gherkin, `.feature`)"
+  em inglês. "Serviço de E-mail" não é um nome definido no `memory/`; o módulo se chama
+  `email-service`.
+- **Descrição:** a história do `Feature` mistura os dois idiomas. Os textos em português dos
+  cenários de acentuação ("sua conta está pronta") são dados de teste, de propósito, e ficam.
+- **Evidência:** confirmado com `grep`.
+- **Severidade / Esforço:** alta (regra da constitution) / P.
+- **Muda comportamento?** Não.
+- **Decisão proposta:** fazer.
+
+#### FEA-004: formato (história, linhas longas, comentários)
+
+- **Local:**
+  - **História:**
+    - sem "So that": `create_competition.feature:1-3` e `request_competition_entry.feature:1-3`;
+    - papel "the system": `device_identification.feature:2`;
+    - sem história: `blackbox-tests/features/manage_active_sessions.feature:1` e
+      `public_competition_entry.feature:1-7`, que tem um parágrafo de contexto no lugar dela.
+  - **Linhas com 120 caracteres ou mais:**
+    - `create_competition.feature:21`, `:30`, `:34` e `:36`;
+    - `login.feature:64`;
+    - `request_competition_entry.feature:19`;
+    - `register_templates.feature:73`, com 168 caracteres.
+  - **Comentários:** `register_templates.feature:27-28`, `send_email.feature:121-122` e
+    `disposable_domains.feature:176` e `:186`.
+- **Critério:** `gherkin`, "Arquivo e formatação" e "Feature, Background e vocabulário".
+- **Descrição:** alguns comentários guardam contexto útil, como a spec de origem de um cenário.
+  Esse contexto cabe na `spec.md` que referencia o cenário.
+- **Evidência:** confirmado pela varredura e pela leitura.
+- **Severidade / Esforço:** baixa / P.
+- **Muda comportamento?** Não.
+- **Decisão proposta:** fazer, junto com FEA-001 e FEA-002 nos mesmos arquivos.
+
+#### FEA-005: redação
+
+- **Local:**
+  - "should": `create_competition.feature:15`, a única ocorrência;
+  - sujeito faltando: `view_my_competitions.feature:76` ("Given is not a participant in a
+    competition");
+  - dois comportamentos num cenário: `manage_competition_players.feature:24-35` ("send or
+    resend");
+  - `Scenario Outline` com um exemplo só: `create_competition.feature:38`, `:48`, `:58` e `:68`;
+  - frase confusa: "the e-mail personalized with the name", em
+    `create_competition.feature:36`, `request_competition_entry.feature:19` e
+    `manage_competition_players.feature:83`.
+- **Critério:** `gherkin`, "Passos" ("presente, terceira pessoa", "inglês correto") e
+  "Cenários" ("`Scenario Outline` só quando o mesmo comportamento varia de entrada").
+- **Descrição:** cada ponto é pequeno, mas todos deixam o cenário mais difícil de ler.
+- **Evidência:** confirmado.
+- **Severidade / Esforço:** baixa / P.
+- **Muda comportamento?** Não.
+- **Decisão proposta:** fazer, junto com FEA-001.
+
+#### FEA-006: cenário black-box especifica o desvio do captcha
+
+- **Local:** `blackbox-tests/features/public_competition_entry.feature:3-7` e `:12` ("with an
+  empty CAPTCHA token").
+- **Critério:** `gherkin` (comportamento, não implementação) e constitution, "Código de teste/dev
+  nunca dentro da aplicação", por causa da ligação com APP-001.
+- **Descrição:** o cenário só passa porque o perfil `blackbox` liga o `AlwaysPassCaptchaVerifier`.
+  Sem esse desvio, um token vazio é recusado. Quando APP-001 tirar o desvio da aplicação, o
+  cenário passa a resolver o desafio e o passo muda.
+- **Evidência:** confirmado.
+- **Severidade / Esforço:** média / P.
+- **Muda comportamento?** Sim, o da suíte black-box.
+- **Decisão proposta:** fazer, no mesmo trabalho de APP-001.
+
+## Testes (T005a)
+
+A tabela classe por classe está em [`analise-testes.md`](analise-testes.md). Esta seção traz os
+achados e a avaliação dos pontos que a 05-066 deixou para depois (requisito 4 da `spec.md`).
+
+| Ponto adiado pela 05-066 | Onde está a avaliação |
+|---|---|
+| Renomear as classes fora da convenção | TST-001 |
+| Separar unidade de integração no build | TST-002 |
+| Regra ArchUnit sobre nome ou categoria, incluindo o teste sem anotação que usa infraestrutura | TST-003 |
+| Script que confere as referências `Classe#método` dos `tests.md` | TST-008 |
+| Converter os testes existentes para given/when/then | TST-005 |
+| `ArchitectureTest` da `email-lambda` como `@QuarkusTest` | TST-006: já não é |
+
+### Resumo
+
+| ID | Achado | Severidade | Esforço | Muda comportamento? | Decisão proposta |
+|---|---|---|---|---|---|
+| TST-001 | 23 classes com nome que não diz a categoria, e nenhuma convenção escrita | média | M | não | fazer |
+| TST-002 | Todas as categorias rodam juntas no surefire | alta | M | não | fazer |
+| TST-003 | Nenhuma regra confere nome e categoria | média | P | não | fazer (depois de TST-001) |
+| TST-004 | Um teste com mock fora do critério, outro em parte | média | P | não | fazer |
+| TST-005 | Check de given/when/then acusaria 287 métodos antigos, inclusive regras de arquitetura | média | P | não | não converter; ajustar o check na 05-071 |
+| TST-006 | Desvio "`ArchitectureTest` da `email-lambda` é `@QuarkusTest`" registrado sem existir | baixa | P | não | fazer |
+| TST-007 | `AltchaSmokeTest` testa a biblioteca, e o verificador real não tem teste de unidade | baixa | P | não | fazer |
+| TST-008 | Sem script para as referências `Classe#método` dos `tests.md` | baixa | P | não | adiar (05-071) |
+
+### Achados
+
+#### TST-001: 23 classes com nome que não diz a categoria
+
+- **Local:** a coluna "O nome diz a categoria?" do `analise-testes.md`:
+  - 19 classes de integração sem `IntegrationTest` no nome, por exemplo `SchemaLayoutTest`,
+    `SwaggerUiAccessTest`, `RecipientDomainVerifierTest`, `ConfigServerTest` e
+    `EmailSendHandlerTest`;
+  - 4 classes de persistência com nome de serviço: `CurrentUserServiceTest`, `UserServiceTest`,
+    `AuditLogServiceTest` e `StubEmailSenderTest`.
+- **Critério:** constitution, "Categorias de teste": o nome do teste deve dizer "o que ele
+  precisa para rodar". É um desvio conhecido da 05-066.
+- **Descrição:** a convenção de fato é `*IntegrationTest`, mas metade das integrações não segue.
+  Nada escrito diz qual é a convenção.
+- **Proposta:** uma convenção que o build entenda sozinho. Tudo que precisa de infraestrutura
+  (persistência, integração e as duas sem anotação) termina em `IT`, que é o padrão do
+  `maven-failsafe-plugin`. Unidade fica em `*Test`. A convenção entra em
+  `memory/processo/ambiente-de-teste.md`.
+- **Evidência:** confirmado pelo levantamento.
+- **Severidade / Esforço:** média / M. São cerca de 45 classes renomeadas, contando as que já
+  terminam em `IntegrationTest`.
+- **Muda comportamento?** Não.
+- **Decisão proposta:** fazer, junto com TST-002.
+
+#### TST-002: todas as categorias rodam juntas no surefire
+
+- **Local:** nenhum `pom.xml` configura o `maven-failsafe-plugin`, *tags* ou *includes*. A CI roda
+  `mvn -pl <módulo> -am verify` (`.github/workflows/ci.yml:74`, `:127` e `:132`), ou `test` na
+  `email-lambda` (`:142`). O `jacoco-check` do `app` (`app/pom.xml:362-378`, 80% de linhas) mede
+  tudo junto.
+- **Critério:** constitution, "Categorias de teste" e "CI e cobertura de testes"; requisito 4 da
+  `spec.md`. A escala do `plan.md` dá esse caso como exemplo do que trava a 05-071.
+- **Descrição:** a CI em dois níveis da 05-071 precisa rodar a unidade sozinha, rápida e sem
+  infraestrutura. Hoje não dá: a unidade só roda com o ambiente de pé, junto com o resto.
+- **Proposta:**
+  - surefire só com `*Test`, e failsafe com `*IT`, depois de TST-001;
+  - JaCoCo com `prepare-agent` e `prepare-agent-integration`, e `merge` dos dois arquivos antes do
+    `check`.
+
+  A alternativa é `@Tag("integration")`, que não depende do nome. Mas cada classe nova precisaria
+  lembrar da anotação, e uma esquecida cai no nível rápido e falha sem infraestrutura.
+- **Evidência:** confirmado.
+- **Severidade / Esforço:** alta (trava a 05-071) / M.
+- **Muda comportamento?** Não.
+- **Decisão proposta:** fazer, antes da 05-071. Pode ser a primeira tarefa dela, se a Leila
+  preferir.
+
+#### TST-003: nenhuma regra confere nome e categoria
+
+- **Local:** os `ArchitectureTest` dos quatro módulos. Hoje eles conferem `Assumptions` e
+  Testcontainers, mas não o nome.
+- **Critério:** requisito 4 da `spec.md`, que pede regra ArchUnit sobre nome ou categoria.
+- **Descrição:** uma regra por módulo:
+  - classe com `@SpringBootTest`, `@DataJpaTest` ou `@QuarkusTest` termina em `IT`;
+  - classe que termina em `Test` não tem nenhuma dessas anotações.
+
+  Os dois testes sem anotação que usam infraestrutura, `DnsMailDomainLookupTest` e
+  `ConfigServerCredentialsTest`, a regra não vê pela anotação. Eles passam a `*IT` no TST-001, e
+  uma regra a mais proíbe, em classe `*Test`, o uso de `SpringApplicationBuilder` e de
+  `DnsMailDomainLookup` com servidor (`localhost`).
+- **Evidência:** confirmado.
+- **Severidade / Esforço:** média / P.
+- **Muda comportamento?** Não.
+- **Decisão proposta:** fazer, depois de TST-001.
+
+#### TST-004: um teste com mock fora do critério, outro em parte
+
+- **Local:** `app/src/test/java/…/user/UserProvisioningServiceTest.java` e
+  `…/competition/CompetitionLinkHandlerTest.java` (`completeRegistersTheNewPlayerAndConfirmsEntry`).
+- **Critério:** constitution, "Critério para mock": nunca "no lugar da integração que precisa ser
+  provada" nem "só para conferir que um método foi chamado, quando existe um efeito observável".
+  A `testing-pyramid` aceita mock de repositório com `verify(save)`. O `plan.md` marcou esse
+  ponto como conflito com a constitution, e aqui vale a constitution.
+- **Descrição:**
+  - **`UserProvisioningServiceTest`:** confere `verify(userRoleRepository).save(any())` e
+    `times(2)`, quando o efeito real são linhas em `user_role`. O
+    `existsAnyWithRoleDelegatesToTheRepository` só prova a delegação.
+  - **`CompetitionLinkHandlerTest`:** os outros testes estão dentro do critério. O teste
+    `complete…` programa à mão o `save` de dois repositórios para provar o cadastro de um
+    jogador, que é uma integração.
+- **Evidência:** confirmado pela leitura.
+- **Severidade / Esforço:** média / P. Os dois são anteriores ao critério, e a constitution
+  manda avaliá-los aqui.
+- **Muda comportamento?** Não.
+- **Decisão proposta:** fazer:
+  - `UserProvisioningServiceTest` vira teste de persistência (`@DataJpaTest`, como o
+    `UserServiceTest`);
+  - o teste `complete…` sai da classe com mock e vai para um teste de persistência ou de
+    integração do handler;
+  - as outras quatro classes ficam como estão.
+
+#### TST-005: o check de given/when/then acusaria 287 métodos antigos
+
+- **Local:**
+  - nenhuma das 72 classes usa os comentários, num total de 287 métodos de teste;
+  - o `GivenWhenThenCheck` do `dev-process` (`checkstyle-checks-v0.1.0`) só isenta classes com
+    `@AnalyzeClasses`;
+  - as regras de arquitetura deste projeto usam `@Test` com `ClassFileImporter`, em 40 métodos.
+- **Critério:** constitution, "Estrutura do teste: given/when/then": "converter os antigos não é
+  obrigação" e "Não se aplica a regras de arquitetura".
+- **Descrição:** ligado na CI sem ajuste (05-071), o check falha em todos os testes antigos,
+  inclusive nas regras de arquitetura que a constitution isenta. Converter os 247 métodos
+  restantes é trabalho grande sem ganho de comportamento.
+- **Evidência:** confirmado: a regra entrou em 2026-12-02 (`523a2de`), e nenhum arquivo de teste
+  mudou desde então.
+- **Severidade / Esforço:** média / P, para o ajuste. A conversão em massa seria G.
+- **Muda comportamento?** Não.
+- **Decisão proposta:** não converter em massa. A 05-071 liga o check com duas coisas:
+  - uma supressão das classes de teste existentes, que sai à medida que cada classe for alterada;
+  - a isenção das regras de arquitetura escritas com `@Test`.
+
+  A segunda pode ser uma mudança no check do `dev-process`, por exemplo isentar também as classes
+  que importam `com.tngtech.archunit`, ou trocar as regras para `@AnalyzeClasses` + `@ArchTest`.
+
+#### TST-006: desvio registrado sem existir
+
+- **Local:** `memory/processo/ambiente-de-teste.md:29-33` ("o `ArchitectureTest` da `email-lambda`
+  é `@QuarkusTest`") e a tabela da 05-066, que é histórica.
+- **Critério:** `code-review-and-quality` (documentação que engana).
+- **Descrição:** o `@QuarkusTest` saiu da classe na spec 05-053 (commit `3bbeceb`, 2026-10-20) e
+  hoje aparece só num javadoc. Daí veio a leitura errada da 05-066.
+- **Evidência:** confirmado com `git log -S`.
+- **Severidade / Esforço:** baixa / P.
+- **Muda comportamento?** Não.
+- **Decisão proposta:** fazer: tirar o item da lista de desvios. A 05-066 fica como está, porque
+  é histórico.
+
+#### TST-007: `AltchaSmokeTest` testa a biblioteca
+
+- **Local:** `app/src/test/java/…/captcha/AltchaSmokeTest.java`. Nenhuma classe de unidade testa o
+  `AltchaCaptchaVerifier`; ele só aparece em `EmailLinkUrlIntegrationTest` e nos *steps*.
+- **Critério:** `code-review-and-quality` (o teste prova o código do projeto?) e `testing-pyramid`.
+- **Descrição:** o teste cria, resolve e confere um desafio ALTCHA usando só a biblioteca. Isso
+  prova a biblioteca, não o verificador do projeto, que tem a própria lógica: segredo, custo e
+  token inválido. O javadoc diz "not yet wired into request_competition_entry.feature", e o
+  captcha já está ligado.
+- **Evidência:** confirmado com `grep`.
+- **Severidade / Esforço:** baixa / P.
+- **Muda comportamento?** Não.
+- **Decisão proposta:** fazer: trocar o *smoke* por um `AltchaCaptchaVerifierTest` de unidade
+  (desafio resolvido aceito, token vazio, segredo errado, desafio expirado). Ele também serve de
+  base para APP-001 e FEA-006.
+
+#### TST-008: sem script para as referências `Classe#método` dos `tests.md`
+
+- **Local:** só existe um `tests.md`, o `specs/05-067-repositorio-de-skills/tests.md`.
+- **Critério:** requisito 4 da `spec.md` (ponto adiado pela 05-066).
+- **Descrição:** sem conferência, uma referência fica errada quando a classe ou o método muda de
+  nome, o que TST-001 vai fazer em massa. Com um arquivo só, o ganho hoje é pequeno.
+- **Evidência:** confirmado.
+- **Severidade / Esforço:** baixa / P.
+- **Muda comportamento?** Não.
+- **Decisão proposta:** adiar para a 05-071, como um passo da CI, quando houver mais `tests.md`.

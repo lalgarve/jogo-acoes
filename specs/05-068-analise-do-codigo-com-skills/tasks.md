@@ -12,8 +12,8 @@ spec não tem código testável, então não há `tests.md` nem task de conferê
 | ~~T002~~ | ~~Análise do `app`~~ | T001 | [P] | — |
 | ~~T003~~ | ~~Análise do `email-service` e da `email-lambda`~~ | T001 | [P] | — |
 | ~~T004~~ | ~~Análise do `config-server` e do `config-repo/`~~ | T001 | [P] | — |
-| T005 | Análise dos `.feature` do `app`, do `email-service` e do `blackbox-tests/` (skill `gherkin`) | T001 | [P] | — |
-| T005a | Recontar as classes de teste; análise detalhada, classe por classe, no `analise-testes.md`, e dos pontos adiados pela 05-066 (requisito 4 da `spec.md`) | T001 | [P] | — |
+| ~~T005~~ | ~~Análise dos `.feature` do `app`, do `email-service` e do `blackbox-tests/` (skill `gherkin`)~~ | T001 | [P] | — |
+| ~~T005a~~ | ~~Recontar as classes de teste; análise detalhada, classe por classe, no `analise-testes.md`, e dos pontos adiados pela 05-066 (requisito 4 da `spec.md`)~~ | T001 | [P] | — |
 | T006 | Consolidar `analise.md` e levar as decisões propostas à Leila; depois da confirmação, abrir uma Issue por achado "adiar" (com pedido explícito) | T002–T005a | | — |
 
 ## Registro
@@ -64,4 +64,22 @@ spec não tem código testável, então não há `tests.md` nem task de conferê
     requisições). CFG-006 ficou sem essa conferência, e o achado diz isso.
   - Nada foi executado. CFG-003 está marcado "suspeito": depende de como staging e produção vão
     ser montados.
+  - As decisões são propostas; a confirmação fica para a T006.
+- 2026-12-16, T005: análise dos 16 `.feature`, com os achados FEA-001 a FEA-006 no `analise.md`.
+  - Critério: a skill `gherkin` do `dev-process` `1a1ae09` e a constitution, "Idioma".
+  - Método: uma varredura com script (should, mecânica de tela ou HTTP, ordem das fases,
+    tamanho, comentários, história), depois leitura de cada arquivo.
+  - Não viraram achado: os domínios `.test` (RFC 2606) e o vocabulário técnico do
+    `email-service`, que a skill aceita para um serviço que só existe como API.
+- 2026-12-16, T005a: recontagem e análise dos testes.
+  - **Contagem:** 141 arquivos, contra 139 na 05-066: 72 classes com teste, 2 suítes Cucumber,
+    22 classes de *steps* e 45 de apoio, num total de 287 métodos de teste. A tabela classe por
+    classe está no `analise-testes.md`, e os achados TST-001 a TST-008 estão no `analise.md`.
+  - **Erro corrigido no levantamento:** a primeira versão do script lia anotações dentro de
+    javadoc. Corrigido para contar só anotação no começo da linha.
+  - **Desvio que não existia:** o "`ArchitectureTest` da `email-lambda` como `@QuarkusTest`" já
+    não existia desde a 05-053 (TST-006).
+  - **Check de Checkstyle:** o `GivenWhenThenCheck` do `dev-process` foi lido para avaliar o
+    impacto na 05-071 (TST-005).
+  - Nada foi executado: as categorias saíram da leitura do código, não de uma execução.
   - As decisões são propostas; a confirmação fica para a T006.
