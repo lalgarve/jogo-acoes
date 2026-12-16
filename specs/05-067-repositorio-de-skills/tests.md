@@ -87,6 +87,7 @@ mensagem por problema; o check registra uma violação do Checkstyle.
 - **Quais testes do `jogo-acoes` o check alcança** (só os escritos depois da spec 05-066): é
   configuração do `jogo-acoes`, feita na spec 05-071, não comportamento do check.
 - **A publicação no Maven Central**: é um passo de release, conferido na T007 baixando o artefato
-  publicado num build limpo, não um teste automatizado.
+  publicado num build limpo, não um teste automatizado. Conferido em 2026-12-16 com a versão
+  `0.1.0`: resultado no `Registro` do `tasks.md`.
 - **Comentário de bloco (`/* given */`)**: o check reconhece só comentário de linha. Um bloco não
   conta como marcador e cai em E8 ou E9; não ganha teste próprio.

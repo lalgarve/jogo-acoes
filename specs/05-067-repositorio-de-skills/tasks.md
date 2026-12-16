@@ -18,7 +18,7 @@ código do check).
 | ~~T004~~ | ~~Mover a constitution agnóstica (saída da spec 05-065)~~ | T003, 05-065 | | #221 |
 | ~~T005~~ | ~~Skills do processo, uma por commit, pt + en~~ | T002, T003, 05-065 | | #221 |
 | ~~T006~~ | ~~`tests.md` desta spec (template `templates/tests-template.md`, spec 05-066): o check de given/when/then (requisito 5) e a checagem de pares pt/en da CI (requisito 4), com os caminhos de erro~~ | T001 | [P] | #221 |
-| T007 | Check de Checkstyle: testes do `tests.md` com arquivos de exemplo (vermelho), depois o check; publicação no Maven Central | T003, T006 | | #221 |
+| ~~T007~~ | ~~Check de Checkstyle: testes do `tests.md` com arquivos de exemplo (vermelho), depois o check; publicação no Maven Central~~ | T003, T006 | | #221 |
 | ~~T008~~ | ~~Fase vermelha de código novo (requisito 8): frase na seção "Fase vermelha" da constitution agnóstica e detalhe na skill `red-phase` (pt + en); no `jogo-acoes`, já feito em 2026-12-04~~ | T004, T005 | | #221 |
 | ~~T009~~ | ~~Skill `gherkin` (pt + en), adaptada do guia da AutomationPanda (`gherkin-guidelines.md`, MIT) como na análise da T002: as regras do guia, com o nome de arquivo `.feature` seguindo o projeto (`processo/` do projeto); `NOTICE` com a fonte e a licença~~ | T005 |  | #221 |
 
@@ -184,3 +184,21 @@ código do check).
   `pom.xml`). Conferido aqui com uma chave descartável: `mvn -Prelease verify` gera e assina
   os quatro arquivos. CI: <https://github.com/lalgarve/dev-process/actions/runs/49343210507>,
   `success`. A release em si ainda não rodou.
+- 2026-12-16, T007 (fim):
+  - O `main` do `dev-process` ficava em `-SNAPSHOT` e só muda por PR, então cada release exigiria
+    uma PR de versão. Com a Leila, o `release.yml` passou a tirar a versão da tag (commit
+    `acb3973`, [PR #2](https://github.com/lalgarve/dev-process/pull/2); a primeira foi a
+    [PR #1](https://github.com/lalgarve/dev-process/pull/1), com todo o conteúdo da spec).
+  - Tag `checkstyle-checks-v0.1.0` no `main` (`1a1ae09`), criada pela Leila: o proxy da sessão
+    não deixa enviar tag. Primeira execução: falhou com "429 Too Many Requests" do Maven Central
+    ao baixar o `versions-maven-plugin`, antes de assinar ou enviar qualquer coisa. Segunda
+    tentativa: <https://github.com/lalgarve/dev-process/actions/runs/49720971357>, `success`;
+    deployment `4405e114-bb61-44df-a38f-7ca2a07d6a2a` validado e publicado à mão pela Leila no
+    portal.
+  - Conferência manual (`tests.md`, "O que não será testado"): projeto de exemplo igual ao
+    `src/it/uses-check`, com repositório Maven local vazio e
+    `dev.leilaalgarve.devprocess:checkstyle-checks:0.1.0`. O `checkstyle:check` baixou o pom e o
+    jar de `repo.maven.apache.org` e apontou `SampleTest.java:8:5: Test method 'sendsTheEmail'
+    has no '// when' comment: mark the action under test. [GivenWhenThen]`. O `.asc` do jar,
+    verificado com a chave pública do `keyserver.ubuntu.com`: "Good signature from \"Leila Otto
+    Algarve (Maven Central)\"", impressão digital `9AE59A4D54FF929FC2C76856BE22E551A3AAF6C8`.
