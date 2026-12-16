@@ -923,3 +923,154 @@ num commit só da 05-069, ou na mesma spec própria, para os dois serviços fica
 - **Severidade / Esforço:** baixa / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer.
+
+## `config-server` e `config-repo/` (T004)
+
+Escopo:
+- **`config-server`:** as duas classes, o `application.yml`, o `pom.xml` e o
+  `config-server/Dockerfile`.
+- **`config-repo/`:** os seis arquivos, lidos por inteiro.
+- **Arquivos dos serviços lidos junto:** o `application.yml` do `app` e o do `email-service`,
+  porque é ali que estão o perfil padrão e o Swagger de que dependem os achados.
+
+**Já registrado em outro achado, só com referência aqui:**
+- APP-004: o `jogo-acoes-staging.yml` herda DEBUG;
+- APP-005: segredo do ALTCHA;
+- EMS-005: padrão do Swagger no filtro do `email-service`;
+- EMS-009: cron sem fuso, configurado no `config-repo`.
+
+Os valores de teste versionados de propósito (senhas, chave de API e *pepper* do ambiente
+`docker`) não geram achado. Cada um tem comentário dizendo que só vale no docker, como decidiram as
+specs 05-030 e 05-042.
+
+### Resumo
+
+| ID | Achado | Severidade | Esforço | Muda comportamento? | Decisão proposta |
+|---|---|---|---|---|---|
+| CFG-001 | Perfil padrão `docker` no `app` e no `email-service`: sem perfil, sobem com a configuração de teste | média | M | sim | fazer (spec própria) |
+| CFG-002 | Swagger UI e contrato do `app` abertos em staging e produção | baixa | P | sim | fazer |
+| CFG-003 | Cookie de sessão sem `Secure` garantido atrás de um proxy com TLS | média | P | sim | fazer |
+| CFG-004 | Staging e produção são cópias, e já divergiram | baixa | P | não | não fazer |
+| CFG-005 | `config-server` com uma credencial só para todos os clientes, e transporte não definido | baixa | M | não | adiar |
+| CFG-006 | Spring Cloud 2025.1, feito para o Boot 4.0, usado com o Boot 4.1 | baixa | P | não | adiar (05-071) |
+| CFG-007 | Imagem do `config-server` roda como root, sem digest | média | P | não | fazer (com APP-016) |
+
+### Achados
+
+#### CFG-001: perfil padrão `docker` no `app` e no `email-service`
+
+- **Local:** `app/src/main/resources/application.yml:27-28` e
+  `email-service/src/main/resources/application.yml:25-26` (`spring.profiles.default: docker`).
+  O que o perfil traz:
+  - `config-repo/email-service-docker.yml:38`: o *pepper* de teste;
+  - `:13-14` e `jogo-acoes-docker.yml:12-13`: o Flyway ligado, com o papel de administrador;
+  - `jogo-acoes-docker.yml:27`: o `ADMIN_EMAIL` do simulador do SES.
+- **Critério:** `configuration-properties`: "Agent adds a default credential - fail fast and
+  inject secrets externally".
+- **Descrição:** se staging ou produção subirem sem `SPRING_PROFILES_ACTIVE`, os dois serviços
+  pedem ao `config-server` a configuração do docker e sobem com ela:
+  - o `email-service` passa a calcular o hash das chaves com o *pepper* público, então toda chave
+    real recebe 401;
+  - os dois tentam rodar o Flyway;
+  - o `app` cria o administrador no endereço do simulador.
+
+  A 05-035 escolheu esse padrão porque "every place this project runs has Docker". O risco é uma
+  variável esquecida, exatamente o caso que a constitution cita em "Código de teste/dev nunca
+  dentro da aplicação".
+- **Evidência:** confirmado pela leitura.
+- **Severidade / Esforço:** média / M. Os scripts, a CI e as suítes Cucumber passam a dizer o
+  perfil.
+- **Muda comportamento?** Sim: sem perfil, o serviço não sobe.
+- **Decisão proposta:** fazer, numa spec própria que reveja a decisão da 05-035.
+
+#### CFG-002: Swagger UI e contrato do `app` abertos em staging e produção
+
+- **Local:** `app/…/common/SwaggerUiSecurityConfigContributor.java:22` (`permitAll`) e
+  `app/src/main/resources/application.yml:94-96`. Nenhum `jogo-acoes-{staging,production}.yml`
+  desliga o springdoc. O `email-service-production.yml:46-49` desliga.
+- **Critério:** `security-and-hardening` (superfície mínima) e a decisão da 05-049 para o
+  `email-service`: "Fora do ambiente de teste, nem a tela nem o contrato ficam abertos".
+- **Descrição:** os dois serviços têm a mesma tela, mas regras diferentes. O contrato do `app` já
+  é público no repositório, então o que fica aberto a mais é a biblioteca do Swagger UI em
+  produção.
+- **Evidência:** confirmado.
+- **Severidade / Esforço:** baixa / P.
+- **Muda comportamento?** Sim: a tela some em staging e produção.
+- **Decisão proposta:** fazer, como no `email-service`: springdoc desligado no `config-repo`, e o
+  `permitAll` condicionado à propriedade.
+
+#### CFG-003: cookie de sessão sem `Secure` garantido atrás de um proxy com TLS
+
+- **Local:** `app/src/main/resources/application.yml:36-38` (Spring Session JDBC). Nenhum arquivo
+  define `server.forward-headers-strategy` ou `server.servlet.session.cookie.secure`.
+- **Critério:** `spring-security-review` e `security-and-hardening` (cookie de sessão com
+  `Secure`, `HttpOnly` e `SameSite`).
+- **Descrição:** o `DefaultCookieSerializer` do Spring Session só marca o cookie `SESSION` como
+  `Secure` quando a requisição chega como HTTPS. Em produção, o endereço esperado é `https://`
+  (`jogo-acoes-production.yml`, `links.base-url`). Se o TLS terminar num proxy na frente do `app`,
+  o que é comum, o `app` vê HTTP e manda o cookie sem `Secure`. Completa a verificação manual
+  proposta em APP-017.
+- **Evidência:** suspeito. Depende de como staging e produção vão ser montados, o que ainda não
+  existe.
+- **Severidade / Esforço:** média / P.
+- **Muda comportamento?** Sim: o atributo do cookie.
+- **Decisão proposta:** fazer: `server.servlet.session.cookie.secure: true` e
+  `server.forward-headers-strategy: framework` nos dois perfis de fora do docker.
+
+#### CFG-004: staging e produção são cópias, e já divergiram
+
+- **Local:** `config-repo/jogo-acoes-staging.yml` × `jogo-acoes-production.yml` e
+  `email-service-staging.yml` × `email-service-production.yml`.
+- **Critério:** `code-simplification` (duplicação).
+- **Descrição:** cada par repete quase tudo, comentários inclusive. A divergência já aconteceu: o
+  `email-service-staging.yml:30` volta o log para INFO, e o `jogo-acoes-staging.yml` não volta
+  (APP-004).
+- **Evidência:** confirmado.
+- **Severidade / Esforço:** baixa / P.
+- **Muda comportamento?** Não.
+- **Decisão proposta:** não fazer. Um arquivo comum aos dois perfis também valeria para o docker,
+  porque o backend nativo não tem herança entre perfis, e a saída daria mais trabalho que a cópia.
+  APP-004 corrige a divergência visível. Reavaliar quando staging existir.
+
+#### CFG-005: `config-server` com uma credencial só para todos os clientes
+
+- **Local:** `config-server/src/main/java/…/SecurityConfig.java` (um usuário, o do Spring Boot) e
+  `config-server/src/main/resources/application.yml:20-23`. O padrão `CONFIG_SERVER_URL` dos
+  clientes é `http://localhost:8888`.
+- **Critério:** `security-and-hardening` (menor privilégio, e credencial só sobre TLS).
+- **Descrição:** o `app` e o `email-service` usam o mesmo usuário e a mesma senha, então cada
+  serviço lê a configuração do outro. Nada define se, fora do docker, o HTTP Basic vai passar por
+  TLS. Os arquivos não têm segredo (os *placeholders* saem sem resolver), o que limita o dano.
+- **Evidência:** confirmado pela leitura.
+- **Severidade / Esforço:** baixa / M.
+- **Muda comportamento?** Não.
+- **Decisão proposta:** adiar, com Issue, para quando staging for montado. A mesma Issue pode
+  levar CFG-003 e CFG-001, se a Leila preferir uma lista única de pendências de deploy.
+
+#### CFG-006: Spring Cloud 2025.1, feito para o Boot 4.0, usado com o Boot 4.1
+
+- **Local:** `spring-cloud.version` 2025.1.3 em `app/pom.xml:29`, `email-service/pom.xml:31` e
+  `config-server/pom.xml:28`. O próprio comentário do `config-server` diz: "2025.1 targets
+  Spring Boot 4.0.x, and no train targets 4.1 yet".
+- **Critério:** `multi-module-maven` e `java-supply-chain-security` (combinação de versões
+  suportada).
+- **Descrição:** os três módulos rodam uma combinação de versões que o Spring Cloud não declara
+  como suportada. Hoje funciona, porque a suíte passa. O risco é uma atualização do Boot quebrar o
+  cliente de configuração sem aviso.
+- **Evidência:** a divergência está confirmada pelo comentário do `pom.xml`. Não conferi se já
+  existe um release do Spring Cloud para o Boot 4.1: o Maven Central respondeu 429 (limite de
+  requisições) nesta sessão.
+- **Severidade / Esforço:** baixa / P.
+- **Muda comportamento?** Não.
+- **Decisão proposta:** adiar para a 05-071, junto da atualização automática de dependências, que
+  avisa quando o release sair.
+
+#### CFG-007: imagem do `config-server` roda como root, sem digest
+
+- **Local:** `config-server/Dockerfile:7`, `:20` e `:24`, sem `USER`.
+- **Critério:** `java-supply-chain-security`, como em APP-016 e EMS-014.
+- **Descrição:** é o mesmo padrão das outras duas imagens.
+- **Evidência:** confirmado.
+- **Severidade / Esforço:** média / P.
+- **Muda comportamento?** Não.
+- **Decisão proposta:** fazer, junto com APP-016 e EMS-014. O digest fica para a 05-071.

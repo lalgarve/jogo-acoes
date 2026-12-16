@@ -11,7 +11,7 @@ spec não tem código testável, então não há `tests.md` nem task de conferê
 | ~~T001~~ | ~~Resolver as decisões em aberto da `spec.md` e os critérios por skill no `plan.md`, num commit `decision:`~~ | 05-067 | | — |
 | ~~T002~~ | ~~Análise do `app`~~ | T001 | [P] | — |
 | ~~T003~~ | ~~Análise do `email-service` e da `email-lambda`~~ | T001 | [P] | — |
-| T004 | Análise do `config-server` e do `config-repo/` | T001 | [P] | — |
+| ~~T004~~ | ~~Análise do `config-server` e do `config-repo/`~~ | T001 | [P] | — |
 | T005 | Análise dos `.feature` do `app`, do `email-service` e do `blackbox-tests/` (skill `gherkin`) | T001 | [P] | — |
 | T005a | Recontar as classes de teste; análise detalhada, classe por classe, no `analise-testes.md`, e dos pontos adiados pela 05-066 (requisito 4 da `spec.md`) | T001 | [P] | — |
 | T006 | Consolidar `analise.md` e levar as decisões propostas à Leila; depois da confirmação, abrir uma Issue por achado "adiar" (com pedido explícito) | T002–T005a | | — |
@@ -53,4 +53,15 @@ spec não tem código testável, então não há `tests.md` nem task de conferê
     `app`, que entraram como APP-029. A busca por texto em português no código achou também a
     descrição do `app/pom.xml`, que entrou como APP-030.
   - Nada foi executado. EMS-003, EMS-004 e EMS-008 estão marcados "suspeito" e pedem um teste.
+  - As decisões são propostas; a confirmação fica para a T006.
+- 2026-12-16, T004: análise do `config-server` e do `config-repo/`, com os achados CFG-001 a
+  CFG-007 no `analise.md`. Mesmas versões da T002.
+  - Lido: as duas classes, o `application.yml`, o `pom.xml` e o `Dockerfile` do
+    `config-server`; os seis arquivos do `config-repo/`; e, nos `application.yml` do `app` e do
+    `email-service`, o perfil padrão, a sessão e o Swagger. Também a decisão da 05-049 sobre o
+    Swagger fora do docker.
+  - A consulta ao Maven Central sobre os releases do Spring Cloud recebeu 429 (limite de
+    requisições). CFG-006 ficou sem essa conferência, e o achado diz isso.
+  - Nada foi executado. CFG-003 está marcado "suspeito": depende de como staging e produção vão
+    ser montados.
   - As decisões são propostas; a confirmação fica para a T006.
