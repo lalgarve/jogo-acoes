@@ -25,10 +25,15 @@ configuração, o que repete e como traduz cada resposta.
 | `PUT /templates/{name}` | Sincronização ao subir (primeira tentativa do upsert) | sim | sim |
 | `POST /templates` | Sincronização, quando o `PUT` responde `404` | não (`409` na segunda vez) | não; um `409` vira um novo `PUT` |
 | `POST /templates/{name}/preview` | Pré-visualização | sim (não muda estado) | sim |
-| `POST /emails` | Envio (spec 05-031, a implementar) | não, até a Etapa 4 | **não** |
+| `POST /emails` | Envio (spec 05-031) | sim, com o header `Idempotency-Key` (spec 05-059) | sim, com a mesma chave em todas as tentativas |
 
 "Repetida" quer dizer: até 3 tentativas, 200 ms entre elas, só quando o `email-service` não foi
 alcançado ou respondeu `5xx`.
+
+No `POST /emails`, o `EmailServiceEmailSender` gera uma chave (`UUID`) por e-mail, fora das
+repetições, e o `EmailServiceGateway` manda essa chave e o mesmo corpo em todas as tentativas. Se a
+resposta da primeira tentativa se perder, a seguinte recebe o mesmo `id`, e o e-mail é gravado e
+enviado uma vez só.
 
 ## Sincronização dos templates (upsert)
 

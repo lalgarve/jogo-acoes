@@ -25,6 +25,7 @@ import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPac
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.simpleName;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Structural rules for module boundaries (spec 05-006). More rules can join this class as the
@@ -37,6 +38,7 @@ class ArchitectureTest {
     private static final String CONFIG_SERVER_PACKAGE = BASE_PACKAGE + ".configserver..";
     private static final String EMAIL_CLIENT_API_PACKAGE = BASE_PACKAGE + ".email.client.api..";
     private static final String JUNIT_ASSUMPTIONS = "org.junit.jupiter.api.Assumptions";
+    private static final String TESTCONTAINERS_PACKAGE = "org.testcontainers..";
 
     @Test
     void everyModuleWithARestControllerHasASecurityConfigContributor() {
@@ -161,6 +163,43 @@ class ArchitectureTest {
     }
 
     /**
+     * Spec 05-061: no cycle between modules. Each module is a node, each reference from one module
+     * to another an edge; every cycle found is listed with one example reference per edge.
+     */
+    @Test
+    void modulesHaveNoDependencyCycles() {
+        ModuleDependencyGraph graph = ModuleDependencyGraph.of(productionClasses(), BASE_PACKAGE);
+
+        List<List<String>> cycles = graph.cycles();
+
+        assertThat(cycles).as("dependency cycles between modules:%s", graph.describe(cycles)).isEmpty();
+    }
+
+    /** Spec 05-063: only repositories access the database. */
+    @Test
+    void onlyRepositoriesUseDatabaseApis() {
+        LayerRules.onlyRepositoriesUseDatabaseApis().check(productionClasses());
+    }
+
+    /** Spec 05-063: a controller calls services, never a repository. */
+    @Test
+    void controllersDoNotUseRepositories() {
+        LayerRules.controllersDoNotUseRepositories().check(productionClasses());
+    }
+
+    /** Spec 05-063: no production class depends on a controller; only Spring calls them. */
+    @Test
+    void nothingDependsOnControllers() {
+        LayerRules.nothingDependsOnControllers().check(productionClasses());
+    }
+
+    /** Spec 05-063: a repository depends on no service or controller. */
+    @Test
+    void repositoriesDoNotDependOnServicesOrControllers() {
+        LayerRules.repositoriesDoNotDependOnServicesOrControllers().check(productionClasses());
+    }
+
+    /**
      * Spec 05-035: missing infrastructure is an error, never a skip (constitution, "Testes exigem
      * a infraestrutura de pé"), so no test decides at runtime whether to run. Named by string,
      * not by class literal: a class literal would make this test depend on Assumptions itself.
@@ -168,6 +207,16 @@ class ArchitectureTest {
     @Test
     void noTestSkipsItselfWithAssumptions() {
         noClasses().should().dependOnClassesThat().haveFullyQualifiedName(JUNIT_ASSUMPTIONS)
+                .check(testClasses());
+    }
+
+    /**
+     * Spec 05-053: no test starts a container -- everything a test uses is brought up before,
+     * outside Maven (constitution, "Testes exigem a infraestrutura de pé").
+     */
+    @Test
+    void noTestStartsContainersWithTestcontainers() {
+        noClasses().should().dependOnClassesThat().resideInAPackage(TESTCONTAINERS_PACKAGE)
                 .check(testClasses());
     }
 

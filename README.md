@@ -32,8 +32,9 @@ jogador.
   [`docs/diagrams/sequencia.md`](docs/diagrams/sequencia.md).
 - **Integração contínua** (`.github/workflows/ci.yml`): suítes de testes do `app` (com piso de
   cobertura de linha, JaCoCo, 80%), do `email-service` e do `email-lambda` rodando a cada
-  *pull request* contra infraestrutura real (Postgres, SQS e SES no LocalStack) via Docker, não
-  contra simulação em memória.
+  *pull request* para `master` ou `development` (e a cada push nesses branches) contra
+  infraestrutura real (Postgres, SQS e SES no LocalStack) via Docker, não contra simulação em
+  memória.
 
 ## Arquitetura planejada
 
@@ -112,8 +113,11 @@ depende do código Java do outro, regra verificada pelo `ArchitectureTest` de ca
 ## Como rodar os testes
 
 Os testes rodam contra a infraestrutura real do Docker Compose, que precisa estar de pé antes
-(`memory/constitution.md`, "Testes exigem a infraestrutura de pé"). É a mesma ordem da CI
-(`.github/workflows/ci.yml`):
+(`memory/constitution.md`, "Testes exigem a infraestrutura de pé"). São duas etapas, na mesma
+ordem da CI (`.github/workflows/ci.yml`). Cada suíte roda sem nenhuma variável de ambiente,
+porque `docker` é o perfil padrão (spec 05-035).
+
+**1. Suíte do `app`**, que chama o `email-service` de verdade, por isso com ele no ar:
 
 ```bash
 docker compose up -d --wait db db-email-service localstack dns
@@ -121,27 +125,30 @@ docker compose up -d --wait config-server
 ./scripts/test-api-key.sh restore
 docker compose up -d --wait email-service
 ./scripts/test-api-key.sh restore
+mvn -pl app -am verify
 ```
 
 O `restore` roda duas vezes porque a segunda define o remetente do cliente `jogo-acoes`, numa
 tabela que só existe depois que o `email-service` sobe (ver "Envio de e-mail pelo Serviço de
-E-mail" abaixo). O `email-service` também precisa da biblioteca de API-KEY no `~/.m2`
-(`./scripts/install-api-key-lib.sh`, uma vez).
+E-mail" abaixo).
 
-Depois, cada suíte roda sem nenhuma variável de ambiente, porque `docker` é o perfil padrão
-(spec 05-035):
-
-```bash
-mvn -pl app -am verify
-```
+**2. Suítes do `email-service` e da `email-lambda`**, com tudo derrubado e levantado de novo,
+**sem** o container do `email-service`:
 
 ```bash
+docker compose down -v
+docker compose up -d --wait db-email-service localstack dns config-server
+./scripts/test-api-key.sh restore
 mvn -pl email-service -am verify
-```
-
-```bash
 mvn -pl email-lambda -am verify
 ```
+
+O container do `email-service` não pode estar no ar durante a suíte dele: o publicador em segundo
+plano do serviço rodando lê o mesmo banco e publica na fila dele os envios que os testes criam,
+e os testes falham (spec 05-046, T020). O `email-service` também precisa da biblioteca de
+API-KEY no `~/.m2` (`./scripts/install-api-key-lib.sh`, uma vez).
+
+O `config-server` roda em qualquer das duas etapas, ou sem nada de pé:
 
 ```bash
 mvn -pl config-server -am verify
@@ -153,8 +160,9 @@ leitura real dele (`ConfigServerClientIntegrationTest` nos dois, e o teste do pe
 `production` no `app`) precisam do `config-server` de pé. O `config-server` testa os arquivos
 reais de `config-repo/` e não precisa de infraestrutura.
 
-O `email-lambda` não usa o Compose: o Quarkus sobe o próprio LocalStack pelo Dev Services, e só
-precisa do Docker.
+O `email-lambda` usa o LocalStack do Compose, em `localhost:4566`, com fila de erros, remetentes e
+templates próprios. Nenhum teste sobe container: o Dev Services do Quarkus está desligado (spec
+05-053).
 
 **Se a infraestrutura não estiver de pé, os testes que dependem dela falham** com erro de
 conexão. Nenhum teste se pula por falta dela, e uma regra ArchUnit em cada módulo impede que um
@@ -202,6 +210,57 @@ Para rodar localmente com Postgres real:
 docker compose up
 ```
 
+### Subir o ambiente inteiro com `scripts/docker-up.sh`
+
+`docker compose up` sozinho não deixa o ambiente pronto: a chave de API de teste precisa ser
+restaurada antes do `email-service` e de novo depois dele (senão o `email-service` responde 401
+e o `app` não sobe). O script `scripts/docker-up.sh` (spec
+[05-050](specs/05-050-perfil-localstack-pro/spec.md)) faz essa sequência na ordem certa, com as
+opções lidas de um arquivo de configuração:
+
+```
+./scripts/docker-up.sh           # sobe tudo
+./scripts/docker-up.sh --reset   # docker compose down -v antes: bancos vazios
+```
+
+Sem configurar nada, ele usa o modelo versionado `docker-up.conf.example`: overlay `blackbox`,
+LocalStack Community (sem token), rebuild das imagens e as ferramentas web (Adminer,
+`ses-viewer`, `log-viewer`). Para mudar alguma opção, copie o modelo para o arquivo local, que
+não é versionado (`.gitignore`), e edite a cópia:
+
+```
+cp docker-up.conf.example docker-up.conf
+```
+
+| Chave | Padrão do modelo | O que faz |
+|---|---|---|
+| `BLACKBOX` | `true` | Empilha `docker-compose.blackbox.yml` (captcha aceito, administrador semeado, JaCoCo) |
+| `LOCALSTACK_PRO` | `false` | Usa o LocalStack Pro (`docker-compose.localstack-pro.yml`) no lugar do Community |
+| `LOCALSTACK_AUTH_TOKEN` | vazio | Token da licença do LocalStack, só com `LOCALSTACK_PRO=true`; vazio, vale o `LOCALSTACK_AUTH_TOKEN` exportado no shell |
+| `BUILD` | `true` | `--build`: reconstrói as imagens a partir do checkout |
+| `TOOLS` | `true` | Sobe também `adminer`, `ses-viewer` e `log-viewer` |
+
+No fim, o script mostra o `export COMPOSE_FILE=...` com os mesmos arquivos, para os outros
+comandos `docker compose` (`logs`, `exec`, `down`) no mesmo shell.
+
+#### LocalStack Pro (opcional)
+
+O `docker-compose.yml` usa o LocalStack Community (`localstack/localstack:4`), que sobe sem
+conta nem token: quem não tem licença roda tudo normalmente, e o CI também. Quem tem licença
+pode usar o LocalStack Pro (`localstack/localstack-pro:4`, mesma versão) com
+`LOCALSTACK_PRO=true` e o token em `docker-up.conf` (o token vem do
+[painel do LocalStack](https://app.localstack.cloud); nunca no `docker-up.conf.example`).
+
+Sem o script, o overlay também funciona direto, com o token exportado:
+
+```
+export LOCALSTACK_AUTH_TOKEN=<seu token>
+docker compose -f docker-compose.yml -f docker-compose.localstack-pro.yml up
+```
+
+Sem token, o Compose recusa o comando com esse overlay. Com token inválido, o LocalStack Pro para
+na subida (`License activation failed!` no log dele); o `docker-up.sh` mostra essas linhas.
+
 **Ao atualizar de uma versão anterior à spec 05-032**, recrie os volumes uma vez:
 
 ```
@@ -214,6 +273,32 @@ num volume novo. Num volume antigo as tabelas continuam no `public` e o Flyway r
 schema novo, deixando as antigas órfãs. O sistema está em pré-produção, então não há dado a
 preservar (a chave de API de teste se restaura com `./scripts/test-api-key.sh restore`).
 
+### Numa sessão do Claude Code na nuvem
+
+Numa sessão de nuvem da Claude, nem o `docker compose up` nem o `docker-up.sh` funcionam: a sessão
+só sai para a internet por um proxy em `127.0.0.1`, que os containers da rede do Compose não
+alcançam (o Maven dos `Dockerfile`s não baixa dependências e o LocalStack Pro não ativa a licença).
+Lá, o ambiente sobe com outros scripts (spec 05-052):
+
+```
+./scripts/cloud-up.sh               # compila no host e sobe tudo do zero, com LocalStack Pro
+./scripts/cloud-up.sh --no-build    # sobe de novo com os artefatos já compilados
+./scripts/cloud-blackbox-tests.sh   # roda a suíte blackbox-tests/ (behave e pytest)
+./scripts/cloud-down.sh             # derruba tudo, com os volumes
+```
+
+O `cloud-up.sh` compila no host, sobe `db`, `db-email-service` e `dns` pelo `docker-compose.yml`, o
+LocalStack Pro num container com a rede do host e `config-server`, `email-service` e `app` (perfis
+`docker,blackbox`) com `java -jar`, nos mesmos endereços da tabela abaixo. Precisa do
+`LOCALSTACK_AUTH_TOKEN` nas variáveis do ambiente de nuvem; sem ele, para com erro (não troca para
+o LocalStack Community). Logs e PIDs ficam em `/tmp/jogo-acoes-cloud` (ou em
+`JOGO_ACOES_CLOUD_DIR`). Toda subida começa do zero, porque um LocalStack novo ao lado de um banco
+do `email-service` já preenchido fica sem os templates no SES. Fora da nuvem, o script recusa
+rodar e indica o `docker-up.sh`.
+
+As variáveis dos serviços ficam copiadas no `cloud-up.sh`: ao mudar uma variável de `app`,
+`email-service`, `config-server` ou `localstack` nos `docker-compose*.yml`, mude lá também.
+
 ## Endereços dos serviços
 
 Com `docker compose up` (e o overlay `blackbox`, quando indicado), cada serviço fica publicado
@@ -223,7 +308,8 @@ no host em:
 |---|---|---|
 | `app` (API) | `http://localhost:8080/api` | Contrato em `docs/openapi.yaml` |
 | Swagger UI do `app` | `http://localhost:8080/api/swagger-ui/index.html` | O pedido de login só passa sem captcha com o overlay `blackbox` |
-| `email-service` (API) | `http://localhost:8082/api` | Exige API-Key; sem Swagger UI (exemplos em "Envio de e-mail pelo Serviço de E-mail") |
+| Swagger UI do `email-service` | `http://localhost:8082/api/swagger-ui.html` | Só no `docker` (spec 05-049). A tela abre sem chave; as chamadas pedem a `X-API-Key` no botão **Authorize** |
+| `email-service` (API) | `http://localhost:8082/api` | Exige API-Key (exemplos em "Envio de e-mail pelo Serviço de E-mail") |
 | `config-server` | `http://localhost:8888/{aplicação}/{perfil}` | Ex.: `/jogo-acoes/docker`; HTTP Basic `config` / `config-docker-not-a-secret` |
 | `ses-viewer` | `http://localhost:3005` | E-mails enviados pelo SES do LocalStack |
 | LocalStack | `http://localhost:4566` | SES em JSON: `GET /_aws/ses` |
@@ -377,6 +463,20 @@ existe e é mais novo que o `pom.xml` da raiz, o `email-lambda/pom.xml` e tudo e
 `email-lambda/src/`, ele sai na hora sem buildar. Pra forçar o rebuild, apague
 `email-lambda/dist/`.
 
+O `localstack` só fica `healthy` (e o `docker compose up --wait` só termina) quando os três
+scripts de inicialização (`docker/localstack/init/`) terminam sem erro, com a função
+`EmailLambda` em `Active` e o *event source mapping* em `Enabled` (spec 05-055). Se algum falha,
+o container fica `unhealthy` e o motivo está em `docker compose logs localstack`. Para ver o
+estado de cada parte:
+
+```
+./scripts/check-localstack.sh
+```
+
+O CI roda o mesmo script depois de cada subida do LocalStack. Com o LocalStack do
+`cloud-up.sh`, que não é do Compose: `LOCALSTACK_CONTAINER=jogo-acoes-localstack
+./scripts/check-localstack.sh`.
+
 Pra confirmar que uma mensagem foi processada, direto na fila (deve zerar depois que a função
 processa o que estava pendente):
 
@@ -477,10 +577,13 @@ Contrato completo: [`docs/openapi-email-service.yaml`](docs/openapi-email-servic
 
 Spec [05-031](specs/05-031-servico-email-envio/spec.md): `POST /emails` pede o envio de um
 e-mail a partir de um template já cadastrado pelo próprio cliente. O serviço confere o pedido,
-grava o envio (`email_send`), publica uma mensagem na fila `jogo-acoes-email-commands` e
-responde `202` na hora, com o `id` do envio. Quem envia de fato é a Lambda de e-mail
-(`email-lambda`), com `SendTemplatedEmail` do SES: o SES renderiza o template no envio, e o `id`
-vai junto como *message tag* `correlationId`. O `202` quer dizer "na fila", não "entregue".
+grava o envio (`email_send`) como `PENDING` e responde `202` na hora, com o `id` do envio. Desde a
+spec [05-046](specs/05-046-publicacao-na-fila-em-segundo-plano/spec.md), quem publica na fila
+`jogo-acoes-email-commands` é o próprio `email-service`, em segundo plano: o envio passa a `QUEUED`
+quando é publicado, e uma fila fora do ar só adia a publicação, sem afetar o pedido. Quem envia de
+fato é a Lambda de e-mail (`email-lambda`), com `SendTemplatedEmail` do SES: o SES renderiza o
+template no envio, e o `id` vai junto como *message tag* `correlationId`. O `202` quer dizer
+"aceito e gravado", não "na fila" nem "entregue".
 
 **O remetente é fixo por cliente e definido por operações**, não pela API — o pedido não tem
 campo `from`. Enquanto o cliente não tiver remetente, `POST /emails` responde `409`. O endereço
@@ -503,15 +606,26 @@ Enviar um e-mail a partir do template `welcome` cadastrado acima:
 ```
 curl -X POST http://localhost:8082/api/emails \
   -H "X-API-Key: dak_IpfF8aaAizW6r1rSC59yi6BwMs4ox3GQDPiAWamRucU" \
+  -H "Idempotency-Key: 3f6c2a1e-8d4b-4c7a-9e21-5b0d7f4a6c13" \
   -H "Content-Type: application/json" \
   -d '{"templateName": "welcome", "recipientEmail": "success@simulator.amazonses.com", "templateData": {"name": "Ada"}}'
 ```
 
-Resposta: `202 {"id": "<uuid>", "status": "QUEUED"}`. Template inexistente (ou de outro
-cliente) dá `404`, pedido malformado dá `400`, domínio do destinatário que não recebe e-mail dá
-`422` (ver abaixo) e falha ao publicar na fila dá `503` (nada é enviado nem gravado; pode
-repetir). Repetir o mesmo pedido gera dois e-mails: idempotência fica
-para a Etapa 4.
+Resposta: `202 {"id": "<uuid>", "status": "PENDING"}`. Template inexistente (ou de outro
+cliente) dá `404`, pedido malformado dá `400` e domínio do destinatário que não recebe e-mail dá
+`422` (ver abaixo). A fila fora do ar não muda a resposta: o envio fica `PENDING` até ser
+publicado.
+
+**O header `Idempotency-Key` é obrigatório** (spec
+[05-059](specs/05-059-chave-idempotencia-envio-email/spec.md)): o cliente escolhe uma chave por
+e-mail (um UUID, por exemplo) e manda a mesma em todas as tentativas desse e-mail. Repetir o pedido
+com a mesma chave e o mesmo corpo responde `202` com o mesmo `id`, sem gravar nem enviar outro
+e-mail, mesmo que o remetente, o template ou o domínio mudem no meio. Por isso dá para repetir com
+segurança quando a resposta se perdeu. A mesma chave com outro corpo dá `422`
+(`Idempotency-Key already used with a different request`). Sem o header, ou com ele vazio, em
+branco ou com mais de 255 caracteres, a resposta é `400`. Um pedido recusado não guarda a chave:
+repetido com a mesma chave, ele é avaliado de novo. A chave vale por cliente, então dois clientes
+podem usar a mesma.
 
 A Lambda só aceita mensagens com template.
 

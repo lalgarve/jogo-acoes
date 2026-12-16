@@ -4,7 +4,7 @@ Só necessário quando a feature envolve dados persistentes ou estruturas de dom
 triviais. Escrito antes das entidades de código.
 
 Este projeto já mantém um DER único e cumulativo em
-[`docs/diagrams/der.md`](../../docs/diagrams/der.md) (ver `memory/constitution.md`) — as
+[`docs/diagrams/der.md`](../../docs/diagrams/der.md) (constitution, "Documentação viva por fase/iteração") — as
 novas entidades desta feature entram lá, não como um diagrama paralelo aqui. Este arquivo
 detalha o que o DER geral não cobre em nível de campo/validação.
 
