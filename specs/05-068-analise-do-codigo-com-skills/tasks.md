@@ -9,7 +9,7 @@ spec não tem código testável, então não há `tests.md` nem task de conferê
 | ID | Descrição | Depende de | Paralelizável | Issue |
 |---|---|---|---|---|
 | ~~T001~~ | ~~Resolver as decisões em aberto da `spec.md` e os critérios por skill no `plan.md`, num commit `decision:`~~ | 05-067 | | — |
-| T002 | Análise do `app` | T001 | [P] | — |
+| ~~T002~~ | ~~Análise do `app`~~ | T001 | [P] | — |
 | T003 | Análise do `email-service` e da `email-lambda` | T001 | [P] | — |
 | T004 | Análise do `config-server` e do `config-repo/` | T001 | [P] | — |
 | T005 | Análise dos `.feature` do `app`, do `email-service` e do `blackbox-tests/` (skill `gherkin`) | T001 | [P] | — |
@@ -32,3 +32,15 @@ spec não tem código testável, então não há `tests.md` nem task de conferê
     - `analise.md` nesta pasta, com a tabela de testes à parte em `analise-testes.md`;
     - Issues dos "adiar" abertas na T006.
   - A Leila não quis acrescentar à T001 a aprovação da spec nem a criação da Issue-épico.
+- 2026-12-16, T002: análise do `app`, com os achados APP-001 a APP-028 no `analise.md`.
+  - Versões: `jogo-acoes` em `development` `42344a4`, com os commits da spec por cima;
+    `agent-skills` `e997ac5`; `spring-boot-skills` `b90c3db`; `dev-process` `1a1ae09` (tag
+    `checkstyle-checks-v0.1.0`).
+  - Lido: todo o código de `app/src/main`, os `application*.yml`, as migrations V1 a V9,
+    `app/pom.xml`, o `pom.xml` da raiz, o `Dockerfile` e os `config-repo/jogo-acoes-*.yml`. Dos
+    testes, só os passos que confirmam ou desmentem um achado (APP-003).
+  - O BOM `spring-boot-dependencies` 4.1.0 foi baixado do Maven Central para conferir APP-019:
+    ele gerencia `spring-session` 4.1.0 e não gerencia `spring-retry`.
+  - Nada foi executado contra o ambiente. Os achados marcados "suspeito" (APP-006, APP-007) e o
+    500 de APP-010 pedem um teste para virar "confirmado".
+  - As decisões são propostas; a confirmação fica para a T006.
