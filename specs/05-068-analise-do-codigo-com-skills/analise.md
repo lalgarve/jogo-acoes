@@ -21,7 +21,7 @@ A coluna **Decisão confirmada**, no fim de cada tabela de resumo, marca a revis
 
 A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a decisão mudou.
 
-**Progresso: 0 de 72 achados revisados (faltam 72).**
+**Progresso: 1 de 72 achados revisados (faltam 71).**
 
 ## Versões analisadas
 
@@ -83,7 +83,7 @@ módulos, repositório só no módulo dono e fronteira com o `email-service` e o
 | APP-030 | Descrição do `app/pom.xml` em português | alta | P | não | fazer | — |
 | APP-031 | Nenhum endpoint entrega o desafio do captcha: um cliente real não gera `captchaToken` válido | alta | M | sim | fazer (com APP-001) | — |
 | APP-032 | Segredo do ALTCHA com valor padrão público | alta | P | sim | fazer (antes de APP-001) | — |
-| APP-033 | Um token de captcha resolvido serve para vários pedidos durante 5 minutos | média | P | sim | fazer (com APP-001) | — |
+| APP-033 | Um token de captcha resolvido serve para vários pedidos durante 5 minutos | média | P | sim | fazer (com APP-001) | fazer |
 
 Três achados de segurança da sessão mudam comportamento: APP-003, APP-006 e APP-007. A proposta é
 juntar os três numa spec de correção só, porque tocam o mesmo fluxo (`LinkService.consume` →
@@ -664,7 +664,8 @@ Achado em 2026-12-17, ao estudar APP-001.
 - **Severidade / Esforço:** média / P.
 - **Muda comportamento?** Sim: o segundo uso do mesmo token passa a ser recusado.
 - **Decisão proposta:** fazer, com APP-001: guardar o nonce do desafio até ele expirar
-  (`proposta-captcha.md`, D3).
+  (`proposta-captcha.md`, D3 e seção 4.8).
+- **Decisão confirmada:** fazer (Leila, 2026-12-17, D3).
 
 ## `email-service` e `email-lambda` (T003)
 

@@ -221,7 +221,27 @@ O `AltchaSmokeTest` sai, e entra um `AltchaCaptchaVerifierTest` de unidade, com 
 - desafio assinado com outro segredo é recusado;
 - desafio expirado é recusado;
 - resposta adulterada é recusada;
-- e, se a decisão D3 incluir, token reutilizado é recusado.
+
+O caso "token reutilizado é recusado" depende do banco. Ele fica num teste de integração, na seção 4.8,
+porque um mock do repositório só conferiria a chamada (constitution, "Critério para mock").
+
+### 4.8 Bloqueio de reuso do token (APP-033, D3)
+
+O `verify()` passa a gravar o nonce de cada desafio aceito. Um nonce que já está gravado faz o token ser
+recusado. A chave primária garante que, de dois pedidos simultâneos com o mesmo token, só um passa.
+
+| Arquivo | Mudança |
+|---|---|
+| `app/src/main/resources/db/migration-jogo-acoes/V10__create_captcha_used_challenge.sql` (novo) | Tabela `captcha_used_challenge`: `nonce` (chave primária) e `expires_at` |
+| `app/src/main/java/…/captcha/UsedChallenge.java` e `UsedChallengeRepository.java` (novos) | Entidade e repositório da tabela |
+| `AltchaCaptchaVerifier.java` | Depois de conferir assinatura, validade e resposta: apagar os nonces expirados e gravar o nonce; se a chave já existir, recusar |
+
+Efeito colateral aceito: o token é gasto mesmo quando o pedido falha depois da verificação, por
+exemplo com 422 ou 503, e o cliente pede um desafio novo.
+
+Testes:
+- **integração:** o mesmo token, usado duas vezes, é aceito na primeira e recusado na segunda;
+- **persistência** (`@DataJpaTest`): os nonces expirados são apagados na gravação, e os válidos ficam.
 
 ## 5. Decisões para a Leila
 
@@ -229,7 +249,7 @@ O `AltchaSmokeTest` sai, e entra um `AltchaCaptchaVerifierTest` de unidade, com 
 |---|---|---|
 | D1 | Uma spec só, ou o segredo (4.1) numa spec pequena antes? | O segredo antes: é segurança, é P e não depende do resto. **Resolvida** (Leila, 2026-12-17). |
 | D2 | Nome da rota | `GET /captcha/challenge`. **Resolvida** (Leila, 2026-12-17). |
-| D3 | **Reuso do token.** Hoje um token resolvido vale por 5 minutos e pode ser usado várias vezes: cada uso manda um e-mail. Guardar os desafios já usados até expirarem? | Incluir: uma tabela pequena com o nonce e a validade. O `app` não tem tarefa agendada, então os registros expirados são apagados na própria gravação, sem `@Scheduled` novo. Sem isso, o captcha não limita o envio de e-mails |
+| D3 | **Reuso do token.** Hoje um token resolvido vale por 5 minutos e pode ser usado várias vezes: cada uso manda um e-mail. Guardar os desafios já usados até expirarem? | Incluir: uma tabela pequena com o nonce e a validade. O `app` não tem tarefa agendada, então os registros expirados são apagados na própria gravação, sem `@Scheduled` novo. Sem isso, o captcha não limita o envio de e-mails. **Resolvida** (Leila, 2026-12-17): incluir, como na seção 4.8 |
 | D4 | Custo no ambiente `docker` | 1 000 (~0,2 s em Python). **Resolvida** (Leila, 2026-12-17). |
 | D5 | Os *steps* Cucumber pedem o desafio pelo endpoint? | Sim: assim a aceitação passa pelo mesmo caminho do cliente real. **Resolvida** (Leila, 2026-12-17). |
 | D6 | Manter a interface `CaptchaVerifier`? | Manter. **Resolvida** (Leila, 2026-12-17). |
