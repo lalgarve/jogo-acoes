@@ -4,7 +4,7 @@
 **Issue:** #213
 **Iteração:** iteration-5
 **Depende de:** `api-key-validation` 1.1.1 publicada no Maven Central (spec 014 do repositório
-`lalgarve/api-key`)
+`lalgarve/api-key`). A etapa provisória (T001a, decidida em 2026-12-17) não depende da publicação.
 
 ## Resumo
 
