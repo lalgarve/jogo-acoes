@@ -1546,11 +1546,6 @@ si fica para a spec própria.
   - **Dependência do captcha vazio:** o caderno depende do perfil `blackbox` (seção 3 e
     roteiro 4, `"captchaToken": ""`). Ele quebra quando APP-001 for feito, então precisa mudar
     junto (`proposta-captcha.md`, seção 4.6).
-  - **`api-key` ausente:** o caderno não tem passo nem contorno para a biblioteca `api-key`.
-    O Docker Desktop do WSL apaga o cache do Maven do build a cada 48 h, e aí o build do
-    `email-service` falha sem achar a biblioteca. A correção é a etapa provisória da spec 05-062
-    (T001a, decidida em 2026-12-17): o build baixa a biblioteca de novo quando ela falta. Depois
-    dela, o caderno não precisa de passo, só de uma nota.
   - **Apêndice:** o `apendice-a-caderno-de-testes.md` é a versão resumida que foi para o PDF
     entregue. Pelo `docs/disciplina/CLAUDE.md`, ele muda quando o caderno mudar. A spec decide se
     o apêndice acompanha ou fica como foi entregue.

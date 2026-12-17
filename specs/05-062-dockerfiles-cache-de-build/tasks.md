@@ -12,7 +12,6 @@ Issue: #213 (épico com as tarefas abaixo como checklist, labels `iteration-5` e
 | ID | Descrição | Depende de | Paralelizável | Issue |
 |---|---|---|---|---|
 | T001 | Reproduzir o defeito no `email-service/Dockerfile` atual com o passo 1 da verificação manual abaixo e registrar aqui a saída: o build tem que falhar procurando `api-key-validation:jar:1.1.0` no Maven Central. Também o passo 2 no estado atual, para registrar que hoje uma mudança em `docs/context/` recompila as duas imagens | — | | — |
-| T001a | Etapa provisória, até a T002: no `email-service/Dockerfile`, o `./scripts/install-api-key-lib.sh` passa para o mesmo `RUN` do `mvn package` (`./scripts/install-api-key-lib.sh && mvn -B -pl email-service -am package -DskipTests`), e sai o `RUN` próprio do script. Com o cache do Maven apagado, o build baixa a biblioteca de novo da release do GitHub. Verificar com o passo 1 da verificação manual | T001 | | — |
 | T002 | `api-key-validation` 1.1.1 publicada no Maven Central (spec 014 de `lalgarve/api-key`) e confirmada em `https://repo.maven.apache.org/maven2/dev/leilaalgarve/apikey/api-key-validation/1.1.1/` | — | [P] | — |
 | T003 | `email-service/pom.xml`: `api-key-validation` 1.1.1 e comentário corrigido. Remover `scripts/install-api-key-lib.sh` e as chamadas em `.github/workflows/ci.yml` (step e comentário) e `scripts/cloud-up.sh`; atualizar as duas menções do `README.md` e anotar na spec 05-030 que a decisão de distribuição foi substituída por esta spec | T001, T002 | | — |
 | T004 | `email-service/Dockerfile`: saem o `COPY` e o `RUN` do script e o `RUN` do `dependency:go-offline`; `COPY docs docs` vira `COPY docs/openapi-email-service.yaml docs/openapi-email-service.yaml`. Comentários atualizados: de onde vem a biblioteca e qual arquivo de `docs/` é copiado | T003 | | — |
@@ -51,9 +50,6 @@ Esperado: uma linha com `Downloaded from central:` e `api-key-validation-1.1.1.j
 
 No Dockerfile atual (T001): nenhuma linha `Downloaded from central`, linhas de erro com
 `api-key-validation:jar:1.1.0` e `https://repo.maven.apache.org/maven2`, e `exit=1`.
-
-Com a etapa provisória (T001a), ainda na 1.1.0: nenhuma linha (o script baixa a biblioteca da
-release do GitHub antes do Maven) e `exit=0`.
 
 ### 2. Mudança só em `docs/`
 
