@@ -227,12 +227,12 @@ O `AltchaSmokeTest` sai, e entra um `AltchaCaptchaVerifierTest` de unidade, com 
 
 | # | Pergunta | Proposta da sessão |
 |---|---|---|
-| D1 | Uma spec só, ou o segredo (4.1) numa spec pequena antes? | O segredo antes: é segurança, é P e não depende do resto |
-| D2 | Nome da rota | `GET /captcha/challenge` |
+| D1 | Uma spec só, ou o segredo (4.1) numa spec pequena antes? | O segredo antes: é segurança, é P e não depende do resto. **Resolvida** (Leila, 2026-12-17). |
+| D2 | Nome da rota | `GET /captcha/challenge`. **Resolvida** (Leila, 2026-12-17). |
 | D3 | **Reuso do token.** Hoje um token resolvido vale por 5 minutos e pode ser usado várias vezes: cada uso manda um e-mail. Guardar os desafios já usados até expirarem? | Incluir: uma tabela pequena com o nonce e a validade. O `app` não tem tarefa agendada, então os registros expirados são apagados na própria gravação, sem `@Scheduled` novo. Sem isso, o captcha não limita o envio de e-mails |
-| D4 | Custo no ambiente `docker` | 1 000 (~0,2 s em Python) |
-| D5 | Os *steps* Cucumber pedem o desafio pelo endpoint? | Sim: assim a aceitação passa pelo mesmo caminho do cliente real |
-| D6 | Manter a interface `CaptchaVerifier`? | Manter |
+| D4 | Custo no ambiente `docker` | 1 000 (~0,2 s em Python). **Resolvida** (Leila, 2026-12-17). |
+| D5 | Os *steps* Cucumber pedem o desafio pelo endpoint? | Sim: assim a aceitação passa pelo mesmo caminho do cliente real. **Resolvida** (Leila, 2026-12-17). |
+| D6 | Manter a interface `CaptchaVerifier`? | Manter. **Resolvida** (Leila, 2026-12-17). |
 | ~~D7~~ | ~~Staging e produção já definem `ALTCHA_SECRET` fora do repositório?~~ | **Resolvida** (Leila, 2026-12-17): staging e produção ainda não foram criados. B fica confirmado, como risco do primeiro deploy |
 
 ## 6. Fora desta proposta
