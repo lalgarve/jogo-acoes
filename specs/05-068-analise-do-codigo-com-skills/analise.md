@@ -21,7 +21,7 @@ A coluna **Decisão confirmada**, no fim de cada tabela de resumo, marca a revis
 
 A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a decisão mudou.
 
-**Progresso: 7 de 72 achados revisados (faltam 65).**
+**Progresso: 8 de 73 achados revisados (faltam 65).**
 
 ## Versões analisadas
 
@@ -1367,6 +1367,7 @@ achados e a avaliação dos pontos que a 05-066 deixou para depois (requisito 4 
 | TST-006 | Desvio "`ArchitectureTest` da `email-lambda` é `@QuarkusTest`" registrado sem existir | baixa | P | não | fazer | — |
 | TST-007 | `AltchaSmokeTest` testa a biblioteca, e o verificador real não tem teste de unidade | baixa | P | não | fazer | fazer |
 | TST-008 | Sem script para as referências `Classe#método` dos `tests.md` | baixa | P | não | adiar (05-071) | — |
+| TST-009 | Caderno de testes manuais fora dos padrões e desatualizado | média | M | não | fazer (spec própria) | fazer |
 
 ### Achados
 
@@ -1523,3 +1524,36 @@ achados e a avaliação dos pontos que a 05-066 deixou para depois (requisito 4 
 - **Severidade / Esforço:** baixa / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** adiar para a 05-071, como um passo da CI, quando houver mais `tests.md`.
+
+#### TST-009: caderno de testes manuais fora dos padrões e desatualizado
+
+Registrado em 2026-12-17, a pedido da Leila, ao discutir APP-003. O `docs/disciplina/` estava
+fora do escopo da análise. Este achado só registra o que a revisão precisa cobrir; a revisão em
+si fica para a spec própria.
+
+- **Local:** `docs/disciplina/caderno-de-testes.md` e `docs/disciplina/caderno-de-testes/`
+  (massa de dados, cabeçalhos de dispositivo e scripts).
+- **Critério:** a avaliação da Leila de que o caderno não está totalmente dentro dos padrões, e
+  a constitution, "Verificação manual". A lista completa dos desvios sai da revisão.
+- **Descrição:** pontos verificados nesta sessão:
+  - **Execução antiga:** a última execução completa foi em 2026-10-12, inclusive os logs, os
+    ids e os `SELECT`s. O código mudou depois (specs 05-046 a 05-067).
+  - **Preparação manual:** o ambiente sobe com `docker compose` passo a passo (seção 3). Depois
+    disso, a spec 05-050 criou o `scripts/docker-up.sh` para essa ordem.
+  - **Falha sem destino:** o roteiro 3 registra uma falha no passo 5 (APP-003) que nunca virou
+    Issue nem decisão, e que a Leila não lembra de ter visto. O resultado precisa ser refeito
+    antes de valer como evidência.
+  - **Dependência do captcha vazio:** o caderno depende do perfil `blackbox` (seção 3 e
+    roteiro 4, `"captchaToken": ""`). Ele quebra quando APP-001 for feito, então precisa mudar
+    junto (`proposta-captcha.md`, seção 4.6).
+  - **Apêndice:** o `apendice-a-caderno-de-testes.md` é a versão resumida que foi para o PDF
+    entregue. Pelo `docs/disciplina/CLAUDE.md`, ele muda quando o caderno mudar. A spec decide se
+    o apêndice acompanha ou fica como foi entregue.
+- **Evidência:** confirmado para os pontos acima. Os desvios de padrão que a Leila apontou ainda
+  não estão listados.
+- **Severidade / Esforço:** média (dificulta a verificação manual e já deixou uma falha sem
+  destino) / M.
+- **Muda comportamento?** Não: é documentação e scripts de teste manual.
+- **Decisão proposta:** fazer, numa spec própria de revisão e modificação do caderno, depois de
+  APP-001 ou junto com ele. Na revisão, o roteiro 3 é refeito e o resultado decide o APP-003.
+- **Decisão confirmada:** fazer (Leila, 2026-12-17).

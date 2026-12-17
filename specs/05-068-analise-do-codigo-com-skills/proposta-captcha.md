@@ -207,6 +207,7 @@ Depois da 4.5, nada mais depende do desvio. O perfil `blackbox` só existe para 
 | `scripts/cloud-up.sh:264` | `SPRING_PROFILES_ACTIVE=docker` |
 | `docker-up.conf.example`, `README.md` (seção "Ambiente de testes blackbox", tabela de perfis, linha 310) | Tirar "captcha sempre aceito". A linha 310 hoje fala em "pedido de login", mas o captcha é da entrada pública |
 | `blackbox-tests/README.md:27-28` | Tirar o item do captcha |
+| `docs/disciplina/caderno-de-testes.md` (seção 3 e roteiro 4) | O caderno também depende do captcha vazio e do perfil `blackbox`; muda junto, na revisão do caderno (TST-009) |
 
 Sobre a interface `CaptchaVerifier`: com uma implementação só, ela poderia sair (skill
 `code-simplification`). A proposta é **manter**, porque ela separa o serviço de competição da
