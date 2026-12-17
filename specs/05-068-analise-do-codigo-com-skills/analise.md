@@ -12,6 +12,17 @@ Campos extras, além dos do requisito 3:
 - **Muda comportamento?** A 05-069 só aceita refatoração sem mudança de comportamento. Achado
   "fazer" que muda comportamento vai para uma spec própria (`spec.md` da 05-069, "Cenários").
 
+## Revisão (T006)
+
+A coluna **Decisão confirmada**, no fim de cada tabela de resumo, marca a revisão da Leila:
+
+- **—**: a linha ainda não foi revisada;
+- **fazer**, **adiar** ou **não fazer**: a decisão confirmada.
+
+A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a decisão mudou.
+
+**Progresso: 0 de 69 achados revisados (faltam 69).**
+
 ## Versões analisadas
 
 | O quê | Versão |
@@ -38,38 +49,38 @@ módulos, repositório só no módulo dono e fronteira com o `email-service` e o
 
 ### Resumo
 
-| ID | Achado | Severidade | Esforço | Muda comportamento? | Decisão proposta |
-|---|---|---|---|---|---|
-| APP-001 | `AlwaysPassCaptchaVerifier` e `application-blackbox.yml` no módulo de produção | alta | M | não | fazer |
-| APP-002 | `StubEmailSender` no módulo de produção, e como padrão | alta | M | sim (configuração ausente passa a falhar) | fazer |
-| APP-003 | Limite de dispositivos não encerra a sessão HTTP | alta | P | sim | fazer (spec própria) |
-| APP-004 | Token de login e id de sessão nos logs DEBUG | alta | P | não | fazer |
-| APP-005 | Segredo do ALTCHA com valor padrão versionado | alta | P | sim (sem segredo, não sobe) | fazer |
-| APP-006 | Consumo do link sem trava contra uso simultâneo | média | M | sim | fazer (spec própria) |
-| APP-007 | Login por link não troca o id da sessão | média | P | sim | fazer (spec própria) |
-| APP-008 | Token do link guardado em claro (`link_record`, `sent_email`) | média | M | não | adiar |
-| APP-009 | `POST /login-requests` sem limite de frequência | média | M | sim | adiar |
-| APP-010 | Contrato sem os limites do banco: entrada inválida vira 500 | média | M | sim | fazer (spec própria) |
-| APP-011 | Exceção sem tratamento vira 500 fora do formato `Error` | média | M | sim | fazer (spec própria) |
-| APP-012 | E-mails enviados dentro da transação, em laço | média | G | sim | adiar |
-| APP-013 | Fluxo "link + auditoria + e-mail + status" repetido em quatro lugares | média | M | não | fazer |
-| APP-014 | `competition`, `log` e `email` mapeiam a entidade `User` do módulo `user` | média | G | não | adiar |
-| APP-015 | Gerador do OpenAPI configurado para Boot 3, com nomes que colidem com o domínio | média | M | não | fazer |
-| APP-016 | Imagem roda como root e leva o agente do JaCoCo para todo ambiente | média | M | não | fazer |
-| APP-017 | CSRF desligado, com sessão em cookie | baixa | P | não | não fazer |
-| APP-018 | Flag `registered` sempre verdadeira: ramos mortos | baixa | M | não | fazer |
-| APP-019 | `pom.xml`: versão repetida do BOM e starters fora do padrão do Boot 4 | baixa | P | não | fazer |
-| APP-020 | Configuração espalhada em `@Value`, sem validação | baixa | P | não | fazer |
-| APP-021 | Faltam índices em colunas de busca | baixa | P | não | fazer |
-| APP-022 | Controller lê o `SecurityContextHolder` e decide o fluxo | baixa | P | não | fazer |
-| APP-023 | Relações `@ManyToOne`/`@OneToOne` carregadas sempre (EAGER) | baixa | M | não | adiar |
-| APP-024 | Hora sem `Clock` e `LocalDateTime` sem fuso | baixa | M | não | adiar |
-| APP-025 | Sem SBOM nem auditoria de dependências | baixa | M | não | adiar |
-| APP-026 | Listas sem paginação e filtro feito em memória | baixa | M | sim | não fazer |
-| APP-027 | Papéis semeados por migration (V5) | baixa | P | não | não fazer |
-| APP-028 | Retry feito à mão com `Thread.sleep` no `EmailServiceGateway` | baixa | P | não | não fazer |
-| APP-029 | Métodos de repositório usados só por testes | alta | P | não | fazer |
-| APP-030 | Descrição do `app/pom.xml` em português | alta | P | não | fazer |
+| ID | Achado | Severidade | Esforço | Muda comportamento? | Decisão proposta | Decisão confirmada |
+|---|---|---|---|---|---|---|
+| APP-001 | `AlwaysPassCaptchaVerifier` e `application-blackbox.yml` no módulo de produção | alta | M | não | fazer | — |
+| APP-002 | `StubEmailSender` no módulo de produção, e como padrão | alta | M | sim (configuração ausente passa a falhar) | fazer | — |
+| APP-003 | Limite de dispositivos não encerra a sessão HTTP | alta | P | sim | fazer (spec própria) | — |
+| APP-004 | Token de login e id de sessão nos logs DEBUG | alta | P | não | fazer | — |
+| APP-005 | Segredo do ALTCHA com valor padrão versionado | alta | P | sim (sem segredo, não sobe) | fazer | — |
+| APP-006 | Consumo do link sem trava contra uso simultâneo | média | M | sim | fazer (spec própria) | — |
+| APP-007 | Login por link não troca o id da sessão | média | P | sim | fazer (spec própria) | — |
+| APP-008 | Token do link guardado em claro (`link_record`, `sent_email`) | média | M | não | adiar | — |
+| APP-009 | `POST /login-requests` sem limite de frequência | média | M | sim | adiar | — |
+| APP-010 | Contrato sem os limites do banco: entrada inválida vira 500 | média | M | sim | fazer (spec própria) | — |
+| APP-011 | Exceção sem tratamento vira 500 fora do formato `Error` | média | M | sim | fazer (spec própria) | — |
+| APP-012 | E-mails enviados dentro da transação, em laço | média | G | sim | adiar | — |
+| APP-013 | Fluxo "link + auditoria + e-mail + status" repetido em quatro lugares | média | M | não | fazer | — |
+| APP-014 | `competition`, `log` e `email` mapeiam a entidade `User` do módulo `user` | média | G | não | adiar | — |
+| APP-015 | Gerador do OpenAPI configurado para Boot 3, com nomes que colidem com o domínio | média | M | não | fazer | — |
+| APP-016 | Imagem roda como root e leva o agente do JaCoCo para todo ambiente | média | M | não | fazer | — |
+| APP-017 | CSRF desligado, com sessão em cookie | baixa | P | não | não fazer | — |
+| APP-018 | Flag `registered` sempre verdadeira: ramos mortos | baixa | M | não | fazer | — |
+| APP-019 | `pom.xml`: versão repetida do BOM e starters fora do padrão do Boot 4 | baixa | P | não | fazer | — |
+| APP-020 | Configuração espalhada em `@Value`, sem validação | baixa | P | não | fazer | — |
+| APP-021 | Faltam índices em colunas de busca | baixa | P | não | fazer | — |
+| APP-022 | Controller lê o `SecurityContextHolder` e decide o fluxo | baixa | P | não | fazer | — |
+| APP-023 | Relações `@ManyToOne`/`@OneToOne` carregadas sempre (EAGER) | baixa | M | não | adiar | — |
+| APP-024 | Hora sem `Clock` e `LocalDateTime` sem fuso | baixa | M | não | adiar | — |
+| APP-025 | Sem SBOM nem auditoria de dependências | baixa | M | não | adiar | — |
+| APP-026 | Listas sem paginação e filtro feito em memória | baixa | M | sim | não fazer | — |
+| APP-027 | Papéis semeados por migration (V5) | baixa | P | não | não fazer | — |
+| APP-028 | Retry feito à mão com `Thread.sleep` no `EmailServiceGateway` | baixa | P | não | não fazer | — |
+| APP-029 | Métodos de repositório usados só por testes | alta | P | não | fazer | — |
+| APP-030 | Descrição do `app/pom.xml` em português | alta | P | não | fazer | — |
 
 Três achados de segurança da sessão mudam comportamento: APP-003, APP-006 e APP-007. A proposta é
 juntar os três numa spec de correção só, porque tocam o mesmo fluxo (`LinkService.consume` →
@@ -602,26 +613,26 @@ repositório, e controller sem repositório.
 
 ### Resumo
 
-| ID | Achado | Severidade | Esforço | Muda comportamento? | Decisão proposta |
-|---|---|---|---|---|---|
-| EMS-001 | `ApprovedDomainRepository.deleteAllNotSeeded` existe só para os testes | alta | P | não | fazer |
-| EMS-002 | Migration V4 semeia em todo ambiente um domínio usado pelos testes | média | P | não | fazer |
-| EMS-003 | `POST /emails` consulta DNS dentro da transação e abre uma segunda conexão | média | P | não | fazer |
-| EMS-004 | Importação diária sem coordenação entre instâncias; duas importações simultâneas apagam domínios | média | M | não | adiar |
-| EMS-005 | Permissão por rota libera, por padrão, o que não está na lista | média | P | não (hoje) | fazer |
-| EMS-006 | Sem tratamento para exceção genérica: 500 fora do formato `Error` | média | M | sim | fazer (com APP-011) |
-| EMS-007 | Nome do template no SES pode colidir entre clientes | baixa | P | sim | adiar |
-| EMS-008 | Criação de template confere e depois grava: corrida dá 500 e deixa o SES diferente do banco | baixa | P | sim | fazer (spec própria ou 05-064) |
-| EMS-009 | Agendamento ligado duas vezes, cron sem fuso, uma thread para todas as tarefas | baixa | P | não | fazer |
-| EMS-010 | Download de lista sem proteção contra SSRF | baixa | M | sim | não fazer |
-| EMS-011 | Descrição do `email-service/pom.xml` em português | alta | P | não | fazer |
-| EMS-012 | `pom.xml`: starters fora do padrão do Boot 4 | baixa | P | não | fazer (com APP-019) |
-| EMS-013 | Gerador do OpenAPI configurado para Boot 3, com nomes que colidem com o domínio | média | M | não | fazer (com APP-015) |
-| EMS-014 | Imagem roda como root, com imagens base sem digest | média | P | não | fazer (com APP-016) |
-| EMS-015 | Configuração espalhada em `@Value` | baixa | P | não | fazer (com APP-020) |
-| EMS-016 | Hora sem `Clock`, com três jeitos de tratar o fuso | baixa | M | não | adiar (com APP-024) |
-| LBD-001 | Mensagem malformada vai inteira para o log, com o link de login | média | P | não | fazer |
-| LBD-002 | Comentários desatualizados no `email-lambda/pom.xml` e no `EmailQueueMessage` | baixa | P | não | fazer |
+| ID | Achado | Severidade | Esforço | Muda comportamento? | Decisão proposta | Decisão confirmada |
+|---|---|---|---|---|---|---|
+| EMS-001 | `ApprovedDomainRepository.deleteAllNotSeeded` existe só para os testes | alta | P | não | fazer | — |
+| EMS-002 | Migration V4 semeia em todo ambiente um domínio usado pelos testes | média | P | não | fazer | — |
+| EMS-003 | `POST /emails` consulta DNS dentro da transação e abre uma segunda conexão | média | P | não | fazer | — |
+| EMS-004 | Importação diária sem coordenação entre instâncias; duas importações simultâneas apagam domínios | média | M | não | adiar | — |
+| EMS-005 | Permissão por rota libera, por padrão, o que não está na lista | média | P | não (hoje) | fazer | — |
+| EMS-006 | Sem tratamento para exceção genérica: 500 fora do formato `Error` | média | M | sim | fazer (com APP-011) | — |
+| EMS-007 | Nome do template no SES pode colidir entre clientes | baixa | P | sim | adiar | — |
+| EMS-008 | Criação de template confere e depois grava: corrida dá 500 e deixa o SES diferente do banco | baixa | P | sim | fazer (spec própria ou 05-064) | — |
+| EMS-009 | Agendamento ligado duas vezes, cron sem fuso, uma thread para todas as tarefas | baixa | P | não | fazer | — |
+| EMS-010 | Download de lista sem proteção contra SSRF | baixa | M | sim | não fazer | — |
+| EMS-011 | Descrição do `email-service/pom.xml` em português | alta | P | não | fazer | — |
+| EMS-012 | `pom.xml`: starters fora do padrão do Boot 4 | baixa | P | não | fazer (com APP-019) | — |
+| EMS-013 | Gerador do OpenAPI configurado para Boot 3, com nomes que colidem com o domínio | média | M | não | fazer (com APP-015) | — |
+| EMS-014 | Imagem roda como root, com imagens base sem digest | média | P | não | fazer (com APP-016) | — |
+| EMS-015 | Configuração espalhada em `@Value` | baixa | P | não | fazer (com APP-020) | — |
+| EMS-016 | Hora sem `Clock`, com três jeitos de tratar o fuso | baixa | M | não | adiar (com APP-024) | — |
+| LBD-001 | Mensagem malformada vai inteira para o log, com o link de login | média | P | não | fazer | — |
+| LBD-002 | Comentários desatualizados no `email-lambda/pom.xml` e no `EmailQueueMessage` | baixa | P | não | fazer | — |
 
 Vários achados repetem um do `app` (EMS-006, EMS-012 a EMS-016). A proposta é tratar cada par
 num commit só da 05-069, ou na mesma spec própria, para os dois serviços ficarem iguais.
@@ -945,15 +956,15 @@ specs 05-030 e 05-042.
 
 ### Resumo
 
-| ID | Achado | Severidade | Esforço | Muda comportamento? | Decisão proposta |
-|---|---|---|---|---|---|
-| CFG-001 | Perfil padrão `docker` no `app` e no `email-service`: sem perfil, sobem com a configuração de teste | média | M | sim | fazer (spec própria) |
-| CFG-002 | Swagger UI e contrato do `app` abertos em staging e produção | baixa | P | sim | fazer |
-| CFG-003 | Cookie de sessão sem `Secure` garantido atrás de um proxy com TLS | média | P | sim | fazer |
-| CFG-004 | Staging e produção são cópias, e já divergiram | baixa | P | não | não fazer |
-| CFG-005 | `config-server` com uma credencial só para todos os clientes, e transporte não definido | baixa | M | não | adiar |
-| CFG-006 | Spring Cloud 2025.1, feito para o Boot 4.0, usado com o Boot 4.1 | baixa | P | não | adiar (05-071) |
-| CFG-007 | Imagem do `config-server` roda como root, sem digest | média | P | não | fazer (com APP-016) |
+| ID | Achado | Severidade | Esforço | Muda comportamento? | Decisão proposta | Decisão confirmada |
+|---|---|---|---|---|---|---|
+| CFG-001 | Perfil padrão `docker` no `app` e no `email-service`: sem perfil, sobem com a configuração de teste | média | M | sim | fazer (spec própria) | — |
+| CFG-002 | Swagger UI e contrato do `app` abertos em staging e produção | baixa | P | sim | fazer | — |
+| CFG-003 | Cookie de sessão sem `Secure` garantido atrás de um proxy com TLS | média | P | sim | fazer | — |
+| CFG-004 | Staging e produção são cópias, e já divergiram | baixa | P | não | não fazer | — |
+| CFG-005 | `config-server` com uma credencial só para todos os clientes, e transporte não definido | baixa | M | não | adiar | — |
+| CFG-006 | Spring Cloud 2025.1, feito para o Boot 4.0, usado com o Boot 4.1 | baixa | P | não | adiar (05-071) | — |
+| CFG-007 | Imagem do `config-server` roda como root, sem digest | média | P | não | fazer (com APP-016) | — |
 
 ### Achados
 
@@ -1106,14 +1117,14 @@ que a 05-067 viu.
 
 ### Resumo
 
-| ID | Achado | Severidade | Esforço | Muda comportamento? | Decisão proposta |
-|---|---|---|---|---|---|
-| FEA-001 | Cenários antigos do `app` descrevem telas e botões de uma interface que o `app` não tem | média | M | não | fazer |
-| FEA-002 | Cenários fora da ordem Given → When → Then | média | M | não | fazer |
-| FEA-003 | "Serviço de E-mail", em português, nos `.feature` do `email-service` | alta | P | não | fazer |
-| FEA-004 | Formato: história incompleta, linhas longas, comentários | baixa | P | não | fazer |
-| FEA-005 | Redação: sujeito faltando, "should", dois comportamentos num cenário, *Outline* de um exemplo | baixa | P | não | fazer |
-| FEA-006 | Cenário black-box especifica o desvio do captcha | média | P | sim | fazer (com APP-001) |
+| ID | Achado | Severidade | Esforço | Muda comportamento? | Decisão proposta | Decisão confirmada |
+|---|---|---|---|---|---|---|
+| FEA-001 | Cenários antigos do `app` descrevem telas e botões de uma interface que o `app` não tem | média | M | não | fazer | — |
+| FEA-002 | Cenários fora da ordem Given → When → Then | média | M | não | fazer | — |
+| FEA-003 | "Serviço de E-mail", em português, nos `.feature` do `email-service` | alta | P | não | fazer | — |
+| FEA-004 | Formato: história incompleta, linhas longas, comentários | baixa | P | não | fazer | — |
+| FEA-005 | Redação: sujeito faltando, "should", dois comportamentos num cenário, *Outline* de um exemplo | baixa | P | não | fazer | — |
+| FEA-006 | Cenário black-box especifica o desvio do captcha | média | P | sim | fazer (com APP-001) | — |
 
 Mudar o texto de um cenário muda também a classe de *steps* que o executa, mas não o
 comportamento do sistema. Por isso FEA-001, FEA-002, FEA-004 e FEA-005 cabem na 05-069. Cada
@@ -1258,16 +1269,16 @@ achados e a avaliação dos pontos que a 05-066 deixou para depois (requisito 4 
 
 ### Resumo
 
-| ID | Achado | Severidade | Esforço | Muda comportamento? | Decisão proposta |
-|---|---|---|---|---|---|
-| TST-001 | 23 classes com nome que não diz a categoria, e nenhuma convenção escrita | média | M | não | fazer |
-| TST-002 | Todas as categorias rodam juntas no surefire | alta | M | não | fazer |
-| TST-003 | Nenhuma regra confere nome e categoria | média | P | não | fazer (depois de TST-001) |
-| TST-004 | Um teste com mock fora do critério, outro em parte | média | P | não | fazer |
-| TST-005 | Check de given/when/then acusaria 287 métodos antigos, inclusive regras de arquitetura | média | P | não | não converter; ajustar o check na 05-071 |
-| TST-006 | Desvio "`ArchitectureTest` da `email-lambda` é `@QuarkusTest`" registrado sem existir | baixa | P | não | fazer |
-| TST-007 | `AltchaSmokeTest` testa a biblioteca, e o verificador real não tem teste de unidade | baixa | P | não | fazer |
-| TST-008 | Sem script para as referências `Classe#método` dos `tests.md` | baixa | P | não | adiar (05-071) |
+| ID | Achado | Severidade | Esforço | Muda comportamento? | Decisão proposta | Decisão confirmada |
+|---|---|---|---|---|---|---|
+| TST-001 | 23 classes com nome que não diz a categoria, e nenhuma convenção escrita | média | M | não | fazer | — |
+| TST-002 | Todas as categorias rodam juntas no surefire | alta | M | não | fazer | — |
+| TST-003 | Nenhuma regra confere nome e categoria | média | P | não | fazer (depois de TST-001) | — |
+| TST-004 | Um teste com mock fora do critério, outro em parte | média | P | não | fazer | — |
+| TST-005 | Check de given/when/then acusaria 287 métodos antigos, inclusive regras de arquitetura | média | P | não | não converter; ajustar o check na 05-071 | — |
+| TST-006 | Desvio "`ArchitectureTest` da `email-lambda` é `@QuarkusTest`" registrado sem existir | baixa | P | não | fazer | — |
+| TST-007 | `AltchaSmokeTest` testa a biblioteca, e o verificador real não tem teste de unidade | baixa | P | não | fazer | — |
+| TST-008 | Sem script para as referências `Classe#método` dos `tests.md` | baixa | P | não | adiar (05-071) | — |
 
 ### Achados
 
