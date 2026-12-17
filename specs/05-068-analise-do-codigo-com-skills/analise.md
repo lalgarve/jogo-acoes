@@ -21,7 +21,7 @@ A coluna **Decisão confirmada**, no fim de cada tabela de resumo, marca a revis
 
 A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a decisão mudou.
 
-**Progresso: 1 de 72 achados revisados (faltam 71).**
+**Progresso: 2 de 72 achados revisados (faltam 70).**
 
 ## Versões analisadas
 
@@ -82,7 +82,7 @@ módulos, repositório só no módulo dono e fronteira com o `email-service` e o
 | APP-029 | Métodos de repositório usados só por testes | alta | P | não | fazer | — |
 | APP-030 | Descrição do `app/pom.xml` em português | alta | P | não | fazer | — |
 | APP-031 | Nenhum endpoint entrega o desafio do captcha: um cliente real não gera `captchaToken` válido | alta | M | sim | fazer (com APP-001) | — |
-| APP-032 | Segredo do ALTCHA com valor padrão público | alta | P | sim | fazer (antes de APP-001) | — |
+| APP-032 | Segredo do ALTCHA com valor padrão público | alta | P | sim | fazer (antes de APP-001) | fazer |
 | APP-033 | Um token de captcha resolvido serve para vários pedidos durante 5 minutos | média | P | sim | fazer (com APP-001) | fazer |
 
 Três achados de segurança da sessão mudam comportamento: APP-003, APP-006 e APP-007. A proposta é
@@ -646,6 +646,7 @@ Achado em 2026-12-17, ao estudar APP-001.
   produção.
 - **Decisão proposta:** fazer, antes do primeiro deploy de staging e antes do resto do captcha
   (`proposta-captcha.md`, seção 4.1 e D1).
+- **Decisão confirmada:** fazer, antes do resto do captcha (Leila, 2026-12-17, D1).
   O valor de desenvolvimento passa para o `config-repo/jogo-acoes-docker.yml`.
 
 #### APP-033: um token de captcha resolvido serve para vários pedidos
