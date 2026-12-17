@@ -4,8 +4,8 @@ Documento de apoio da T006 da spec [05-068](spec.md). Ele detalha a proposta par
 [APP-001](analise.md) (`AlwaysPassCaptchaVerifier` no código de produção). Junta também os dois
 problemas que apareceram ao estudar o caso e que a análise ainda não registra.
 
-**Status:** proposta da sessão, para a Leila decidir. Nada foi implementado, e o `analise.md`
-ainda não mudou.
+**Status:** proposta da sessão, para a Leila decidir. Nada foi implementado. O `analise.md` já
+registra a proposta (2026-12-17): APP-001 revisto e APP-031 a APP-033 novos, como na seção 8.
 
 ## 1. Resumo
 
@@ -251,14 +251,14 @@ O `AltchaSmokeTest` sai, e entra um `AltchaCaptchaVerifierTest` de unidade, com 
 | A suíte black-box ficar lenta | `altcha.cost` baixo no `docker` (4.3) |
 | Esquecer `ALTCHA_SECRET` num deploy | É a intenção: o `app` não sobe, e o erro diz o nome da variável |
 
-## 8. O que muda no `analise.md`, se a Leila aprovar
+## 8. O que mudou no `analise.md` (2026-12-17)
 
 | Achado | Mudança |
 |---|---|
 | APP-001 | "Muda comportamento?" passa a **sim**, por causa da rota nova, e a decisão vira "fazer (spec própria)". A descrição aponta para este documento |
 | APP-031 (novo) | Sem endpoint de desafio: nenhum cliente real gera um `captchaToken` válido. Alta, M, sim, fazer (com APP-001) |
 | APP-032 (novo) | Segredo do ALTCHA com valor padrão público. Alta, P, sim (o `app` deixa de subir sem a variável), fazer. Evidência conforme D7 |
-| APP-033 (novo, se D3 = incluir) | Um token resolvido serve para vários pedidos por 5 minutos. Média, P, sim, fazer (com APP-001) |
+| APP-033 (novo) | Um token resolvido serve para vários pedidos por 5 minutos. Média, P, sim, fazer (com APP-001) |
 | FEA-006 | Aponta para a seção 4.5 |
 | TST-007 | Aponta para a seção 4.7 |
-| Contador da revisão | Passa de 69 para 71 ou 72 achados |
+| Contador da revisão | Passou de 69 para 72 achados |

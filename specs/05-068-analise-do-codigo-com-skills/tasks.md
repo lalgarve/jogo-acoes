@@ -83,3 +83,14 @@ spec não tem código testável, então não há `tests.md` nem task de conferê
     impacto na 05-071 (TST-005).
   - Nada foi executado: as categorias saíram da leitura do código, não de uma execução.
   - As decisões são propostas; a confirmação fica para a T006.
+- 2026-12-17, T006 (em andamento):
+  - **Marca de revisão:** a coluna "Decisão confirmada" entrou nas tabelas de resumo do
+    `analise.md`, com um contador no topo.
+  - **Captcha:** a Leila pediu a proposta do APP-001 em detalhe, e ela foi para a
+    `proposta-captcha.md`. Ao estudar o caso, apareceram três achados que a análise não tinha:
+    APP-031 (sem endpoint de desafio), APP-032 (segredo do ALTCHA com valor padrão público) e
+    APP-033 (token reutilizável por 5 minutos).
+  - **APP-001 revisto:** passa a mudar comportamento e vai para uma spec própria, com APP-031 a
+    APP-033, FEA-006 e TST-007.
+  - **Medições:** o tempo de resolução em Python, a biblioteca `altcha` 2.6.0 do PyPI e o código
+    da `altcha` 2.0.3 Java foram conferidos nesta sessão, fora do repositório.

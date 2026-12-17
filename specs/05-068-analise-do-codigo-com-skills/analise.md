@@ -21,7 +21,7 @@ A coluna **Decisão confirmada**, no fim de cada tabela de resumo, marca a revis
 
 A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a decisão mudou.
 
-**Progresso: 0 de 69 achados revisados (faltam 69).**
+**Progresso: 0 de 72 achados revisados (faltam 72).**
 
 ## Versões analisadas
 
@@ -51,7 +51,7 @@ módulos, repositório só no módulo dono e fronteira com o `email-service` e o
 
 | ID | Achado | Severidade | Esforço | Muda comportamento? | Decisão proposta | Decisão confirmada |
 |---|---|---|---|---|---|---|
-| APP-001 | `AlwaysPassCaptchaVerifier` e `application-blackbox.yml` no módulo de produção | alta | M | não | fazer | — |
+| APP-001 | `AlwaysPassCaptchaVerifier` e `application-blackbox.yml` no módulo de produção | alta | M | sim | fazer (spec própria, com APP-031 a APP-033) | — |
 | APP-002 | `StubEmailSender` no módulo de produção, e como padrão | alta | M | sim (configuração ausente passa a falhar) | fazer | — |
 | APP-003 | Limite de dispositivos não encerra a sessão HTTP | alta | P | sim | fazer (spec própria) | — |
 | APP-004 | Token de login e id de sessão nos logs DEBUG | alta | P | não | fazer | — |
@@ -81,6 +81,9 @@ módulos, repositório só no módulo dono e fronteira com o `email-service` e o
 | APP-028 | Retry feito à mão com `Thread.sleep` no `EmailServiceGateway` | baixa | P | não | não fazer | — |
 | APP-029 | Métodos de repositório usados só por testes | alta | P | não | fazer | — |
 | APP-030 | Descrição do `app/pom.xml` em português | alta | P | não | fazer | — |
+| APP-031 | Nenhum endpoint entrega o desafio do captcha: um cliente real não gera `captchaToken` válido | alta | M | sim | fazer (com APP-001) | — |
+| APP-032 | Segredo do ALTCHA com valor padrão público | alta | P | sim | fazer (antes de APP-001) | — |
+| APP-033 | Um token de captcha resolvido serve para vários pedidos durante 5 minutos | média | P | sim | fazer (com APP-001) | — |
 
 Três achados de segurança da sessão mudam comportamento: APP-003, APP-006 e APP-007. A proposta é
 juntar os três numa spec de correção só, porque tocam o mesmo fluxo (`LinkService.consume` →
@@ -91,22 +94,33 @@ de entrada.
 
 #### APP-001: `AlwaysPassCaptchaVerifier` e `application-blackbox.yml` no módulo de produção
 
+Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
+[`proposta-captcha.md`](proposta-captcha.md).
+
 - **Local:** `captcha/AlwaysPassCaptchaVerifier.java:12-13` e
   `app/src/main/resources/application-blackbox.yml`.
 - **Critério:** constitution, "Código de teste/dev nunca dentro da aplicação". A regra cita
   literalmente "verificador que sempre aceita", e o caso de "atrás de profile/flag" também está
   escrito nela. Pela `security-and-hardening`, é um desvio da verificação de captcha ligado por uma
   propriedade.
-- **Descrição:** a classe aceita qualquer token e é ativada por `captcha.verifier: always-pass`. Ela
-  veio da spec 05-014, anterior à regra. A suíte `blackbox-tests/` já é a aplicação à parte que
-  a regra pede. Ela pode resolver o desafio ALTCHA de verdade (prova de trabalho com custo 50 000),
-  ou o ambiente black-box pode usar um custo menor, configurado fora do código.
+- **Descrição:**
+  - **O que é:** a classe aceita qualquer token e é ativada por `captcha.verifier: always-pass`.
+    Ela veio da spec 05-014, anterior à regra.
+  - **Por que existe:** nenhum cliente de fora da JVM consegue gerar um token válido, porque
+    nenhum endpoint entrega o desafio (APP-031).
+  - **Como sai:** o ALTCHA é prova de trabalho, então a suíte `blackbox-tests/` pode resolver o
+    desafio de verdade, em Python, com a biblioteca `altcha` (módulo `v2`). Para isso ela precisa
+    do endpoint do APP-031 e de um custo baixo no ambiente `docker` (`altcha.cost`). Com o custo
+    de hoje, 50 000, resolver leva em média uns 11 s em Python.
+  - **O que sai junto:** o perfil `blackbox`, que hoje só existe para o captcha, e o
+    `BlackboxProfileIntegrationTest`.
 - **Evidência:** confirmado.
-- **Severidade / Esforço:** alta / M.
-- **Muda comportamento?** Não, para a API. Muda só como a suíte black-box passa pelo captcha.
-- **Decisão proposta:** fazer. É a regra da constitution que mais se aplica ao `app`.
-  A alternativa a escolher na 05-069 é a suíte resolver o desafio, ou o custo do desafio virar
-  configuração do ambiente.
+- **Severidade / Esforço:** alta / M, sem contar APP-031 a APP-033.
+- **Muda comportamento?** Sim. A API ganha a rota do desafio (APP-031), e o formato do
+  `captchaToken` passa a ser o padrão do ALTCHA (`proposta-captcha.md`, seção 4.2). Por isso não
+  cabe na 05-069.
+- **Decisão proposta:** fazer, numa spec própria com APP-031 a APP-033, FEA-006 e TST-007. As
+  decisões D1 a D7 da `proposta-captcha.md` ficam para essa spec.
 
 #### APP-002: `StubEmailSender` no módulo de produção, e como padrão
 
@@ -584,6 +598,71 @@ Achado durante a T003, junto com EMS-011.
 - **Severidade / Esforço:** alta (regra da constitution) / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer.
+
+#### APP-031: nenhum endpoint entrega o desafio do captcha
+
+Achado em 2026-12-17, ao estudar APP-001 (`proposta-captcha.md`, seção 2).
+
+- **Local:**
+  - `captcha/AltchaCaptchaVerifier.java:37` (`createChallenge`): só os testes chamam
+    (`RequestCompetitionEntrySteps`, `EmailLinkUrlIntegrationTest`);
+  - `docs/openapi.yaml`: nenhuma rota de captcha.
+- **Critério:** `code-review-and-quality` (correção) e `openapi-first`.
+- **Descrição:**
+  - **O fluxo:** um jogador sem sessão precisa mandar `captchaToken` em
+    `POST /competitions/{id}/entry-requests`. O token só vale se vier de um desafio que o
+    servidor assinou com o segredo, e nenhum endpoint entrega esse desafio.
+  - **Consequência:** fora da JVM, ninguém gera um token válido, nem um frontend nem a suíte
+    black-box. A entrada pública em competição não funciona para um cliente real.
+  - **Origem:** o plano da 05-014 já registrava a falta ("Não existe endpoint que emita o
+    desafio pra um cliente real").
+  - **O jogador logado não é afetado:** entra sem corpo, sem e-mail e sem captcha.
+- **Evidência:** confirmado com `git grep createChallenge` e leitura do contrato.
+- **Severidade / Esforço:** alta (bug) / M.
+- **Muda comportamento?** Sim: uma rota nova, `GET /captcha/challenge` (nome em aberto, D2).
+- **Decisão proposta:** fazer, com APP-001 (`proposta-captcha.md`, seção 4.4).
+
+#### APP-032: segredo do ALTCHA com valor padrão público
+
+Achado em 2026-12-17, ao estudar APP-001.
+
+- **Local:** `app/src/main/resources/application.yml:55-56`
+  (`secret: ${ALTCHA_SECRET:dev-only-altcha-secret-change-me}`).
+- **Critério:** `security-and-hardening` (segredo no código) e `configuration-properties`.
+- **Descrição:**
+  - **Onde o segredo está definido:** `ALTCHA_SECRET` não aparece no `config-repo/`, nos compose
+    nem na CI.
+  - **O risco:** se staging e produção também não a definem fora do repositório, o `app` usa o
+    valor padrão, que está público no GitHub. Quem o conhece assina o próprio desafio com custo
+    mínimo e passa pelo captcha.
+  - **Como os outros segredos fazem:** em produção, o `config-repo/` usa `${VARIAVEL}` sem valor
+    padrão (por exemplo `SPRING_DATASOURCE_PASSWORD`), e o `app` não sobe sem ela. O ALTCHA não
+    segue esse modelo.
+- **Evidência:** suspeito, até a Leila dizer se staging e produção definem `ALTCHA_SECRET`
+  (`proposta-captcha.md`, D7).
+- **Severidade / Esforço:** alta (segurança) / P.
+- **Muda comportamento?** Sim: sem `ALTCHA_SECRET`, o `app` deixa de subir em staging e
+  produção.
+- **Decisão proposta:** fazer, antes do resto do captcha (`proposta-captcha.md`, seção 4.1 e D1).
+  O valor de desenvolvimento passa para o `config-repo/jogo-acoes-docker.yml`.
+
+#### APP-033: um token de captcha resolvido serve para vários pedidos
+
+Achado em 2026-12-17, ao estudar APP-001.
+
+- **Local:** `captcha/AltchaCaptchaVerifier.java:59-75` (`verify`).
+- **Critério:** `security-and-hardening` (proteção contra abuso).
+- **Descrição:**
+  - **O que o `verify()` confere:** a assinatura, a validade (5 minutos) e a resposta.
+  - **O que falta:** ele não guarda os desafios já usados. Um token resolvido serve para quantos
+    pedidos de entrada couberem em 5 minutos, e cada pedido manda um e-mail.
+  - **Consequência:** o captcha não limita o envio de e-mails, que é o abuso que ele deveria
+    conter.
+- **Evidência:** confirmado pela leitura do `verify()`. Não há teste que reutilize um token.
+- **Severidade / Esforço:** média / P.
+- **Muda comportamento?** Sim: o segundo uso do mesmo token passa a ser recusado.
+- **Decisão proposta:** fazer, com APP-001: guardar o nonce do desafio até ele expirar
+  (`proposta-captcha.md`, D3).
 
 ## `email-service` e `email-lambda` (T003)
 
@@ -1247,7 +1326,8 @@ as specs referenciam.
   nunca dentro da aplicação", por causa da ligação com APP-001.
 - **Descrição:** o cenário só passa porque o perfil `blackbox` liga o `AlwaysPassCaptchaVerifier`.
   Sem esse desvio, um token vazio é recusado. Quando APP-001 tirar o desvio da aplicação, o
-  cenário passa a resolver o desafio e o passo muda.
+  cenário passa a resolver o desafio e o passo muda. As mudanças nos arquivos da suíte estão na
+  `proposta-captcha.md`, seção 4.5.
 - **Evidência:** confirmado.
 - **Severidade / Esforço:** média / P.
 - **Muda comportamento?** Sim, o da suíte black-box.
@@ -1421,7 +1501,8 @@ achados e a avaliação dos pontos que a 05-066 deixou para depois (requisito 4 
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer: trocar o *smoke* por um `AltchaCaptchaVerifierTest` de unidade
   (desafio resolvido aceito, token vazio, segredo errado, desafio expirado). Ele também serve de
-  base para APP-001 e FEA-006.
+  base para APP-001 e FEA-006. A lista de casos está na `proposta-captcha.md`, seção 4.7, e
+  inclui o token reutilizado, se APP-033 for feito.
 
 #### TST-008: sem script para as referências `Classe#método` dos `tests.md`
 
