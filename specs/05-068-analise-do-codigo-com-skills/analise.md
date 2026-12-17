@@ -632,18 +632,20 @@ Achado em 2026-12-17, ao estudar APP-001.
 - **Descrição:**
   - **Onde o segredo está definido:** `ALTCHA_SECRET` não aparece no `config-repo/`, nos compose
     nem na CI.
-  - **O risco:** se staging e produção também não a definem fora do repositório, o `app` usa o
-    valor padrão, que está público no GitHub. Quem o conhece assina o próprio desafio com custo
-    mínimo e passa pelo captcha.
+  - **O risco:** staging e produção ainda não foram criados (Leila, 2026-12-17), então hoje
+    nada está exposto. Mas, do jeito que está, o primeiro deploy sobe com o valor padrão se
+    ninguém lembrar de `ALTCHA_SECRET`, e esse valor está público no GitHub. Quem o conhece
+    assina o próprio desafio com custo mínimo e passa pelo captcha.
   - **Como os outros segredos fazem:** em produção, o `config-repo/` usa `${VARIAVEL}` sem valor
     padrão (por exemplo `SPRING_DATASOURCE_PASSWORD`), e o `app` não sobe sem ela. O ALTCHA não
     segue esse modelo.
-- **Evidência:** suspeito, até a Leila dizer se staging e produção definem `ALTCHA_SECRET`
-  (`proposta-captcha.md`, D7).
+- **Evidência:** confirmado. Nenhum ambiente define `ALTCHA_SECRET`, e staging e produção ainda
+  não existem (`proposta-captcha.md`, D7).
 - **Severidade / Esforço:** alta (segurança) / P.
 - **Muda comportamento?** Sim: sem `ALTCHA_SECRET`, o `app` deixa de subir em staging e
   produção.
-- **Decisão proposta:** fazer, antes do resto do captcha (`proposta-captcha.md`, seção 4.1 e D1).
+- **Decisão proposta:** fazer, antes do primeiro deploy de staging e antes do resto do captcha
+  (`proposta-captcha.md`, seção 4.1 e D1).
   O valor de desenvolvimento passa para o `config-repo/jogo-acoes-docker.yml`.
 
 #### APP-033: um token de captcha resolvido serve para vários pedidos

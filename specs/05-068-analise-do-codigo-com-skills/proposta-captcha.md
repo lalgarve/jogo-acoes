@@ -64,7 +64,7 @@ O plano da 05-014 já registrava: "Não existe endpoint que emita o desafio pra 
 | # | Problema | Evidência | Severidade proposta |
 |---|---|---|---|
 | A | Nenhum cliente real consegue gerar um token válido: falta o passo 1 | `git grep createChallenge` só acha testes | alta (bug) |
-| B | O segredo tem um valor padrão público, e nenhum ambiente o redefine dentro do repositório | `application.yml:56`, `${ALTCHA_SECRET:dev-only-altcha-secret-change-me}`; `ALTCHA_SECRET` não aparece no `config-repo/`, nos compose nem na CI | alta (segurança), **suspeito** até confirmar staging e produção |
+| B | O segredo tem um valor padrão público, e nenhum ambiente o redefine dentro do repositório | `application.yml:56`, `${ALTCHA_SECRET:dev-only-altcha-secret-change-me}`; `ALTCHA_SECRET` não aparece no `config-repo/`, nos compose nem na CI | alta (segurança). Hoje nada está exposto, porque staging e produção ainda não existem; o risco vale a partir do primeiro deploy |
 | C | Um verificador que aceita tudo está no código de produção | APP-001 | alta (constitution) |
 
 A e B se combinam: um cliente honesto não passa pelo captcha, e quem lê o repositório consegue
@@ -233,7 +233,7 @@ O `AltchaSmokeTest` sai, e entra um `AltchaCaptchaVerifierTest` de unidade, com 
 | D4 | Custo no ambiente `docker` | 1 000 (~0,2 s em Python) |
 | D5 | Os *steps* Cucumber pedem o desafio pelo endpoint? | Sim: assim a aceitação passa pelo mesmo caminho do cliente real |
 | D6 | Manter a interface `CaptchaVerifier`? | Manter |
-| D7 | Staging e produção já definem `ALTCHA_SECRET` fora do repositório? | Só a Leila sabe; muda a evidência de B de "suspeito" para "confirmado" ou "não procede" |
+| ~~D7~~ | ~~Staging e produção já definem `ALTCHA_SECRET` fora do repositório?~~ | **Resolvida** (Leila, 2026-12-17): staging e produção ainda não foram criados. B fica confirmado, como risco do primeiro deploy |
 
 ## 6. Fora desta proposta
 
@@ -257,7 +257,7 @@ O `AltchaSmokeTest` sai, e entra um `AltchaCaptchaVerifierTest` de unidade, com 
 |---|---|
 | APP-001 | "Muda comportamento?" passa a **sim**, por causa da rota nova, e a decisão vira "fazer (spec própria)". A descrição aponta para este documento |
 | APP-031 (novo) | Sem endpoint de desafio: nenhum cliente real gera um `captchaToken` válido. Alta, M, sim, fazer (com APP-001) |
-| APP-032 (novo) | Segredo do ALTCHA com valor padrão público. Alta, P, sim (o `app` deixa de subir sem a variável), fazer. Evidência conforme D7 |
+| APP-032 (novo) | Segredo do ALTCHA com valor padrão público. Alta, P, sim (o `app` deixa de subir sem a variável), fazer antes do primeiro deploy. Evidência confirmada (D7) |
 | APP-033 (novo) | Um token resolvido serve para vários pedidos por 5 minutos. Média, P, sim, fazer (com APP-001) |
 | FEA-006 | Aponta para a seção 4.5 |
 | TST-007 | Aponta para a seção 4.7 |
