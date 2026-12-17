@@ -21,7 +21,7 @@ A coluna **Decisão confirmada**, no fim de cada tabela de resumo, marca a revis
 
 A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a decisão mudou.
 
-**Progresso: 2 de 72 achados revisados (faltam 70).**
+**Progresso: 6 de 72 achados revisados (faltam 66).**
 
 ## Versões analisadas
 
@@ -51,7 +51,7 @@ módulos, repositório só no módulo dono e fronteira com o `email-service` e o
 
 | ID | Achado | Severidade | Esforço | Muda comportamento? | Decisão proposta | Decisão confirmada |
 |---|---|---|---|---|---|---|
-| APP-001 | `AlwaysPassCaptchaVerifier` e `application-blackbox.yml` no módulo de produção | alta | M | sim | fazer (spec própria, com APP-031 a APP-033) | — |
+| APP-001 | `AlwaysPassCaptchaVerifier` e `application-blackbox.yml` no módulo de produção | alta | M | sim | fazer (spec própria, com APP-031 a APP-033) | fazer |
 | APP-002 | `StubEmailSender` no módulo de produção, e como padrão | alta | M | sim (configuração ausente passa a falhar) | fazer | — |
 | APP-003 | Limite de dispositivos não encerra a sessão HTTP | alta | P | sim | fazer (spec própria) | — |
 | APP-004 | Token de login e id de sessão nos logs DEBUG | alta | P | não | fazer | — |
@@ -81,7 +81,7 @@ módulos, repositório só no módulo dono e fronteira com o `email-service` e o
 | APP-028 | Retry feito à mão com `Thread.sleep` no `EmailServiceGateway` | baixa | P | não | não fazer | — |
 | APP-029 | Métodos de repositório usados só por testes | alta | P | não | fazer | — |
 | APP-030 | Descrição do `app/pom.xml` em português | alta | P | não | fazer | — |
-| APP-031 | Nenhum endpoint entrega o desafio do captcha: um cliente real não gera `captchaToken` válido | alta | M | sim | fazer (com APP-001) | — |
+| APP-031 | Nenhum endpoint entrega o desafio do captcha: um cliente real não gera `captchaToken` válido | alta | M | sim | fazer (com APP-001) | fazer |
 | APP-032 | Segredo do ALTCHA com valor padrão público | alta | P | sim | fazer (antes de APP-001) | fazer |
 | APP-033 | Um token de captcha resolvido serve para vários pedidos durante 5 minutos | média | P | sim | fazer (com APP-001) | fazer |
 
@@ -120,7 +120,8 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
   `captchaToken` passa a ser o padrão do ALTCHA (`proposta-captcha.md`, seção 4.2). Por isso não
   cabe na 05-069.
 - **Decisão proposta:** fazer, numa spec própria com APP-031 a APP-033, FEA-006 e TST-007. As
-  decisões D1 a D7 da `proposta-captcha.md` ficam para essa spec.
+  decisões D1 a D7 da `proposta-captcha.md` foram resolvidas pela Leila em 2026-12-17.
+- **Decisão confirmada:** fazer (Leila, 2026-12-17).
 
 #### APP-002: `StubEmailSender` no módulo de produção, e como padrão
 
@@ -619,8 +620,9 @@ Achado em 2026-12-17, ao estudar APP-001 (`proposta-captcha.md`, seção 2).
   - **O jogador logado não é afetado:** entra sem corpo, sem e-mail e sem captcha.
 - **Evidência:** confirmado com `git grep createChallenge` e leitura do contrato.
 - **Severidade / Esforço:** alta (bug) / M.
-- **Muda comportamento?** Sim: uma rota nova, `GET /captcha/challenge` (nome em aberto, D2).
+- **Muda comportamento?** Sim: uma rota nova, `GET /captcha/challenge` (D2, resolvida).
 - **Decisão proposta:** fazer, com APP-001 (`proposta-captcha.md`, seção 4.4).
+- **Decisão confirmada:** fazer (Leila, 2026-12-17).
 
 #### APP-032: segredo do ALTCHA com valor padrão público
 
@@ -1207,7 +1209,7 @@ que a 05-067 viu.
 | FEA-003 | "Serviço de E-mail", em português, nos `.feature` do `email-service` | alta | P | não | fazer | — |
 | FEA-004 | Formato: história incompleta, linhas longas, comentários | baixa | P | não | fazer | — |
 | FEA-005 | Redação: sujeito faltando, "should", dois comportamentos num cenário, *Outline* de um exemplo | baixa | P | não | fazer | — |
-| FEA-006 | Cenário black-box especifica o desvio do captcha | média | P | sim | fazer (com APP-001) | — |
+| FEA-006 | Cenário black-box especifica o desvio do captcha | média | P | sim | fazer (com APP-001) | fazer |
 
 Mudar o texto de um cenário muda também a classe de *steps* que o executa, mas não o
 comportamento do sistema. Por isso FEA-001, FEA-002, FEA-004 e FEA-005 cabem na 05-069. Cada
@@ -1336,6 +1338,7 @@ as specs referenciam.
 - **Severidade / Esforço:** média / P.
 - **Muda comportamento?** Sim, o da suíte black-box.
 - **Decisão proposta:** fazer, no mesmo trabalho de APP-001.
+- **Decisão confirmada:** fazer (Leila, 2026-12-17).
 
 ## Testes (T005a)
 
@@ -1361,7 +1364,7 @@ achados e a avaliação dos pontos que a 05-066 deixou para depois (requisito 4 
 | TST-004 | Um teste com mock fora do critério, outro em parte | média | P | não | fazer | — |
 | TST-005 | Check de given/when/then acusaria 287 métodos antigos, inclusive regras de arquitetura | média | P | não | não converter; ajustar o check na 05-071 | — |
 | TST-006 | Desvio "`ArchitectureTest` da `email-lambda` é `@QuarkusTest`" registrado sem existir | baixa | P | não | fazer | — |
-| TST-007 | `AltchaSmokeTest` testa a biblioteca, e o verificador real não tem teste de unidade | baixa | P | não | fazer | — |
+| TST-007 | `AltchaSmokeTest` testa a biblioteca, e o verificador real não tem teste de unidade | baixa | P | não | fazer | fazer |
 | TST-008 | Sem script para as referências `Classe#método` dos `tests.md` | baixa | P | não | adiar (05-071) | — |
 
 ### Achados
@@ -1505,8 +1508,9 @@ achados e a avaliação dos pontos que a 05-066 deixou para depois (requisito 4 
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer: trocar o *smoke* por um `AltchaCaptchaVerifierTest` de unidade
   (desafio resolvido aceito, token vazio, segredo errado, desafio expirado). Ele também serve de
-  base para APP-001 e FEA-006. A lista de casos está na `proposta-captcha.md`, seção 4.7, e
-  inclui o token reutilizado, se APP-033 for feito.
+  base para APP-001 e FEA-006. A lista de casos está na `proposta-captcha.md`, seção 4.7. O caso do
+  token reutilizado (APP-033) depende do banco e fica num teste de integração (seção 4.8).
+- **Decisão confirmada:** fazer (Leila, 2026-12-17).
 
 #### TST-008: sem script para as referências `Classe#método` dos `tests.md`
 
