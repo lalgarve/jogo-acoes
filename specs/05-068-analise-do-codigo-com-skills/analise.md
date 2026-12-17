@@ -21,7 +21,7 @@ A coluna **Decisão confirmada**, no fim de cada tabela de resumo, marca a revis
 
 A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a decisão mudou.
 
-**Progresso: 6 de 72 achados revisados (faltam 66).**
+**Progresso: 7 de 72 achados revisados (faltam 65).**
 
 ## Versões analisadas
 
@@ -52,7 +52,7 @@ módulos, repositório só no módulo dono e fronteira com o `email-service` e o
 | ID | Achado | Severidade | Esforço | Muda comportamento? | Decisão proposta | Decisão confirmada |
 |---|---|---|---|---|---|---|
 | APP-001 | `AlwaysPassCaptchaVerifier` e `application-blackbox.yml` no módulo de produção | alta | M | sim | fazer (spec própria, com APP-031 a APP-033) | fazer |
-| APP-002 | `StubEmailSender` no módulo de produção, e como padrão | alta | M | sim (configuração ausente passa a falhar) | fazer | — |
+| APP-002 | `StubEmailSender` no módulo de produção, e como padrão | alta | M | sim (configuração ausente passa a falhar) | fazer | fazer |
 | APP-003 | Limite de dispositivos não encerra a sessão HTTP | alta | P | sim | fazer (spec própria) | — |
 | APP-004 | Token de login e id de sessão nos logs DEBUG | alta | P | não | fazer | — |
 | APP-005 | Segredo do ALTCHA com valor padrão versionado | alta | P | sim (sem segredo, não sobe) | fazer | — |
@@ -140,6 +140,7 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Muda comportamento?** Sim: sem `email.sender`, o `app` deixa de subir em vez de não enviar.
 - **Decisão proposta:** fazer. O stub vai para `app/src/test`. Em produção não há padrão, e a
   ausência de `email.sender` impede o `app` de subir.
+- **Decisão confirmada:** fazer (Leila, 2026-12-17).
 
 #### APP-003: limite de dispositivos não encerra a sessão HTTP
 
