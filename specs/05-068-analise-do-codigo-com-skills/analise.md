@@ -21,7 +21,7 @@ A coluna **Decisão confirmada**, no fim de cada tabela de resumo, marca a revis
 
 A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a decisão mudou.
 
-**Progresso: 9 de 74 achados revisados (faltam 65).**
+**Progresso: 10 de 74 achados revisados (faltam 64).**
 
 ## Versões analisadas
 
@@ -1374,7 +1374,7 @@ achados e a avaliação dos pontos que a 05-066 deixou para depois (requisito 4 
 | TST-007 | `AltchaSmokeTest` testa a biblioteca, e o verificador real não tem teste de unidade | baixa | P | não | fazer | fazer |
 | TST-008 | Sem script para as referências `Classe#método` dos `tests.md` | baixa | P | não | adiar (05-071) | — |
 | TST-009 | Caderno de testes manuais fora dos padrões e desatualizado | média | M | não | fazer (spec própria) | fazer |
-| TST-010 | Cenário do limite de dispositivos não prova que o dispositivo derrubado perde o acesso | média | P | não | fazer (com APP-003) | — |
+| TST-010 | Cenário do limite de dispositivos não prova que o dispositivo derrubado perde o acesso | média | P | não | fazer (com APP-003) | fazer |
 
 ### Achados
 
@@ -1588,3 +1588,4 @@ Registrado em 2026-12-22, a pedido da Leila, depois de ela reproduzir APP-003.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer, na spec de correção de APP-003, como teste da fase vermelha: o
   cenário ganha um passo que usa a sessão derrubada e espera `401`.
+- **Decisão confirmada:** fazer (Leila, 2026-12-22).
