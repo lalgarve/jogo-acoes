@@ -21,7 +21,7 @@ A coluna **Decisão confirmada**, no fim de cada tabela de resumo, marca a revis
 
 A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a decisão mudou.
 
-**Progresso: 24 de 74 achados revisados (faltam 50).**
+**Progresso: 25 de 74 achados revisados (faltam 49).**
 
 ## Versões analisadas
 
@@ -68,7 +68,7 @@ módulos, repositório só no módulo dono e fronteira com o `email-service` e o
 | APP-015 | Gerador do OpenAPI configurado para Boot 3, com nomes que colidem com o domínio | média | M | não | fazer | fazer |
 | APP-016 | Imagem roda como root e leva o agente do JaCoCo para todo ambiente | média | M | não | fazer | fazer |
 | APP-017 | CSRF desligado, com sessão em cookie | baixa | P | não | não fazer | não fazer |
-| APP-018 | Flag `registered` sempre verdadeira: ramos mortos | baixa | M | não | fazer | — |
+| APP-018 | Flag `registered` sempre verdadeira: ramos mortos | baixa | M | não | fazer | fazer |
 | APP-019 | `pom.xml`: versão repetida do BOM e starters fora do padrão do Boot 4 | baixa | P | não | fazer | — |
 | APP-020 | Configuração espalhada em `@Value`, sem validação | baixa | P | não | fazer | — |
 | APP-021 | Faltam índices em colunas de busca | baixa | P | não | fazer | — |
@@ -439,6 +439,7 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer. Antes, confirmar com a Leila que não há plano de pré-cadastro (a
   skill manda perguntar antes de apagar).
+- **Decisão confirmada:** fazer (Leila, 2026-12-22). Não há plano de pré-cadastro.
 
 #### APP-019: `pom.xml` com versão repetida do BOM e starters fora do padrão do Boot 4
 
