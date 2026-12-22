@@ -21,7 +21,7 @@ A coluna **Decisão confirmada**, no fim de cada tabela de resumo, marca a revis
 
 A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a decisão mudou.
 
-**Progresso: 10 de 74 achados revisados (faltam 64).**
+**Progresso: 14 de 74 achados revisados (faltam 60).**
 
 ## Versões analisadas
 
@@ -54,10 +54,10 @@ módulos, repositório só no módulo dono e fronteira com o `email-service` e o
 | APP-001 | `AlwaysPassCaptchaVerifier` e `application-blackbox.yml` no módulo de produção | alta | M | sim | fazer (spec própria, com APP-031 a APP-033) | fazer |
 | APP-002 | `StubEmailSender` no módulo de produção, e como padrão | alta | M | sim (configuração ausente passa a falhar) | fazer | fazer |
 | APP-003 | Limite de dispositivos não encerra a sessão HTTP | alta | P | sim | fazer (spec própria) | fazer |
-| APP-004 | Token de login e id de sessão nos logs DEBUG | alta | P | não | fazer | — |
-| APP-005 | Segredo do ALTCHA com valor padrão versionado | alta | P | sim (sem segredo, não sobe) | fazer | — |
-| APP-006 | Consumo do link sem trava contra uso simultâneo | média | M | sim | fazer (spec própria) | — |
-| APP-007 | Login por link não troca o id da sessão | média | P | sim | fazer (spec própria) | — |
+| APP-004 | Token de login e id de sessão nos logs DEBUG | alta | P | não | fazer | fazer |
+| APP-005 | Segredo do ALTCHA com valor padrão versionado | alta | P | sim (sem segredo, não sobe) | fazer | fazer |
+| APP-006 | Consumo do link sem trava contra uso simultâneo | média | M | sim | fazer (spec própria) | fazer |
+| APP-007 | Login por link não troca o id da sessão | média | P | sim | fazer (spec própria) | fazer |
 | APP-008 | Token do link guardado em claro (`link_record`, `sent_email`) | média | M | não | adiar | — |
 | APP-009 | `POST /login-requests` sem limite de frequência | média | M | sim | adiar | — |
 | APP-010 | Contrato sem os limites do banco: entrada inválida vira 500 | média | M | sim | fazer (spec própria) | — |
@@ -186,6 +186,7 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Muda comportamento?** Não, para a API. Muda só o conteúdo dos logs.
 - **Decisão proposta:** fazer. Os aspectos passam a omitir parâmetros e campos sensíveis (token,
   `httpSessionId`, `captchaToken`), e staging deixa de herdar DEBUG.
+- **Decisão confirmada:** fazer (Leila, 2026-12-22).
 
 #### APP-005: segredo do ALTCHA com valor padrão versionado
 
@@ -201,6 +202,7 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Muda comportamento?** Sim: fora do `docker`, sem segredo, o `app` não sobe.
 - **Decisão proposta:** fazer. O valor padrão vai só para `jogo-acoes-docker.yml`, e o
   `application.yml` fica sem padrão.
+- **Decisão confirmada:** fazer (Leila, 2026-12-22).
 
 #### APP-006: consumo do link sem trava contra uso simultâneo
 
@@ -219,6 +221,7 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Decisão proposta:** fazer, na mesma spec de correção de APP-003. O caminho é marcar o uso por
   `UPDATE … WHERE used_at IS NULL` (ou lock no `findByToken`) antes de criar a sessão, com teste
   de concorrência.
+- **Decisão confirmada:** fazer (Leila, 2026-12-22).
 
 #### APP-007: login por link não troca o id da sessão
 
@@ -235,6 +238,7 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Muda comportamento?** Sim: o id da sessão muda no login.
 - **Decisão proposta:** fazer, na spec de correção de APP-003, com `request.changeSessionId()`
   antes de `saveContext`.
+- **Decisão confirmada:** fazer (Leila, 2026-12-22).
 
 #### APP-008: token do link guardado em claro
 
