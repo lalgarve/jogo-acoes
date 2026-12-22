@@ -94,3 +94,9 @@ spec não tem código testável, então não há `tests.md` nem task de conferê
     APP-033, FEA-006 e TST-007.
   - **Medições:** o tempo de resolução em Python, a biblioteca `altcha` 2.6.0 do PyPI e o código
     da `altcha` 2.0.3 Java foram conferidos nesta sessão, fora do repositório.
+- 2026-12-22, T006 (em andamento):
+  - **APP-003 reproduzido:** a Leila refez o roteiro 3 do caderno de testes. O passo 5 falhou de
+    novo: depois do 4º login, a sessão derrubada pelo limite continua autenticada no Swagger UI
+    (`200` em vez de `401`). APP-003 confirmado como "fazer".
+  - **Achado novo:** TST-010, o cenário do limite de dispositivos do `login.feature` não prova que
+    o dispositivo derrubado perde o acesso. O TST-009 ganhou o resultado da nova execução.

@@ -21,7 +21,7 @@ A coluna **Decisão confirmada**, no fim de cada tabela de resumo, marca a revis
 
 A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a decisão mudou.
 
-**Progresso: 8 de 73 achados revisados (faltam 65).**
+**Progresso: 9 de 74 achados revisados (faltam 65).**
 
 ## Versões analisadas
 
@@ -53,7 +53,7 @@ módulos, repositório só no módulo dono e fronteira com o `email-service` e o
 |---|---|---|---|---|---|---|
 | APP-001 | `AlwaysPassCaptchaVerifier` e `application-blackbox.yml` no módulo de produção | alta | M | sim | fazer (spec própria, com APP-031 a APP-033) | fazer |
 | APP-002 | `StubEmailSender` no módulo de produção, e como padrão | alta | M | sim (configuração ausente passa a falhar) | fazer | fazer |
-| APP-003 | Limite de dispositivos não encerra a sessão HTTP | alta | P | sim | fazer (spec própria) | — |
+| APP-003 | Limite de dispositivos não encerra a sessão HTTP | alta | P | sim | fazer (spec própria) | fazer |
 | APP-004 | Token de login e id de sessão nos logs DEBUG | alta | P | não | fazer | — |
 | APP-005 | Segredo do ALTCHA com valor padrão versionado | alta | P | sim (sem segredo, não sobe) | fazer | — |
 | APP-006 | Consumo do link sem trava contra uso simultâneo | média | M | sim | fazer (spec própria) | — |
@@ -153,12 +153,18 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
   cosmetic": o dispositivo antigo continua autenticado até o cookie expirar (30 dias,
   `spring.session.timeout`). O cenário "Player logs in on a new device beyond the configured
   limit" (`login.feature:104`) só confere a linha (`LoginSteps.java:476-492`), então não pega o
-  problema.
-- **Evidência:** confirmado pela leitura. Não foi reproduzido com o ambiente de pé.
+  problema (TST-010).
+- **Evidência:** confirmado pela leitura e reproduzido pela Leila em 2026-12-22, com o roteiro 3
+  do caderno de testes:
+  - login pelo Swagger UI (sessão 28) e depois três logins com os scripts (sessões 29, 30 e 31);
+  - no 4º login, a sessão 28 sai da lista de `GET /sessions`;
+  - o `GET /sessions` feito em seguida pelo Swagger UI, com a sessão 28, responde `200` em vez de
+    `401`, com as sessões 29 a 31 e nenhuma com `current: true`.
 - **Severidade / Esforço:** alta / P.
 - **Muda comportamento?** Sim.
 - **Decisão proposta:** fazer, em spec própria de correção, junto com APP-006 e APP-007. O
   cenário passa a provar que o dispositivo mais antigo recebe 401.
+- **Decisão confirmada:** fazer (Leila, 2026-12-22).
 
 #### APP-004: token de login e id de sessão nos logs DEBUG
 
@@ -1368,6 +1374,7 @@ achados e a avaliação dos pontos que a 05-066 deixou para depois (requisito 4 
 | TST-007 | `AltchaSmokeTest` testa a biblioteca, e o verificador real não tem teste de unidade | baixa | P | não | fazer | fazer |
 | TST-008 | Sem script para as referências `Classe#método` dos `tests.md` | baixa | P | não | adiar (05-071) | — |
 | TST-009 | Caderno de testes manuais fora dos padrões e desatualizado | média | M | não | fazer (spec própria) | fazer |
+| TST-010 | Cenário do limite de dispositivos não prova que o dispositivo derrubado perde o acesso | média | P | não | fazer (com APP-003) | — |
 
 ### Achados
 
@@ -1543,6 +1550,10 @@ si fica para a spec própria.
   - **Falha sem destino:** o roteiro 3 registra uma falha no passo 5 (APP-003) que nunca virou
     Issue nem decisão, e que a Leila não lembra de ter visto. O resultado precisa ser refeito
     antes de valer como evidência.
+  - **Roteiro 3 refeito em 2026-12-22:** a Leila refez o roteiro, e o passo 5 falhou de novo, como
+    em 2026-10-12 (APP-003). Os passos 1 a 4 só conferem a lista de `dispositivos-jogador.sh`, e
+    passam; só o passo 5 verifica se o dispositivo derrubado perdeu o acesso. A falha ficou dois
+    meses registrada no caderno sem virar Issue.
   - **Dependência do captcha vazio:** o caderno depende do perfil `blackbox` (seção 3 e
     roteiro 4, `"captchaToken": ""`). Ele quebra quando APP-001 for feito, então precisa mudar
     junto (`proposta-captcha.md`, seção 4.6).
@@ -1557,3 +1568,23 @@ si fica para a spec própria.
 - **Decisão proposta:** fazer, numa spec própria de revisão e modificação do caderno, depois de
   APP-001 ou junto com ele. Na revisão, o roteiro 3 é refeito e o resultado decide o APP-003.
 - **Decisão confirmada:** fazer (Leila, 2026-12-17).
+
+#### TST-010: cenário do limite de dispositivos não prova que o dispositivo derrubado perde o acesso
+
+Registrado em 2026-12-22, a pedido da Leila, depois de ela reproduzir APP-003.
+
+- **Local:** `app/src/test/resources/features/login.feature:104-108` e
+  `app/src/test/java/…/loginsession/LoginSteps.java:476-492`.
+- **Critério:** `code-review-and-quality` (o teste prova o comportamento?) e
+  `security-and-hardening` (sessões).
+- **Descrição:** os dois `Then` do cenário "Player logs in on a new device beyond the configured
+  limit" conferem só o banco: o `ended_at` preenchido na sessão mais antiga e a contagem de
+  sessões ativas. Nenhum passo usa a sessão derrubada numa requisição. Por isso o cenário passa
+  com APP-003 aberto. Os passos 1 a 4 do roteiro 3 do caderno têm a mesma lacuna (TST-009).
+- **Evidência:** confirmado pela leitura dos passos. O cenário não foi executado nesta sessão; a
+  execução da Leila em 2026-12-22 (APP-003) mostra que o comportamento que ele devia pegar está
+  quebrado.
+- **Severidade / Esforço:** média / P.
+- **Muda comportamento?** Não.
+- **Decisão proposta:** fazer, na spec de correção de APP-003, como teste da fase vermelha: o
+  cenário ganha um passo que usa a sessão derrubada e espera `401`.
