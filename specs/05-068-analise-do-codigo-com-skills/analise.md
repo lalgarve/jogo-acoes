@@ -21,7 +21,7 @@ A coluna **Decisão confirmada**, no fim de cada tabela de resumo, marca a revis
 
 A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a decisão mudou.
 
-**Progresso: 14 de 74 achados revisados (faltam 60).**
+**Progresso: 15 de 74 achados revisados (faltam 59).**
 
 ## Versões analisadas
 
@@ -58,7 +58,7 @@ módulos, repositório só no módulo dono e fronteira com o `email-service` e o
 | APP-005 | Segredo do ALTCHA com valor padrão versionado | alta | P | sim (sem segredo, não sobe) | fazer | fazer |
 | APP-006 | Consumo do link sem trava contra uso simultâneo | média | M | sim | fazer (spec própria) | fazer |
 | APP-007 | Login por link não troca o id da sessão | média | P | sim | fazer (spec própria) | fazer |
-| APP-008 | Token do link guardado em claro (`link_record`, `sent_email`) | média | M | não | adiar | — |
+| APP-008 | Token do link guardado em claro (`link_record`, `sent_email`) | média | M | não | adiar | adiar para a 05-058 |
 | APP-009 | `POST /login-requests` sem limite de frequência | média | M | sim | adiar | — |
 | APP-010 | Contrato sem os limites do banco: entrada inválida vira 500 | média | M | sim | fazer (spec própria) | — |
 | APP-011 | Exceção sem tratamento vira 500 fora do formato `Error` | média | M | sim | fazer (spec própria) | — |
@@ -253,6 +253,7 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Muda comportamento?** Não, para quem usa o link.
 - **Decisão proposta:** adiar. Guardar só o hash conflita com a decisão de reenvio da 05-058, e as
   duas coisas precisam ser decididas juntas.
+- **Decisão confirmada:** adiar para a 05-058 (Leila, 2026-12-22).
 
 #### APP-009: `POST /login-requests` sem limite de frequência
 
