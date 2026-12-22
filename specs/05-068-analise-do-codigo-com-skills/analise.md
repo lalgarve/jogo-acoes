@@ -21,7 +21,7 @@ A coluna **Decisão confirmada**, no fim de cada tabela de resumo, marca a revis
 
 A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a decisão mudou.
 
-**Progresso: 20 de 74 achados revisados (faltam 54).**
+**Progresso: 24 de 74 achados revisados (faltam 50).**
 
 ## Versões analisadas
 
@@ -64,10 +64,10 @@ módulos, repositório só no módulo dono e fronteira com o `email-service` e o
 | APP-011 | Exceção sem tratamento vira 500 fora do formato `Error` | média | M | sim | fazer (spec própria) | fazer |
 | APP-012 | E-mails enviados dentro da transação, em laço | média | G | sim | adiar | adiar |
 | APP-013 | Fluxo "link + auditoria + e-mail + status" repetido em quatro lugares | média | M | não | fazer | fazer |
-| APP-014 | `competition`, `log` e `email` mapeiam a entidade `User` do módulo `user` | média | G | não | adiar | — |
-| APP-015 | Gerador do OpenAPI configurado para Boot 3, com nomes que colidem com o domínio | média | M | não | fazer | — |
-| APP-016 | Imagem roda como root e leva o agente do JaCoCo para todo ambiente | média | M | não | fazer | — |
-| APP-017 | CSRF desligado, com sessão em cookie | baixa | P | não | não fazer | — |
+| APP-014 | `competition`, `log` e `email` mapeiam a entidade `User` do módulo `user` | média | G | não | adiar | adiar |
+| APP-015 | Gerador do OpenAPI configurado para Boot 3, com nomes que colidem com o domínio | média | M | não | fazer | fazer |
+| APP-016 | Imagem roda como root e leva o agente do JaCoCo para todo ambiente | média | M | não | fazer | fazer |
+| APP-017 | CSRF desligado, com sessão em cookie | baixa | P | não | não fazer | não fazer |
 | APP-018 | Flag `registered` sempre verdadeira: ramos mortos | baixa | M | não | fazer | — |
 | APP-019 | `pom.xml`: versão repetida do BOM e starters fora do padrão do Boot 4 | baixa | P | não | fazer | — |
 | APP-020 | Configuração espalhada em `@Value`, sem validação | baixa | P | não | fazer | — |
@@ -366,6 +366,7 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Muda comportamento?** Não.
 - **Decisão proposta:** adiar, com Issue para decidir a regra primeiro. Trocar as associações por
   ids é grande e mexe em consultas que a 05-038 otimizou.
+- **Decisão confirmada:** adiar (Leila, 2026-12-22).
 
 #### APP-015: gerador do OpenAPI configurado para Boot 3, com nomes que colidem com o domínio
 
@@ -384,6 +385,7 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Muda comportamento?** Não. O contrato JSON é o mesmo, só mudam os nomes Java.
 - **Decisão proposta:** fazer. Primeiro as duas opções do gerador, depois o sufixo, cada um num
   commit.
+- **Decisão confirmada:** fazer (Leila, 2026-12-22).
 
 #### APP-016: imagem roda como root e leva o agente do JaCoCo para todo ambiente
 
@@ -402,6 +404,7 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
   - um usuário sem privilégio na imagem final;
   - o JaCoCo num estágio ou imagem usado só pelo overlay `blackbox`;
   - fixar o digest fica para a 05-071, junto da atualização automática.
+- **Decisão confirmada:** fazer (Leila, 2026-12-22).
 
 #### APP-017: CSRF desligado, com sessão em cookie
 
@@ -418,6 +421,7 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Muda comportamento?** Não.
 - **Decisão proposta:** não fazer no código. A mitigação fica registrada aqui. Conferir os
   atributos do cookie (`SameSite`, `HttpOnly`, `Secure`) numa verificação manual da 05-069.
+- **Decisão confirmada:** não fazer (Leila, 2026-12-22).
 
 #### APP-018: flag `registered` sempre verdadeira; ramos mortos
 
