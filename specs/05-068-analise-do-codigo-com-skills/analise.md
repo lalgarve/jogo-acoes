@@ -21,7 +21,7 @@ A coluna **Decisão confirmada**, no fim de cada tabela de resumo, marca a revis
 
 A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a decisão mudou.
 
-**Progresso: 15 de 74 achados revisados (faltam 59).**
+**Progresso: 20 de 74 achados revisados (faltam 54).**
 
 ## Versões analisadas
 
@@ -59,11 +59,11 @@ módulos, repositório só no módulo dono e fronteira com o `email-service` e o
 | APP-006 | Consumo do link sem trava contra uso simultâneo | média | M | sim | fazer (spec própria) | fazer |
 | APP-007 | Login por link não troca o id da sessão | média | P | sim | fazer (spec própria) | fazer |
 | APP-008 | Token do link guardado em claro (`link_record`, `sent_email`) | média | M | não | adiar | adiar para a 05-058 |
-| APP-009 | `POST /login-requests` sem limite de frequência | média | M | sim | adiar | — |
-| APP-010 | Contrato sem os limites do banco: entrada inválida vira 500 | média | M | sim | fazer (spec própria) | — |
-| APP-011 | Exceção sem tratamento vira 500 fora do formato `Error` | média | M | sim | fazer (spec própria) | — |
-| APP-012 | E-mails enviados dentro da transação, em laço | média | G | sim | adiar | — |
-| APP-013 | Fluxo "link + auditoria + e-mail + status" repetido em quatro lugares | média | M | não | fazer | — |
+| APP-009 | `POST /login-requests` sem limite de frequência | média | M | sim | adiar | adiar |
+| APP-010 | Contrato sem os limites do banco: entrada inválida vira 500 | média | M | sim | fazer (spec própria) | fazer |
+| APP-011 | Exceção sem tratamento vira 500 fora do formato `Error` | média | M | sim | fazer (spec própria) | fazer |
+| APP-012 | E-mails enviados dentro da transação, em laço | média | G | sim | adiar | adiar |
+| APP-013 | Fluxo "link + auditoria + e-mail + status" repetido em quatro lugares | média | M | não | fazer | fazer |
 | APP-014 | `competition`, `log` e `email` mapeiam a entidade `User` do módulo `user` | média | G | não | adiar | — |
 | APP-015 | Gerador do OpenAPI configurado para Boot 3, com nomes que colidem com o domínio | média | M | não | fazer | — |
 | APP-016 | Imagem roda como root e leva o agente do JaCoCo para todo ambiente | média | M | não | fazer | — |
@@ -269,6 +269,7 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Muda comportamento?** Sim.
 - **Decisão proposta:** adiar, com Issue. Depende da 05-058 e de escolher onde guardar o contador:
   com mais de uma instância, um contador em memória não funciona, como avisa a skill.
+- **Decisão confirmada:** adiar (Leila, 2026-12-22).
 
 #### APP-010: contrato sem os limites do banco; entrada inválida vira 500
 
@@ -286,6 +287,7 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Severidade / Esforço:** média / M.
 - **Muda comportamento?** Sim: o 500 vira 400, e o contrato ganha restrições.
 - **Decisão proposta:** fazer, em spec própria de erros de entrada, junto com APP-011.
+- **Decisão confirmada:** fazer (Leila, 2026-12-22).
 
 #### APP-011: exceção sem tratamento vira 500 fora do formato `Error`
 
@@ -305,6 +307,7 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Severidade / Esforço:** média / M.
 - **Muda comportamento?** Sim: códigos e corpos de erro.
 - **Decisão proposta:** fazer, na spec de erros de entrada de APP-010.
+- **Decisão confirmada:** fazer (Leila, 2026-12-22).
 
 #### APP-012: e-mails enviados dentro da transação, em laço
 
@@ -322,6 +325,7 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Muda comportamento?** Sim.
 - **Decisão proposta:** adiar, com Issue. Um outbox ou o envio por participação depois do commit
   é uma decisão de desenho que não cabe numa refatoração.
+- **Decisão confirmada:** adiar (Leila, 2026-12-22).
 
 #### APP-013: fluxo "link + auditoria + e-mail + status" repetido em quatro lugares
 
@@ -342,6 +346,7 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Muda comportamento?** Não, se a extração mantiver as duas regras de data. A 05-069 decide se
   a divergência é intencional.
 - **Decisão proposta:** fazer, depois da 05-057, que mexe nos mesmos métodos.
+- **Decisão confirmada:** fazer (Leila, 2026-12-22).
 
 #### APP-014: `competition`, `log` e `email` mapeiam a entidade `User` do módulo `user`
 
