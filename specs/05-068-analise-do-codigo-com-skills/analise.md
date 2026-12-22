@@ -21,7 +21,7 @@ A coluna **Decisão confirmada**, no fim de cada tabela de resumo, marca a revis
 
 A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a decisão mudou.
 
-**Progresso: 25 de 74 achados revisados (faltam 49).**
+**Progresso: 29 de 74 achados revisados (faltam 45).**
 
 ## Versões analisadas
 
@@ -69,10 +69,10 @@ módulos, repositório só no módulo dono e fronteira com o `email-service` e o
 | APP-016 | Imagem roda como root e leva o agente do JaCoCo para todo ambiente | média | M | não | fazer | fazer |
 | APP-017 | CSRF desligado, com sessão em cookie | baixa | P | não | não fazer | não fazer |
 | APP-018 | Flag `registered` sempre verdadeira: ramos mortos | baixa | M | não | fazer | fazer |
-| APP-019 | `pom.xml`: versão repetida do BOM e starters fora do padrão do Boot 4 | baixa | P | não | fazer | — |
-| APP-020 | Configuração espalhada em `@Value`, sem validação | baixa | P | não | fazer | — |
-| APP-021 | Faltam índices em colunas de busca | baixa | P | não | fazer | — |
-| APP-022 | Controller lê o `SecurityContextHolder` e decide o fluxo | baixa | P | não | fazer | — |
+| APP-019 | `pom.xml`: versão repetida do BOM e starters fora do padrão do Boot 4 | baixa | P | não | fazer | fazer |
+| APP-020 | Configuração espalhada em `@Value`, sem validação | baixa | P | não | fazer | fazer |
+| APP-021 | Faltam índices em colunas de busca | baixa | P | não | fazer | fazer |
+| APP-022 | Controller lê o `SecurityContextHolder` e decide o fluxo | baixa | P | não | fazer | fazer |
 | APP-023 | Relações `@ManyToOne`/`@OneToOne` carregadas sempre (EAGER) | baixa | M | não | adiar | — |
 | APP-024 | Hora sem `Clock` e `LocalDateTime` sem fuso | baixa | M | não | adiar | — |
 | APP-025 | Sem SBOM nem auditoria de dependências | baixa | M | não | adiar | — |
@@ -456,6 +456,7 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Severidade / Esforço:** baixa / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer.
+- **Decisão confirmada:** fazer (Leila, 2026-12-22).
 
 #### APP-020: configuração espalhada em `@Value`, sem validação
 
@@ -474,6 +475,7 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Severidade / Esforço:** baixa / P.
 - **Muda comportamento?** Não, com valores válidos.
 - **Decisão proposta:** fazer. Juntar com APP-005 no mesmo registro de propriedades.
+- **Decisão confirmada:** fazer (Leila, 2026-12-22).
 
 #### APP-021: faltam índices em colunas de busca
 
@@ -487,6 +489,7 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Severidade / Esforço:** baixa / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer, numa migration nova.
+- **Decisão confirmada:** fazer (Leila, 2026-12-22).
 
 #### APP-022: controller lê o `SecurityContextHolder` e decide o fluxo
 
@@ -502,6 +505,7 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Severidade / Esforço:** baixa / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer.
+- **Decisão confirmada:** fazer (Leila, 2026-12-22).
 
 #### APP-023: relações `@ManyToOne`/`@OneToOne` carregadas sempre (EAGER)
 
