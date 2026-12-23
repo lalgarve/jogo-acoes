@@ -23,7 +23,7 @@ A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a
 exceção é a proposta que a Leila pede para rever antes de confirmar: o achado ganha uma nota
 "Revisto em", com a proposta anterior e o motivo.
 
-**Progresso: 29 de 74 achados revisados (faltam 45).**
+**Progresso: 33 de 74 achados revisados (faltam 41).**
 
 ## Versões analisadas
 
@@ -75,10 +75,10 @@ módulos, repositório só no módulo dono e fronteira com o `email-service` e o
 | APP-020 | Configuração espalhada em `@Value`, sem validação | baixa | P | não | fazer | fazer |
 | APP-021 | Faltam índices em colunas de busca | baixa | P | não | fazer | fazer |
 | APP-022 | Controller lê o `SecurityContextHolder` e decide o fluxo | baixa | P | não | fazer | fazer |
-| APP-023 | Relações `@ManyToOne`/`@OneToOne` carregadas sempre (EAGER) | baixa | M | não | fazer (spec própria) | — |
-| APP-024 | Hora sem `Clock` e `LocalDateTime` sem fuso | baixa | M | não | fazer antes da produção | — |
-| APP-025 | Sem SBOM nem auditoria de dependências | baixa | M | não | adiar | — |
-| APP-026 | Listas sem paginação e filtro feito em memória | baixa | M | sim | fazer (spec própria) | — |
+| APP-023 | Relações `@ManyToOne`/`@OneToOne` carregadas sempre (EAGER) | baixa | M | não | fazer (spec própria) | fazer |
+| APP-024 | Hora sem `Clock` e `LocalDateTime` sem fuso | baixa | M | não | fazer antes da produção | fazer |
+| APP-025 | Sem SBOM nem auditoria de dependências | baixa | M | não | adiar | adiar |
+| APP-026 | Listas sem paginação e filtro feito em memória | baixa | M | sim | fazer (spec própria) | fazer |
 | APP-027 | Papéis semeados por migration (V5) | baixa | P | não | não fazer | — |
 | APP-028 | Retry feito à mão com `Thread.sleep` no `EmailServiceGateway` | baixa | P | não | não fazer | — |
 | APP-029 | Métodos de repositório usados só por testes | alta | P | não | fazer | — |
@@ -534,6 +534,7 @@ pioram com a espera.
   e as leituras feitas fora de transação, como as do `CompetitionViewService`, ganham transação
   de leitura ou consultas com `JOIN FETCH`. Com o `open-in-view` desligado (`application.yml:30`),
   os testes de integração pegam a `LazyInitializationException`.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### APP-024: hora sem `Clock` e `LocalDateTime` sem fuso
 
@@ -554,6 +555,7 @@ valor gravado está; hoje, o dado de desenvolvimento pode ser descartado.
 - **Decisão proposta:** fazer antes da produção: decidir o fuso do sistema (UTC no banco, por
   exemplo) e migrar as colunas `TIMESTAMP` sem fuso (`V1__init_schema.sql`, `V2`, `V4`). O
   `Clock` injetado pode vir na mesma spec ou depois.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### APP-025: sem SBOM nem auditoria de dependências
 
@@ -566,6 +568,7 @@ valor gravado está; hoje, o dado de desenvolvimento pode ser descartado.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** adiar para a 05-071. É gate de CI, que esta análise deixou fora do
   escopo.
+- **Decisão confirmada:** adiar (Leila, 2026-12-23).
 
 #### APP-026: listas sem paginação e filtro feito em memória
 
@@ -586,6 +589,7 @@ jogadores.
 - **Decisão proposta:** fazer, numa spec própria, antes da produção: paginação no contrato
   dessas listas, como a busca de jogadores (05-039) já tem, e o filtro de status dentro da
   consulta.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### APP-027: papéis semeados por migration (V5)
 
