@@ -23,7 +23,7 @@ A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a
 exceção é a proposta que a Leila pede para rever antes de confirmar: o achado ganha uma nota
 "Revisto em", com a proposta anterior e o motivo.
 
-**Progresso: 55 de 74 achados revisados (faltam 19).**
+**Progresso: 57 de 74 achados revisados (faltam 17).**
 
 ## Versões analisadas
 
@@ -1133,8 +1133,8 @@ specs 05-030 e 05-042.
 | CFG-001 | Perfil padrão `docker` no `app` e no `email-service`: sem perfil, sobem com a configuração de teste | média | M | sim | fazer (spec própria) | — |
 | CFG-002 | Swagger UI e contrato do `app` abertos em staging e produção | baixa | P | sim | fazer | — |
 | CFG-003 | Cookie de sessão sem `Secure` garantido atrás de um proxy com TLS | média | P | sim | fazer | — |
-| CFG-004 | Staging e produção são cópias, e já divergiram | baixa | P | não | não fazer | — |
-| CFG-005 | `config-server` com uma credencial só para todos os clientes, e transporte não definido | baixa | M | não | adiar | — |
+| CFG-004 | Staging e produção são cópias, e já divergiram | baixa | P | não | fazer (teste que compara os pares) | fazer |
+| CFG-005 | `config-server` com uma credencial só para todos os clientes, e transporte não definido | baixa | M | não | TLS: fazer antes do primeiro deploy; credencial por serviço: adiar | fazer o TLS; adiar a credencial por serviço |
 | CFG-006 | Spring Cloud 2025.1, feito para o Boot 4.0, usado com o Boot 4.1 | baixa | P | não | adiar (05-071) | — |
 | CFG-007 | Imagem do `config-server` roda como root, sem digest | média | P | não | fazer (com APP-016) | — |
 
@@ -1202,6 +1202,9 @@ specs 05-030 e 05-042.
 
 #### CFG-004: staging e produção são cópias, e já divergiram
 
+Revisto em 2026-12-23, a pedido da Leila. A proposta anterior era não fazer, porque um arquivo comum
+exigiria um terceiro perfil. APP-004 corrige a divergência de hoje, mas nada impede a próxima.
+
 - **Local:** `config-repo/jogo-acoes-staging.yml` × `jogo-acoes-production.yml` e
   `email-service-staging.yml` × `email-service-production.yml`.
 - **Critério:** `code-simplification` (duplicação).
@@ -1211,13 +1214,18 @@ specs 05-030 e 05-042.
 - **Evidência:** confirmado.
 - **Severidade / Esforço:** baixa / P.
 - **Muda comportamento?** Não.
-- **Decisão proposta:** não fazer agora. Um `jogo-acoes.yml` comum valeria também para o docker.
-  A saída seria um terceiro perfil, ativado junto com `staging` ou `production`
-  (`SPRING_PROFILES_ACTIVE=deployed,production`), o que acrescenta uma variável a lembrar em cada
-  ambiente, o mesmo tipo de risco de CFG-001. APP-004 corrige a divergência visível. Reavaliar
-  quando staging existir.
+- **Decisão proposta:** fazer um teste que compara os arquivos de staging e produção de cada
+  serviço e falha quando um tem uma chave ou um valor que o outro não tem. Diferença proposital
+  entra numa lista de exceções. Os arquivos continuam separados, sem um terceiro perfil. O teste
+  não depende de staging existir.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### CFG-005: `config-server` com uma credencial só para todos os clientes
+
+Revisto em 2026-12-23, a pedido da Leila. A proposta anterior era adiar os dois pontos até staging ser
+montado. O risco do transporte aparece justamente no primeiro deploy: em HTTP puro, quem estiver
+na rede lê a credencial e pode alterar a configuração entregue, por exemplo o endereço do
+`email-service`, para onde o `app` manda a chave de API e os links de login.
 
 - **Local:** `config-server/src/main/java/…/SecurityConfig.java` (um usuário, o do Spring Boot) e
   `config-server/src/main/resources/application.yml:20-23`. O padrão `CONFIG_SERVER_URL` dos
@@ -1229,8 +1237,13 @@ specs 05-030 e 05-042.
 - **Evidência:** confirmado pela leitura.
 - **Severidade / Esforço:** baixa / M.
 - **Muda comportamento?** Não.
-- **Decisão proposta:** adiar, com Issue, para quando staging for montado. A mesma Issue pode
-  levar CFG-003 e CFG-001, se a Leila preferir uma lista única de pendências de deploy.
+- **Decisão proposta:** separar os dois pontos:
+  - **TLS:** fazer antes do primeiro deploy. Definir como o tráfego é protegido e recusar
+    `http://` em staging e produção. Se a infraestrutura já criptografar a rede entre os
+    serviços, isso fica escrito como decisão.
+  - **Uma credencial por serviço:** adiar, com Issue. O ganho é pequeno enquanto os arquivos não
+    tiverem segredo.
+- **Decisão confirmada:** fazer o TLS; adiar a credencial por serviço (Leila, 2026-12-23).
 
 #### CFG-006: Spring Cloud 2025.1, feito para o Boot 4.0, usado com o Boot 4.1
 

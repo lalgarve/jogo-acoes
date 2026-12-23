@@ -111,3 +111,6 @@ spec não tem código testável, então não há `tests.md` nem task de conferê
     mudam (o nome do template passa a ser restrito no contrato, e o 500 da corrida vira 409). Por
     isso a 05-064 precisa ser reaberta e aprovada de novo antes de recebê-los. O EMS-006 continua
     com o APP-011, e o EMS-005 vai para uma spec de segurança.
+  - **CFG-004 e CFG-005 revistos:** o CFG-004 passou de "não fazer" para um teste que compara
+    staging e produção. O CFG-005 foi separado: TLS antes do primeiro deploy, credencial por
+    serviço adiada.
