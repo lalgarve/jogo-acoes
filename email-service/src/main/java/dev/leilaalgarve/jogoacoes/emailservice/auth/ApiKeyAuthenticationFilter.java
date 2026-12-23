@@ -42,7 +42,7 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
     private final boolean swaggerUiEnabled;
 
     public ApiKeyAuthenticationFilter(ApiKeyValidator validator, ObjectMapper objectMapper,
-                                      @Value("${springdoc.swagger-ui.enabled:true}") boolean swaggerUiEnabled) {
+                                      @Value("${springdoc.swagger-ui.enabled:false}") boolean swaggerUiEnabled) {
         this.validator = validator;
         this.objectMapper = objectMapper;
         this.swaggerUiEnabled = swaggerUiEnabled;
@@ -53,16 +53,16 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
      * paths, so no new route of the API is ever born open by mistake; the calls the UI makes go
      * to the API routes and still need the key.
      *
-     * <p>Only while the Swagger UI is on (docker): staging and production switch it off in
-     * config-repo, and the contract, a static file that springdoc's switches do not cover, then
-     * asks for a key like every other path.
+     * <p>Only where config-repo switches the Swagger UI on (docker). Anywhere else, an environment
+     * that does not set the property included, the contract, a static file that springdoc's
+     * switches do not cover, asks for a key like every other path.
      */
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        if (!swaggerUiEnabled) {
-            return false;
-        }
-        String path = request.getServletPath();
+        return swaggerUiEnabled && isSwaggerUiPath(request.getServletPath());
+    }
+
+    static boolean isSwaggerUiPath(String path) {
         return path.equals("/openapi.yaml")
                 || path.equals("/swagger-ui.html")
                 || path.startsWith("/swagger-ui/")

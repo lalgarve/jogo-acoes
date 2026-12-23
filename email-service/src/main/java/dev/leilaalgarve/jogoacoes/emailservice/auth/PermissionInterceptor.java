@@ -1,6 +1,7 @@
 package dev.leilaalgarve.jogoacoes.emailservice.auth;
 
 import dev.leilaalgarve.jogoacoes.emailservice.api.model.Error;
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
@@ -18,7 +19,8 @@ import java.util.Set;
  * {@value #EMAIL_SEND} for sending and templates, {@value #DISPOSABLE_EMAIL_ADMIN} for the
  * disposable-domain lists. The library only tells which permissions a valid key has
  * ({@link ApiKeyAuthenticationFilter} keeps them in {@link ApiKeyAuthenticationFilter#PERMISSIONS_ATTRIBUTE});
- * this service decides. A valid key without the route's permission gets 403.
+ * this service decides. A valid key without the route's permission gets 403, and so does any key on
+ * a route with no permission mapped: a new route stays closed until it is mapped here.
  */
 @Component
 public class PermissionInterceptor implements HandlerInterceptor {
@@ -34,7 +36,7 @@ public class PermissionInterceptor implements HandlerInterceptor {
         this.objectMapper = objectMapper;
     }
 
-    /** The one place that maps a route to its permission; null for a route that needs none. */
+    /** The one place that maps a route to its permission; null for a route that has none, which is refused. */
     static String requiredPermission(String path) {
         if (path.equals("/emails") || path.equals("/templates") || path.startsWith("/templates/")) {
             return EMAIL_SEND;
@@ -47,17 +49,32 @@ public class PermissionInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws IOException {
+        if (needsNoPermission(request)) {
+            return true;
+        }
         String required = requiredPermission(request.getServletPath());
         @SuppressWarnings("unchecked")
         Set<String> granted = (Set<String>) request.getAttribute(ApiKeyAuthenticationFilter.PERMISSIONS_ATTRIBUTE);
-        if (required == null || (granted != null && granted.contains(required))) {
+        if (required != null && granted != null && granted.contains(required)) {
             return true;
         }
         log.info("Refused {} {} to client {}: missing permission {}", request.getMethod(), request.getRequestURI(),
                 request.getAttribute(ApiKeyAuthenticationFilter.CLIENT_NAME_ATTRIBUTE), required);
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        objectMapper.writeValue(response.getWriter(), new Error().message("Missing permission: " + required));
+        objectMapper.writeValue(response.getWriter(), new Error().message(required == null
+                ? "No permission grants access to this route"
+                : "Missing permission: " + required));
         return false;
+    }
+
+    /**
+     * The Swagger UI, which {@link ApiKeyAuthenticationFilter} already opens or closes, and the
+     * container's forward of an error to /error, which would otherwise replace the error's own
+     * status with a 403. A client asking for /error itself is refused like on any other route.
+     */
+    private static boolean needsNoPermission(HttpServletRequest request) {
+        return request.getDispatcherType() == DispatcherType.ERROR
+                || ApiKeyAuthenticationFilter.isSwaggerUiPath(request.getServletPath());
     }
 }
