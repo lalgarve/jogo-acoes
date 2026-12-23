@@ -1,0 +1,15 @@
+language: pt-BR
+reviews:
+  profile: chill
+  high_level_summary: false
+  auto_review:
+    enabled: true
+    drafts: true
+    auto_incremental_review: false
+    base_branches:
+      - "^development$"
+knowledge_base:
+  code_guidelines:
+    filePatterns:
+      - "memory/constitution.md"
+      - "memory/processo/*.md"
