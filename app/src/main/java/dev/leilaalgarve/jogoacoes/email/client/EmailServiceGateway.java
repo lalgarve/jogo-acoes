@@ -165,19 +165,21 @@ public class EmailServiceGateway {
             try {
                 return idempotentCall.get();
             } catch (EmailServiceUnavailableException e) {
-                if (attempt >= MAX_ATTEMPTS) {
+                if (attempt >= MAX_ATTEMPTS || !sleepBeforeRetry()) {
                     throw e;
                 }
-                sleepBeforeRetry();
             }
         }
     }
 
-    private static void sleepBeforeRetry() {
+    /** False when the thread was interrupted: whoever interrupted it wants it to stop, not retry. */
+    private static boolean sleepBeforeRetry() {
         try {
             Thread.sleep(RETRY_WAIT_MILLIS);
+            return true;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
+            return false;
         }
     }
 
