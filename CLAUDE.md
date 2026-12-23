@@ -23,6 +23,16 @@ julgou a solução simples e começou a implementar sem ninguém ter pedido. Só
 pedirem explicitamente ("pode implementar", "começa a implementação"). Regra: constitution,
 "Nunca começar a implementar sem pedido explícito".
 
+## Pergunta, relato ou pedido de comando não autorizam mudar arquivo
+
+Já aconteceu duas vezes no mesmo dia (2026-12-17, spec 05-068). Na segunda, a Leila relatou um
+problema conhecido (o `api-key` some do cache do build a cada 48 h) e pediu o comando para baixar
+de novo. A sessão mudou a decisão da spec 05-062 e um achado do `analise.md`, e fez commit e push
+antes de a confirmação chegar (`d655aca`, desfeito em `fb2406c`). Regra: quando a Leila relatar
+um problema, fizer uma pergunta ou pedir um comando, responder com a informação ou o comando, e
+só. Mudar arquivo só com pedido explícito ("registra", "pode mudar"). Uma resposta ambígua não é
+confirmação: perguntar de novo e esperar antes de gravar.
+
 ## Nunca desviar de uma diretiva sem perguntar
 
 Já aconteceu (specs 05-057 a 05-060, 2026-11-07): a sessão concluiu que a fase vermelha não dava
