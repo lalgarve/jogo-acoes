@@ -100,3 +100,9 @@ spec não tem código testável, então não há `tests.md` nem task de conferê
     (`200` em vez de `401`). APP-003 confirmado como "fazer".
   - **Achado novo:** TST-010, o cenário do limite de dispositivos do `login.feature` não prova que
     o dispositivo derrubado perde o acesso. O TST-009 ganhou o resultado da nova execução.
+- 2026-12-23, T006 (em andamento):
+  - **Achados de banco revistos:** a Leila apontou que "volume baixo" descreve o ambiente de
+    desenvolvimento, não o sistema, e que mudar banco e contrato fica mais caro depois da
+    produção. As propostas de APP-023, APP-024, APP-026, EMS-004 e EMS-016 mudaram para "fazer",
+    cada uma com uma nota "Revisto em" e a proposta anterior.
+  - **APP-012:** a decisão confirmada mudou de "adiar" para "fazer, numa spec própria".

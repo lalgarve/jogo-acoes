@@ -19,7 +19,9 @@ A coluna **Decisão confirmada**, no fim de cada tabela de resumo, marca a revis
 - **—**: a linha ainda não foi revisada;
 - **fazer**, **adiar** ou **não fazer**: a decisão confirmada.
 
-A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a decisão mudou.
+A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a decisão mudou. A
+exceção é a proposta que a Leila pede para rever antes de confirmar: o achado ganha uma nota
+"Revisto em", com a proposta anterior e o motivo.
 
 **Progresso: 29 de 74 achados revisados (faltam 45).**
 
@@ -62,7 +64,7 @@ módulos, repositório só no módulo dono e fronteira com o `email-service` e o
 | APP-009 | `POST /login-requests` sem limite de frequência | média | M | sim | adiar | adiar |
 | APP-010 | Contrato sem os limites do banco: entrada inválida vira 500 | média | M | sim | fazer (spec própria) | fazer |
 | APP-011 | Exceção sem tratamento vira 500 fora do formato `Error` | média | M | sim | fazer (spec própria) | fazer |
-| APP-012 | E-mails enviados dentro da transação, em laço | média | G | sim | adiar | adiar |
+| APP-012 | E-mails enviados dentro da transação, em laço | média | G | sim | adiar | fazer (spec própria) |
 | APP-013 | Fluxo "link + auditoria + e-mail + status" repetido em quatro lugares | média | M | não | fazer | fazer |
 | APP-014 | `competition`, `log` e `email` mapeiam a entidade `User` do módulo `user` | média | G | não | adiar | adiar |
 | APP-015 | Gerador do OpenAPI configurado para Boot 3, com nomes que colidem com o domínio | média | M | não | fazer | fazer |
@@ -73,10 +75,10 @@ módulos, repositório só no módulo dono e fronteira com o `email-service` e o
 | APP-020 | Configuração espalhada em `@Value`, sem validação | baixa | P | não | fazer | fazer |
 | APP-021 | Faltam índices em colunas de busca | baixa | P | não | fazer | fazer |
 | APP-022 | Controller lê o `SecurityContextHolder` e decide o fluxo | baixa | P | não | fazer | fazer |
-| APP-023 | Relações `@ManyToOne`/`@OneToOne` carregadas sempre (EAGER) | baixa | M | não | adiar | — |
-| APP-024 | Hora sem `Clock` e `LocalDateTime` sem fuso | baixa | M | não | adiar | — |
+| APP-023 | Relações `@ManyToOne`/`@OneToOne` carregadas sempre (EAGER) | baixa | M | não | fazer (spec própria) | — |
+| APP-024 | Hora sem `Clock` e `LocalDateTime` sem fuso | baixa | M | não | fazer antes da produção | — |
 | APP-025 | Sem SBOM nem auditoria de dependências | baixa | M | não | adiar | — |
-| APP-026 | Listas sem paginação e filtro feito em memória | baixa | M | sim | não fazer | — |
+| APP-026 | Listas sem paginação e filtro feito em memória | baixa | M | sim | fazer (spec própria) | — |
 | APP-027 | Papéis semeados por migration (V5) | baixa | P | não | não fazer | — |
 | APP-028 | Retry feito à mão com `Thread.sleep` no `EmailServiceGateway` | baixa | P | não | não fazer | — |
 | APP-029 | Métodos de repositório usados só por testes | alta | P | não | fazer | — |
@@ -325,7 +327,9 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Muda comportamento?** Sim.
 - **Decisão proposta:** adiar, com Issue. Um outbox ou o envio por participação depois do commit
   é uma decisão de desenho que não cabe numa refatoração.
-- **Decisão confirmada:** adiar (Leila, 2026-12-22).
+- **Decisão confirmada:** fazer, numa spec própria (Leila, 2026-12-23). Em 2026-12-22 tinha sido
+  confirmado adiar; a Leila mudou ao rever os achados de banco, porque o laço cresce com o número
+  de convidados.
 
 #### APP-013: fluxo "link + auditoria + e-mail + status" repetido em quatro lugares
 
@@ -509,6 +513,11 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 
 #### APP-023: relações `@ManyToOne`/`@OneToOne` carregadas sempre (EAGER)
 
+Revisto em 2026-12-23, a pedido da Leila. A proposta anterior era adiar, porque "o volume de
+dados não justifica o risco agora". O volume baixo é do ambiente de desenvolvimento, não do
+sistema. O custo do EAGER cresce com os dados, e o risco da troca cresce com o código: os dois
+pioram com a espera.
+
 - **Local:**
   - `Competition.java:53`, `Participation.java:26,30`, `Log.java:29`, `SentEmail.java:25`;
   - `UserRole.java:20,25`;
@@ -521,9 +530,16 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Evidência:** confirmado.
 - **Severidade / Esforço:** baixa / M.
 - **Muda comportamento?** Não, mas o risco de `LazyInitializationException` é real.
-- **Decisão proposta:** adiar. O volume de dados não justifica o risco agora.
+- **Decisão proposta:** fazer, numa spec própria, antes da produção. As relações passam a LAZY,
+  e as leituras feitas fora de transação, como as do `CompetitionViewService`, ganham transação
+  de leitura ou consultas com `JOIN FETCH`. Com o `open-in-view` desligado (`application.yml:30`),
+  os testes de integração pegam a `LazyInitializationException`.
 
 #### APP-024: hora sem `Clock` e `LocalDateTime` sem fuso
+
+Revisto em 2026-12-23, a pedido da Leila. A proposta anterior era adiar, por ser uma decisão de
+fuso para o sistema inteiro. Depois da produção, a migration teria de adivinhar em que fuso cada
+valor gravado está; hoje, o dado de desenvolvimento pode ser descartado.
 
 - **Local:** 17 chamadas a `LocalDateTime.now()`/`LocalDate.now()` no código de produção (por
   exemplo `LinkService.java:52-53`). Em `loginsession/SessionsController.java:50`, o UTC é
@@ -535,7 +551,9 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Evidência:** confirmado.
 - **Severidade / Esforço:** baixa / M.
 - **Muda comportamento?** Não, se o fuso do servidor não mudar.
-- **Decisão proposta:** adiar. É uma decisão de fuso para o sistema inteiro.
+- **Decisão proposta:** fazer antes da produção: decidir o fuso do sistema (UTC no banco, por
+  exemplo) e migrar as colunas `TIMESTAMP` sem fuso (`V1__init_schema.sql`, `V2`, `V4`). O
+  `Clock` injetado pode vir na mesma spec ou depois.
 
 #### APP-025: sem SBOM nem auditoria de dependências
 
@@ -551,6 +569,12 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 
 #### APP-026: listas sem paginação e filtro feito em memória
 
+Revisto em 2026-12-23, a pedido da Leila. A proposta anterior era não fazer, porque "os volumes
+são pequenos, e paginar muda o contrato". Os volumes pequenos são do ambiente de desenvolvimento.
+Mudar o contrato é o que fica caro depois: hoje nenhum cliente usa essas rotas em produção, e
+depois a mudança quebra os clientes. O filtro em memória piora na proporção do número de
+jogadores.
+
 - **Local:** `competition/PlayerManagementService.java:53-60` (filtro de status depois de trazer
   tudo), `CompetitionViewService.listPublicCompetitions` e `listMyCompetitions`.
 - **Critério:** `rest-api-conventions` e `spring-data-jpa` ("Avoid `findAll()` in endpoints").
@@ -559,8 +583,9 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Evidência:** confirmado.
 - **Severidade / Esforço:** baixa / M.
 - **Muda comportamento?** Sim, porque o contrato muda.
-- **Decisão proposta:** não fazer. Os volumes são pequenos, e paginar muda o contrato. Só o
-  filtro de status na consulta seria refatoração, e o ganho não justifica.
+- **Decisão proposta:** fazer, numa spec própria, antes da produção: paginação no contrato
+  dessas listas, como a busca de jogadores (05-039) já tem, e o filtro de status dentro da
+  consulta.
 
 #### APP-027: papéis semeados por migration (V5)
 
@@ -729,7 +754,7 @@ repositório, e controller sem repositório.
 | EMS-001 | `ApprovedDomainRepository.deleteAllNotSeeded` existe só para os testes | alta | P | não | fazer | — |
 | EMS-002 | Migration V4 semeia em todo ambiente um domínio usado pelos testes | média | P | não | fazer | — |
 | EMS-003 | `POST /emails` consulta DNS dentro da transação e abre uma segunda conexão | média | P | não | fazer | — |
-| EMS-004 | Importação diária sem coordenação entre instâncias; duas importações simultâneas apagam domínios | média | M | não | adiar | — |
+| EMS-004 | Importação diária sem coordenação entre instâncias; duas importações simultâneas apagam domínios | média | M | não | fazer antes do primeiro deploy | — |
 | EMS-005 | Permissão por rota libera, por padrão, o que não está na lista | média | P | não (hoje) | fazer | — |
 | EMS-006 | Sem tratamento para exceção genérica: 500 fora do formato `Error` | média | M | sim | fazer (com APP-011) | — |
 | EMS-007 | Nome do template no SES pode colidir entre clientes | baixa | P | sim | adiar | — |
@@ -741,7 +766,7 @@ repositório, e controller sem repositório.
 | EMS-013 | Gerador do OpenAPI configurado para Boot 3, com nomes que colidem com o domínio | média | M | não | fazer (com APP-015) | — |
 | EMS-014 | Imagem roda como root, com imagens base sem digest | média | P | não | fazer (com APP-016) | — |
 | EMS-015 | Configuração espalhada em `@Value` | baixa | P | não | fazer (com APP-020) | — |
-| EMS-016 | Hora sem `Clock`, com três jeitos de tratar o fuso | baixa | M | não | adiar (com APP-024) | — |
+| EMS-016 | Hora sem `Clock`, com três jeitos de tratar o fuso | baixa | M | não | fazer (com APP-024) | — |
 | LBD-001 | Mensagem malformada vai inteira para o log, com o link de login | média | P | não | fazer | — |
 | LBD-002 | Comentários desatualizados no `email-lambda/pom.xml` e no `EmailQueueMessage` | baixa | P | não | fazer | — |
 
@@ -804,6 +829,9 @@ num commit só da 05-069, ou na mesma spec própria, para os dois serviços fica
 
 #### EMS-004: importação diária sem coordenação entre instâncias
 
+Revisto em 2026-12-23, a pedido da Leila. A proposta anterior era adiar até staging ter
+réplicas. Esperar a réplica existir é descobrir o problema com a lista de domínios já apagada.
+
 - **Local:**
   - `disposable/DisposableDomainImportService.java:60-65`: o `start` é `synchronized`, e a
     conferência "already running" lê o banco antes de começar;
@@ -822,8 +850,9 @@ num commit só da 05-069, ou na mesma spec própria, para os dois serviços fica
 - **Evidência:** suspeito. Depende de mais de uma instância, e ainda não há staging de pé.
 - **Severidade / Esforço:** média / M.
 - **Muda comportamento?** Não, com uma instância.
-- **Decisão proposta:** adiar, com Issue, até staging ter réplicas. O caminho provável é um lock
-  consultivo do PostgreSQL (`pg_try_advisory_lock`) por repositório, ou o ShedLock no cron.
+- **Decisão proposta:** fazer antes do primeiro deploy, se staging ou produção puderem ter mais
+  de uma instância, como no APP-032. O caminho provável é um lock consultivo do PostgreSQL
+  (`pg_try_advisory_lock`) por repositório, ou o ShedLock no cron.
 
 #### EMS-005: permissão por rota libera, por padrão, o que não está na lista
 
@@ -1001,6 +1030,8 @@ num commit só da 05-069, ou na mesma spec própria, para os dois serviços fica
 
 #### EMS-016: hora sem `Clock`, com três jeitos de tratar o fuso
 
+Revisto em 2026-12-23, a pedido da Leila, junto com APP-024. A proposta anterior era adiar.
+
 - **Local:**
   - `Instant.now()` em `send/` e `template/`;
   - `LocalDateTime.now(ZoneOffset.UTC)` em `disposable/`;
@@ -1015,7 +1046,8 @@ num commit só da 05-069, ou na mesma spec própria, para os dois serviços fica
 - **Evidência:** confirmado.
 - **Severidade / Esforço:** baixa / M.
 - **Muda comportamento?** Não, com o servidor em UTC.
-- **Decisão proposta:** adiar, junto com APP-024.
+- **Decisão proposta:** fazer junto com APP-024: o mesmo fuso e a mesma migration das colunas
+  `TIMESTAMP`.
 
 #### LBD-001: mensagem malformada vai inteira para o log, com o link de login
 
