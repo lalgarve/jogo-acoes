@@ -23,7 +23,7 @@ A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a
 exceção é a proposta que a Leila pede para rever antes de confirmar: o achado ganha uma nota
 "Revisto em", com a proposta anterior e o motivo.
 
-**Progresso: 62 de 74 achados revisados (faltam 12).**
+**Progresso: 74 de 74 achados revisados (faltam 0).**
 
 ## Versões analisadas
 
@@ -1309,11 +1309,11 @@ que a 05-067 viu.
 
 | ID | Achado | Severidade | Esforço | Muda comportamento? | Decisão proposta | Decisão confirmada |
 |---|---|---|---|---|---|---|
-| FEA-001 | Cenários antigos do `app` descrevem telas e botões de uma interface que o `app` não tem | média | M | não | fazer | — |
-| FEA-002 | Cenários fora da ordem Given → When → Then | média | M | não | fazer | — |
-| FEA-003 | "Serviço de E-mail", em português, nos `.feature` do `email-service` | alta | P | não | fazer | — |
-| FEA-004 | Formato: história incompleta, linhas longas, comentários | baixa | P | não | fazer | — |
-| FEA-005 | Redação: sujeito faltando, "should", dois comportamentos num cenário, *Outline* de um exemplo | baixa | P | não | fazer | — |
+| FEA-001 | Cenários antigos do `app` descrevem telas e botões de uma interface que o `app` não tem | média | M | não | fazer | fazer |
+| FEA-002 | Cenários fora da ordem Given → When → Then | média | M | não | fazer | fazer |
+| FEA-003 | "Serviço de E-mail", em português, nos `.feature` do `email-service` | alta | P | não | fazer | fazer |
+| FEA-004 | Formato: história incompleta, linhas longas, comentários | baixa | P | não | fazer | fazer |
+| FEA-005 | Redação: sujeito faltando, "should", dois comportamentos num cenário, *Outline* de um exemplo | baixa | P | não | fazer | fazer |
 | FEA-006 | Cenário black-box especifica o desvio do captcha | média | P | sim | fazer (com APP-001) | fazer |
 
 Mudar o texto de um cenário muda também a classe de *steps* que o executa, mas não o
@@ -1345,6 +1345,7 @@ as specs referenciam.
 - **Severidade / Esforço:** média / M, para quatro arquivos e as classes de *steps*.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer, um arquivo por commit.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### FEA-002: cenários fora da ordem Given → When → Then
 
@@ -1371,6 +1372,7 @@ as specs referenciam.
 - **Severidade / Esforço:** média / M.
 - **Muda comportamento?** Não. Os cenários com duas rodadas viram dois cenários.
 - **Decisão proposta:** fazer, junto com FEA-001 nos arquivos do `app`.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### FEA-003: "Serviço de E-mail", em português, nos `.feature` do `email-service`
 
@@ -1385,6 +1387,7 @@ as specs referenciam.
 - **Severidade / Esforço:** alta (regra da constitution) / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### FEA-004: formato (história, linhas longas, comentários)
 
@@ -1408,6 +1411,7 @@ as specs referenciam.
 - **Severidade / Esforço:** baixa / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer, junto com FEA-001 e FEA-002 nos mesmos arquivos.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### FEA-005: redação
 
@@ -1428,6 +1432,7 @@ as specs referenciam.
 - **Severidade / Esforço:** baixa / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer, junto com FEA-001.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### FEA-006: cenário black-box especifica o desvio do captcha
 
@@ -1463,14 +1468,14 @@ achados e a avaliação dos pontos que a 05-066 deixou para depois (requisito 4 
 
 | ID | Achado | Severidade | Esforço | Muda comportamento? | Decisão proposta | Decisão confirmada |
 |---|---|---|---|---|---|---|
-| TST-001 | 23 classes com nome que não diz a categoria, e nenhuma convenção escrita | média | M | não | fazer | — |
-| TST-002 | Todas as categorias rodam juntas no surefire | alta | M | não | fazer | — |
-| TST-003 | Nenhuma regra confere nome e categoria | média | P | não | fazer (depois de TST-001) | — |
-| TST-004 | Um teste com mock fora do critério, outro em parte | média | P | não | fazer | — |
-| TST-005 | Check de given/when/then acusaria 287 métodos antigos, inclusive regras de arquitetura | média | P | não | não converter; ajustar o check na 05-071 | — |
-| TST-006 | Desvio "`ArchitectureTest` da `email-lambda` é `@QuarkusTest`" registrado sem existir | baixa | P | não | fazer | — |
+| TST-001 | 23 classes com nome que não diz a categoria, e nenhuma convenção escrita | média | M | não | fazer | fazer |
+| TST-002 | Todas as categorias rodam juntas no surefire | alta | M | não | fazer | fazer |
+| TST-003 | Nenhuma regra confere nome e categoria | média | P | não | fazer (depois de TST-001) | fazer |
+| TST-004 | Um teste com mock fora do critério, outro em parte | média | P | não | fazer | fazer |
+| TST-005 | Check de given/when/then acusaria 287 métodos antigos, inclusive regras de arquitetura | média | P | não | não converter; ajustar o check na 05-071 | fazer |
+| TST-006 | Desvio "`ArchitectureTest` da `email-lambda` é `@QuarkusTest`" registrado sem existir | baixa | P | não | fazer | fazer |
 | TST-007 | `AltchaSmokeTest` testa a biblioteca, e o verificador real não tem teste de unidade | baixa | P | não | fazer | fazer |
-| TST-008 | Sem script para as referências `Classe#método` dos `tests.md` | baixa | P | não | adiar (05-071) | — |
+| TST-008 | Sem script para as referências `Classe#método` dos `tests.md` | baixa | P | não | adiar (05-071) | adiar |
 | TST-009 | Caderno de testes manuais fora dos padrões e desatualizado | média | M | não | fazer (spec própria) | fazer |
 | TST-010 | Cenário do limite de dispositivos não prova que o dispositivo derrubado perde o acesso | média | P | não | fazer (com APP-003) | fazer |
 
@@ -1497,6 +1502,7 @@ achados e a avaliação dos pontos que a 05-066 deixou para depois (requisito 4 
   terminam em `IntegrationTest`.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer, junto com TST-002.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### TST-002: todas as categorias rodam juntas no surefire
 
@@ -1520,6 +1526,7 @@ achados e a avaliação dos pontos que a 05-066 deixou para depois (requisito 4 
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer, antes da 05-071. Pode ser a primeira tarefa dela, se a Leila
   preferir.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### TST-003: nenhuma regra confere nome e categoria
 
@@ -1538,6 +1545,7 @@ achados e a avaliação dos pontos que a 05-066 deixou para depois (requisito 4 
 - **Severidade / Esforço:** média / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer, depois de TST-001.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### TST-004: um teste com mock fora do critério, outro em parte
 
@@ -1564,6 +1572,7 @@ achados e a avaliação dos pontos que a 05-066 deixou para depois (requisito 4 
   - o teste `complete…` sai da classe com mock e vai para um teste de persistência ou de
     integração do handler;
   - as outras quatro classes ficam como estão.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### TST-005: o check de given/when/then acusaria 287 métodos antigos
 
@@ -1587,6 +1596,11 @@ achados e a avaliação dos pontos que a 05-066 deixou para depois (requisito 4 
 
   A segunda pode ser uma mudança no check do `dev-process`, por exemplo isentar também as classes
   que importam `com.tngtech.archunit`, ou trocar as regras para `@AnalyzeClasses` + `@ArchTest`.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23): converter os 247 métodos antigos para
+  given/when/then. Não converter deixa uma complexidade extra no projeto: a lista de supressão e
+  dois estilos de teste convivendo. O custo da conversão em massa só pesaria se ela fosse feita
+  por humanos. Com isso, a 05-071 liga o check sem a supressão das classes antigas. A isenção das
+  regras de arquitetura (40 métodos) continua, porque a constitution as isenta.
 
 #### TST-006: desvio registrado sem existir
 
@@ -1600,6 +1614,7 @@ achados e a avaliação dos pontos que a 05-066 deixou para depois (requisito 4 
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer: tirar o item da lista de desvios. A 05-066 fica como está, porque
   é histórico.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### TST-007: `AltchaSmokeTest` testa a biblioteca
 
@@ -1629,6 +1644,7 @@ achados e a avaliação dos pontos que a 05-066 deixou para depois (requisito 4 
 - **Severidade / Esforço:** baixa / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** adiar para a 05-071, como um passo da CI, quando houver mais `tests.md`.
+- **Decisão confirmada:** adiar (Leila, 2026-12-23).
 
 #### TST-009: caderno de testes manuais fora dos padrões e desatualizado
 

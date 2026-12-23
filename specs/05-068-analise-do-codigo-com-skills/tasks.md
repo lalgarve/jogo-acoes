@@ -114,3 +114,7 @@ spec não tem código testável, então não há `tests.md` nem task de conferê
   - **CFG-004 e CFG-005 revistos:** o CFG-004 passou de "não fazer" para um teste que compara
     staging e produção. O CFG-005 foi separado: TLS antes do primeiro deploy, credencial por
     serviço adiada.
+  - **TST-005:** a decisão confirmada é converter os testes antigos para given/when/then, contra a
+    proposta de não converter.
+  - **Revisão completa:** os 74 achados têm decisão confirmada. Falta abrir as Issues dos "adiar",
+    com pedido explícito.
