@@ -23,7 +23,7 @@ A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a
 exceção é a proposta que a Leila pede para rever antes de confirmar: o achado ganha uma nota
 "Revisto em", com a proposta anterior e o motivo.
 
-**Progresso: 37 de 74 achados revisados (faltam 37).**
+**Progresso: 44 de 74 achados revisados (faltam 30).**
 
 ## Versões analisadas
 
@@ -762,13 +762,13 @@ repositório, e controller sem repositório.
 
 | ID | Achado | Severidade | Esforço | Muda comportamento? | Decisão proposta | Decisão confirmada |
 |---|---|---|---|---|---|---|
-| EMS-001 | `ApprovedDomainRepository.deleteAllNotSeeded` existe só para os testes | alta | P | não | fazer | — |
-| EMS-002 | Migration V4 semeia em todo ambiente um domínio usado pelos testes | média | P | não | fazer | — |
-| EMS-003 | `POST /emails` consulta DNS dentro da transação e abre uma segunda conexão | média | P | não | fazer | — |
-| EMS-004 | Importação diária sem coordenação entre instâncias; duas importações simultâneas apagam domínios | média | M | não | fazer antes do primeiro deploy | — |
-| EMS-005 | Permissão por rota libera, por padrão, o que não está na lista | média | P | não (hoje) | fazer | — |
-| EMS-006 | Sem tratamento para exceção genérica: 500 fora do formato `Error` | média | M | sim | fazer (com APP-011) | — |
-| EMS-007 | Nome do template no SES pode colidir entre clientes | baixa | P | sim | adiar | — |
+| EMS-001 | `ApprovedDomainRepository.deleteAllNotSeeded` existe só para os testes | alta | P | não | fazer | fazer |
+| EMS-002 | Migration V4 semeia em todo ambiente um domínio usado pelos testes | média | P | não | fazer | fazer |
+| EMS-003 | `POST /emails` consulta DNS dentro da transação e abre uma segunda conexão | média | P | não | fazer | fazer |
+| EMS-004 | Importação diária sem coordenação entre instâncias; duas importações simultâneas apagam domínios | média | M | não | fazer antes do primeiro deploy | fazer |
+| EMS-005 | Permissão por rota libera, por padrão, o que não está na lista | média | P | não (hoje) | fazer | fazer |
+| EMS-006 | Sem tratamento para exceção genérica: 500 fora do formato `Error` | média | M | sim | fazer (com APP-011) | fazer |
+| EMS-007 | Nome do template no SES pode colidir entre clientes | baixa | P | sim | adiar | fazer |
 | EMS-008 | Criação de template confere e depois grava: corrida dá 500 e deixa o SES diferente do banco | baixa | P | sim | fazer (spec própria ou 05-064) | — |
 | EMS-009 | Agendamento ligado duas vezes, cron sem fuso, uma thread para todas as tarefas | baixa | P | não | fazer | — |
 | EMS-010 | Download de lista sem proteção contra SSRF | baixa | M | sim | não fazer | — |
@@ -798,6 +798,7 @@ num commit só da 05-069, ou na mesma spec própria, para os dois serviços fica
 - **Severidade / Esforço:** alta (regra da constitution) / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer. A limpeza vai para o `testsupport`, com SQL direto.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### EMS-002: migration V4 semeia em todo ambiente um domínio usado pelos testes
 
@@ -813,6 +814,7 @@ num commit só da 05-069, ou na mesma spec própria, para os dois serviços fica
 - **Muda comportamento?** Não, para um envio real: o DNS aprova o domínio.
 - **Decisão proposta:** fazer, se a Leila confirmar que o seed é só de teste. O domínio entra na
   zona do DNS de teste (`docker/dns/`), e uma migration nova apaga a linha `SEED`.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### EMS-003: `POST /emails` consulta DNS dentro da transação e abre uma segunda conexão
 
@@ -837,6 +839,7 @@ num commit só da 05-069, ou na mesma spec própria, para os dois serviços fica
 - **Muda comportamento?** Não. A ordem das conferências e as respostas continuam iguais.
 - **Decisão proposta:** fazer. As conferências passam para antes de `transaction.execute`, e só o
   `saveAndFlush` fica dentro da transação.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### EMS-004: importação diária sem coordenação entre instâncias
 
@@ -864,6 +867,7 @@ réplicas. Esperar a réplica existir é descobrir o problema com a lista de dom
 - **Decisão proposta:** fazer antes do primeiro deploy, se staging ou produção puderem ter mais
   de uma instância, como no APP-032. O caminho provável é um lock consultivo do PostgreSQL
   (`pg_try_advisory_lock`) por repositório, ou o ShedLock no cron.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### EMS-005: permissão por rota libera, por padrão, o que não está na lista
 
@@ -890,6 +894,7 @@ réplicas. Esperar a réplica existir é descobrir o problema com a lista de dom
   - rota sem permissão mapeada recebe 403;
   - um teste percorre os mapeamentos do Spring MVC e confere que toda rota tem permissão;
   - o padrão do `@Value` do Swagger passa a ser `false`.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### EMS-006: sem tratamento para exceção genérica
 
@@ -907,6 +912,7 @@ réplicas. Esperar a réplica existir é descobrir o problema com a lista de dom
 - **Muda comportamento?** Sim: o corpo do 500.
 - **Decisão proposta:** fazer, junto com APP-011 e depois da 05-064, para os dois serviços terem o
   mesmo tratamento.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### EMS-007: nome do template no SES pode colidir entre clientes
 
@@ -924,6 +930,7 @@ réplicas. Esperar a réplica existir é descobrir o problema com a lista de dom
 - **Muda comportamento?** Sim: o contrato passaria a restringir o nome.
 - **Decisão proposta:** adiar, com Issue. A correção natural é o contrato aceitar só o que o SES
   aceita, sem `__`, e isso é mudança de contrato.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### EMS-008: criação de template confere e depois grava
 
