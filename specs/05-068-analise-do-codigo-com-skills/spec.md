@@ -1,6 +1,6 @@
 # Spec: análise do código com as skills
 
-**Status:** rascunho
+**Status:** aprovada (Leila, 2026-12-23)
 **Issue:** —
 **Iteração:** iteration-5
 

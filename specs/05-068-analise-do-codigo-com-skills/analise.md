@@ -256,6 +256,7 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Decisão proposta:** adiar. Guardar só o hash conflita com a decisão de reenvio da 05-058, e as
   duas coisas precisam ser decididas juntas.
 - **Decisão confirmada:** adiar para a 05-058 (Leila, 2026-12-22).
+- **Issue:** [#117](https://github.com/lalgarve/jogo-acoes/issues/117), a da spec 05-058.
 
 #### APP-009: `POST /login-requests` sem limite de frequência
 
@@ -272,6 +273,7 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Decisão proposta:** adiar, com Issue. Depende da 05-058 e de escolher onde guardar o contador:
   com mais de uma instância, um contador em memória não funciona, como avisa a skill.
 - **Decisão confirmada:** adiar (Leila, 2026-12-22).
+- **Issue:** [#226](https://github.com/lalgarve/jogo-acoes/issues/226).
 
 #### APP-010: contrato sem os limites do banco; entrada inválida vira 500
 
@@ -371,6 +373,7 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Decisão proposta:** adiar, com Issue para decidir a regra primeiro. Trocar as associações por
   ids é grande e mexe em consultas que a 05-038 otimizou.
 - **Decisão confirmada:** adiar (Leila, 2026-12-22).
+- **Issue:** [#227](https://github.com/lalgarve/jogo-acoes/issues/227).
 
 #### APP-015: gerador do OpenAPI configurado para Boot 3, com nomes que colidem com o domínio
 
@@ -569,6 +572,7 @@ valor gravado está; hoje, o dado de desenvolvimento pode ser descartado.
 - **Decisão proposta:** adiar para a 05-071. É gate de CI, que esta análise deixou fora do
   escopo.
 - **Decisão confirmada:** adiar (Leila, 2026-12-23).
+- **Issue:** [#228](https://github.com/lalgarve/jogo-acoes/issues/228).
 
 #### APP-026: listas sem paginação e filtro feito em memória
 
@@ -1247,6 +1251,7 @@ na rede lê a credencial e pode alterar a configuração entregue, por exemplo o
   - **Uma credencial por serviço:** adiar, com Issue. O ganho é pequeno enquanto os arquivos não
     tiverem segredo.
 - **Decisão confirmada:** fazer o TLS; adiar a credencial por serviço (Leila, 2026-12-23).
+- **Issue:** [#230](https://github.com/lalgarve/jogo-acoes/issues/230), só para a credencial por serviço.
 
 #### CFG-006: Spring Cloud 2025.1, feito para o Boot 4.0, usado com o Boot 4.1
 
@@ -1266,6 +1271,7 @@ na rede lê a credencial e pode alterar a configuração entregue, por exemplo o
 - **Decisão proposta:** adiar para a 05-071, junto da atualização automática de dependências, que
   avisa quando o release sair.
 - **Decisão confirmada:** adiar (Leila, 2026-12-23).
+- **Issue:** [#229](https://github.com/lalgarve/jogo-acoes/issues/229).
 
 #### CFG-007: imagem do `config-server` roda como root, sem digest
 
@@ -1645,6 +1651,7 @@ achados e a avaliação dos pontos que a 05-066 deixou para depois (requisito 4 
 - **Muda comportamento?** Não.
 - **Decisão proposta:** adiar para a 05-071, como um passo da CI, quando houver mais `tests.md`.
 - **Decisão confirmada:** adiar (Leila, 2026-12-23).
+- **Issue:** nenhuma; vai direto para a spec 05-071.
 
 #### TST-009: caderno de testes manuais fora dos padrões e desatualizado
 

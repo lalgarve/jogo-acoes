@@ -14,7 +14,7 @@ spec não tem código testável, então não há `tests.md` nem task de conferê
 | ~~T004~~ | ~~Análise do `config-server` e do `config-repo/`~~ | T001 | [P] | — |
 | ~~T005~~ | ~~Análise dos `.feature` do `app`, do `email-service` e do `blackbox-tests/` (skill `gherkin`)~~ | T001 | [P] | — |
 | ~~T005a~~ | ~~Recontar as classes de teste; análise detalhada, classe por classe, no `analise-testes.md`, e dos pontos adiados pela 05-066 (requisito 4 da `spec.md`)~~ | T001 | [P] | — |
-| T006 | Consolidar `analise.md` e levar as decisões propostas à Leila; depois da confirmação, abrir uma Issue por achado "adiar" (com pedido explícito) | T002–T005a | | — |
+| ~~T006~~ | ~~Consolidar `analise.md` e levar as decisões propostas à Leila; depois da confirmação, abrir uma Issue por achado "adiar" (com pedido explícito)~~ | T002–T005a | | #226, #227, #228, #229, #230 |
 
 ## Registro
 
@@ -116,5 +116,10 @@ spec não tem código testável, então não há `tests.md` nem task de conferê
     serviço adiada.
   - **TST-005:** a decisão confirmada é converter os testes antigos para given/when/then, contra a
     proposta de não converter.
-  - **Revisão completa:** os 74 achados têm decisão confirmada. Falta abrir as Issues dos "adiar",
-    com pedido explícito.
+  - **Revisão completa:** os 74 achados têm decisão confirmada.
+  - **Issues dos "adiar",** abertas a pedido da Leila: #226 (APP-009), #227 (APP-014), #228
+    (APP-025), #229 (CFG-006) e #230 (CFG-005, só a credencial por serviço). APP-008 fica na
+    #117, a da spec 05-058, e TST-008 vai direto para a 05-071.
+  - **Constitution:** a seção "Estrutura do teste: given/when/then" deixa de dispensar os testes
+    antigos, por causa de TST-005.
+  - T006 concluída, e com ela a spec.
