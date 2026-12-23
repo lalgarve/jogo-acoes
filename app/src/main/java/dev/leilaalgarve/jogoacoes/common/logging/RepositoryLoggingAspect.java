@@ -3,13 +3,11 @@ package dev.leilaalgarve.jogoacoes.common.logging;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.reflect.MethodSignature;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.repository.Repository;
 import org.springframework.stereotype.Component;
-
-import java.util.Arrays;
-import java.util.stream.Collectors;
 
 /**
  * Spec 05-011: logs, at DEBUG, every call to a Spring Data repository method -- reads and
@@ -36,7 +34,7 @@ public class RepositoryLoggingAspect {
             return joinPoint.proceed();
         }
         String label = repositoryInterfaceName(joinPoint) + "." + joinPoint.getSignature().getName();
-        logger.debug("--> {}({})", label, formatArgs(joinPoint.getArgs()));
+        logger.debug("--> {}({})", label, formatArgs(joinPoint));
         try {
             Object result = joinPoint.proceed();
             logger.debug("<-- {} returned {}", label, LogFormatter.summarize(result));
@@ -60,7 +58,8 @@ public class RepositoryLoggingAspect {
         return joinPoint.getSignature().getDeclaringType().getSimpleName();
     }
 
-    private String formatArgs(Object[] args) {
-        return Arrays.stream(args).map(LogFormatter::summarize).collect(Collectors.joining(", "));
+    private String formatArgs(ProceedingJoinPoint joinPoint) {
+        String[] names = ((MethodSignature) joinPoint.getSignature()).getParameterNames();
+        return LogFormatter.summarizeArguments(names, joinPoint.getArgs());
     }
 }
