@@ -23,7 +23,7 @@ A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a
 exceção é a proposta que a Leila pede para rever antes de confirmar: o achado ganha uma nota
 "Revisto em", com a proposta anterior e o motivo.
 
-**Progresso: 57 de 74 achados revisados (faltam 17).**
+**Progresso: 62 de 74 achados revisados (faltam 12).**
 
 ## Versões analisadas
 
@@ -1130,13 +1130,13 @@ specs 05-030 e 05-042.
 
 | ID | Achado | Severidade | Esforço | Muda comportamento? | Decisão proposta | Decisão confirmada |
 |---|---|---|---|---|---|---|
-| CFG-001 | Perfil padrão `docker` no `app` e no `email-service`: sem perfil, sobem com a configuração de teste | média | M | sim | fazer (spec própria) | — |
-| CFG-002 | Swagger UI e contrato do `app` abertos em staging e produção | baixa | P | sim | fazer | — |
-| CFG-003 | Cookie de sessão sem `Secure` garantido atrás de um proxy com TLS | média | P | sim | fazer | — |
+| CFG-001 | Perfil padrão `docker` no `app` e no `email-service`: sem perfil, sobem com a configuração de teste | média | M | sim | fazer (spec própria) | fazer |
+| CFG-002 | Swagger UI e contrato do `app` abertos em staging e produção | baixa | P | sim | fazer | fazer |
+| CFG-003 | Cookie de sessão sem `Secure` garantido atrás de um proxy com TLS | média | P | sim | fazer | fazer |
 | CFG-004 | Staging e produção são cópias, e já divergiram | baixa | P | não | fazer (teste que compara os pares) | fazer |
 | CFG-005 | `config-server` com uma credencial só para todos os clientes, e transporte não definido | baixa | M | não | TLS: fazer antes do primeiro deploy; credencial por serviço: adiar | fazer o TLS; adiar a credencial por serviço |
-| CFG-006 | Spring Cloud 2025.1, feito para o Boot 4.0, usado com o Boot 4.1 | baixa | P | não | adiar (05-071) | — |
-| CFG-007 | Imagem do `config-server` roda como root, sem digest | média | P | não | fazer (com APP-016) | — |
+| CFG-006 | Spring Cloud 2025.1, feito para o Boot 4.0, usado com o Boot 4.1 | baixa | P | não | adiar (05-071) | adiar |
+| CFG-007 | Imagem do `config-server` roda como root, sem digest | média | P | não | fazer (com APP-016) | fazer |
 
 ### Achados
 
@@ -1165,6 +1165,7 @@ specs 05-030 e 05-042.
   perfil.
 - **Muda comportamento?** Sim: sem perfil, o serviço não sobe.
 - **Decisão proposta:** fazer, numa spec própria que reveja a decisão da 05-035.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### CFG-002: Swagger UI e contrato do `app` abertos em staging e produção
 
@@ -1181,6 +1182,7 @@ specs 05-030 e 05-042.
 - **Muda comportamento?** Sim: a tela some em staging e produção.
 - **Decisão proposta:** fazer, como no `email-service`: springdoc desligado no `config-repo`, e o
   `permitAll` condicionado à propriedade.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### CFG-003: cookie de sessão sem `Secure` garantido atrás de um proxy com TLS
 
@@ -1199,6 +1201,7 @@ specs 05-030 e 05-042.
 - **Muda comportamento?** Sim: o atributo do cookie.
 - **Decisão proposta:** fazer: `server.servlet.session.cookie.secure: true` e
   `server.forward-headers-strategy: framework` nos dois perfis de fora do docker.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### CFG-004: staging e produção são cópias, e já divergiram
 
@@ -1262,6 +1265,7 @@ na rede lê a credencial e pode alterar a configuração entregue, por exemplo o
 - **Muda comportamento?** Não.
 - **Decisão proposta:** adiar para a 05-071, junto da atualização automática de dependências, que
   avisa quando o release sair.
+- **Decisão confirmada:** adiar (Leila, 2026-12-23).
 
 #### CFG-007: imagem do `config-server` roda como root, sem digest
 
@@ -1272,6 +1276,7 @@ na rede lê a credencial e pode alterar a configuração entregue, por exemplo o
 - **Severidade / Esforço:** média / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer, junto com APP-016 e EMS-014. O digest fica para a 05-071.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 ## `.feature` (T005)
 
