@@ -21,13 +21,22 @@ COPY docs docs
 COPY app/src app/src
 RUN mvn -B -pl app -am package -DskipTests
 
-FROM eclipse-temurin:21-jre
+# What both images below share. The application runs as an unprivileged user; the files in /app stay
+# owned by root, so the process can read them but not change them.
+FROM eclipse-temurin:21-jre AS runtime
+RUN groupadd --system app && useradd --system --gid app --no-create-home --shell /usr/sbin/nologin app
 WORKDIR /app
 COPY --from=build /build/app/target/*.jar app.jar
-# JaCoCo's runtime agent + CLI (spec 05-014) -- present in every image, but inert: only
-# docker-compose.blackbox.yml actually attaches the agent (via JAVA_TOOL_OPTIONS), so this
-# doesn't change anything about how the image runs outside that overlay.
-COPY --from=build /build/app/target/jacoco/jacocoagent.jar /app/jacocoagent.jar
-COPY --from=build /build/app/target/jacoco/jacococli.jar /app/jacococli.jar
+USER app
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
+
+# JaCoCo's runtime agent + CLI (spec 05-014), only for docker-compose.blackbox.yml, which selects
+# this stage and attaches the agent via JAVA_TOOL_OPTIONS.
+FROM runtime AS blackbox
+COPY --from=build /build/app/target/jacoco/jacocoagent.jar /app/jacocoagent.jar
+COPY --from=build /build/app/target/jacoco/jacococli.jar /app/jacococli.jar
+
+# The image for every other environment, without test tools. Keep it last: a build without --target
+# uses the last stage.
+FROM runtime AS production

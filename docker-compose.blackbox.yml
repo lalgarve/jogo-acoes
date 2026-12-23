@@ -9,6 +9,11 @@
 # sync when they change.
 services:
   app:
+    # The Dockerfile stage that carries the JaCoCo agent. It has its own image name so that it never
+    # replaces, or is replaced by, the image of a plain `docker compose up`.
+    build:
+      target: blackbox
+    image: jogo-acoes-app-blackbox
     environment:
       SPRING_PROFILES_ACTIVE: docker,blackbox
       ADMIN_EMAIL: success+admin@simulator.amazonses.com
