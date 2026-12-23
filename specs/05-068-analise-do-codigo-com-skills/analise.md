@@ -618,7 +618,10 @@ jogadores.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** não fazer. Trocar por `@Retryable` exige um bean separado para o proxy e
   não reduz conceitos. O detalhe da interrupção é muito pequeno para virar mudança.
-- **Decisão confirmada:** fazer (Leila, 2026-12-23).
+- **Decisão confirmada:** fazer (Leila, 2026-12-23), as duas partes:
+  - trocar o retry feito à mão pelo `@Retryable`, num bean separado;
+  - quando a thread for interrompida durante a espera, desistir na hora, sem fazer a tentativa
+    seguinte.
 
 #### APP-029: métodos de repositório usados só por testes
 
