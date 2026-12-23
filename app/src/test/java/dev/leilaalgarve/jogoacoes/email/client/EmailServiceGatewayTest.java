@@ -16,6 +16,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.util.TestPropertyValues;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.http.ResponseEntity;
+import org.springframework.resilience.annotation.EnableResilientMethods;
 
 import java.util.Map;
 import java.util.Optional;
@@ -51,7 +52,7 @@ class EmailServiceGatewayTest {
         TestPropertyValues.of("email-service.base-url=http://unused.test").applyTo(context);
         context.registerBean(TemplatesApi.class, () -> templates);
         context.registerBean(EmailsApi.class, () -> emails);
-        context.register(EmailServiceGateway.class);
+        context.register(RetryConfiguration.class, EmailServiceRetry.class, EmailServiceGateway.class);
         context.refresh();
         gateway = context.getBean(EmailServiceGateway.class);
     }
@@ -117,6 +118,14 @@ class EmailServiceGatewayTest {
         assertThat(attempts).hasValue(1);
         assertThat(thrown).isInstanceOf(EmailServiceUnavailableException.class);
         assertThat(Thread.currentThread().isInterrupted()).isTrue();
+    }
+
+    /**
+     * EmailServiceClientConfiguration would bring the real Feign clients along. Not a
+     * {@code @Configuration}, so that component scanning never adds it to a real app context.
+     */
+    @EnableResilientMethods
+    static class RetryConfiguration {
     }
 
     private static FeignException serviceUnavailable() {

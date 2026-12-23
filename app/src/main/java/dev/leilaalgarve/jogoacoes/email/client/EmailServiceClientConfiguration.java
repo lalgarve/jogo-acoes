@@ -6,6 +6,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.resilience.annotation.EnableResilientMethods;
 
 /**
  * Wires the Feign client generated from docs/openapi-email-service.yaml (spec 05-034). Active
@@ -15,10 +16,13 @@ import org.springframework.context.annotation.Configuration;
  *
  * <p>The client package is named as a string on purpose: only EmailServiceGateway may depend on
  * the generated classes (ArchitectureTest).
+ *
+ * <p>{@code @EnableResilientMethods} turns on the {@code @Retryable} of EmailServiceRetry.
  */
 @Configuration
 @ConditionalOnProperty("email-service.base-url")
 @EnableFeignClients(basePackages = "dev.leilaalgarve.jogoacoes.email.client.api")
+@EnableResilientMethods
 class EmailServiceClientConfiguration {
 
     static final String API_KEY_HEADER = "X-API-Key";
