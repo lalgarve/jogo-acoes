@@ -23,7 +23,7 @@ A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a
 exceção é a proposta que a Leila pede para rever antes de confirmar: o achado ganha uma nota
 "Revisto em", com a proposta anterior e o motivo.
 
-**Progresso: 53 de 74 achados revisados (faltam 21).**
+**Progresso: 55 de 74 achados revisados (faltam 19).**
 
 ## Versões analisadas
 
@@ -778,8 +778,8 @@ repositório, e controller sem repositório.
 | EMS-014 | Imagem roda como root, com imagens base sem digest | média | P | não | fazer (com APP-016) | fazer |
 | EMS-015 | Configuração espalhada em `@Value` | baixa | P | não | fazer (com APP-020) | fazer |
 | EMS-016 | Hora sem `Clock`, com três jeitos de tratar o fuso | baixa | M | não | fazer (com APP-024) | fazer |
-| LBD-001 | Mensagem malformada vai inteira para o log, com o link de login | média | P | não | fazer | — |
-| LBD-002 | Comentários desatualizados no `email-lambda/pom.xml` e no `EmailQueueMessage` | baixa | P | não | fazer | — |
+| LBD-001 | Mensagem malformada vai inteira para o log, com o link de login | média | P | não | fazer | fazer |
+| LBD-002 | Comentários desatualizados no `email-lambda/pom.xml` e no `EmailQueueMessage` | baixa | P | não | fazer | fazer |
 
 Vários achados repetem um do `app` (EMS-006, EMS-012 a EMS-016). A proposta é tratar cada par
 num commit só da 05-069, ou na mesma spec própria, para os dois serviços ficarem iguais.
@@ -1089,6 +1089,7 @@ Revisto em 2026-12-23, a pedido da Leila, junto com APP-024. A proposta anterior
 - **Muda comportamento?** Não, para o envio. Muda só o texto do erro.
 - **Decisão proposta:** fazer. A mensagem de erro passa a citar só o `correlationId`, quando
   existir, e o campo que falta.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### LBD-002: comentários desatualizados
 
@@ -1104,6 +1105,7 @@ Revisto em 2026-12-23, a pedido da Leila, junto com APP-024. A proposta anterior
 - **Severidade / Esforço:** baixa / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 ## `config-server` e `config-repo/` (T004)
 
