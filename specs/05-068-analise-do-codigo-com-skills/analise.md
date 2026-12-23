@@ -23,7 +23,7 @@ A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a
 exceção é a proposta que a Leila pede para rever antes de confirmar: o achado ganha uma nota
 "Revisto em", com a proposta anterior e o motivo.
 
-**Progresso: 44 de 74 achados revisados (faltam 30).**
+**Progresso: 45 de 74 achados revisados (faltam 29).**
 
 ## Versões analisadas
 
@@ -768,8 +768,8 @@ repositório, e controller sem repositório.
 | EMS-004 | Importação diária sem coordenação entre instâncias; duas importações simultâneas apagam domínios | média | M | não | fazer antes do primeiro deploy | fazer |
 | EMS-005 | Permissão por rota libera, por padrão, o que não está na lista | média | P | não (hoje) | fazer | fazer |
 | EMS-006 | Sem tratamento para exceção genérica: 500 fora do formato `Error` | média | M | sim | fazer (com APP-011) | fazer |
-| EMS-007 | Nome do template no SES pode colidir entre clientes | baixa | P | sim | adiar | fazer |
-| EMS-008 | Criação de template confere e depois grava: corrida dá 500 e deixa o SES diferente do banco | baixa | P | sim | fazer (spec própria ou 05-064) | — |
+| EMS-007 | Nome do template no SES pode colidir entre clientes | baixa | P | sim | adiar | fazer, na 05-064 |
+| EMS-008 | Criação de template confere e depois grava: corrida dá 500 e deixa o SES diferente do banco | baixa | P | sim | fazer (spec própria ou 05-064) | fazer, na 05-064 |
 | EMS-009 | Agendamento ligado duas vezes, cron sem fuso, uma thread para todas as tarefas | baixa | P | não | fazer | — |
 | EMS-010 | Download de lista sem proteção contra SSRF | baixa | M | sim | não fazer | — |
 | EMS-011 | Descrição do `email-service/pom.xml` em português | alta | P | não | fazer | — |
@@ -930,7 +930,7 @@ réplicas. Esperar a réplica existir é descobrir o problema com a lista de dom
 - **Muda comportamento?** Sim: o contrato passaria a restringir o nome.
 - **Decisão proposta:** adiar, com Issue. A correção natural é o contrato aceitar só o que o SES
   aceita, sem `__`, e isso é mudança de contrato.
-- **Decisão confirmada:** fazer (Leila, 2026-12-23).
+- **Decisão confirmada:** fazer, na 05-064 (Leila, 2026-12-23).
 
 #### EMS-008: criação de template confere e depois grava
 
@@ -948,6 +948,7 @@ réplicas. Esperar a réplica existir é descobrir o problema com a lista de dom
 - **Muda comportamento?** Sim: o 500 vira 409, e o SES volta ao conteúdo do banco.
 - **Decisão proposta:** fazer, numa spec própria ou dentro da 05-064, que ainda não começou.
   Depende da decisão da Leila de ampliar a 05-064.
+- **Decisão confirmada:** fazer, na 05-064 (Leila, 2026-12-23).
 
 #### EMS-009: agendamento ligado duas vezes, cron sem fuso, uma thread para todas as tarefas
 

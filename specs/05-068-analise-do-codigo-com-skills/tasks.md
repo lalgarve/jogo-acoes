@@ -106,3 +106,8 @@ spec não tem código testável, então não há `tests.md` nem task de conferê
     produção. As propostas de APP-023, APP-024, APP-026, EMS-004 e EMS-016 mudaram para "fazer",
     cada uma com uma nota "Revisto em" e a proposta anterior.
   - **APP-012:** a decisão confirmada mudou de "adiar" para "fazer, numa spec própria".
+  - **EMS-007 e EMS-008 na 05-064:** os dois tratam de `POST /templates` e do contrato, e vão para
+    a spec 05-064. Ela diz hoje que não muda comportamento visto por quem usa a API, e os dois
+    mudam (o nome do template passa a ser restrito no contrato, e o 500 da corrida vira 409). Por
+    isso a 05-064 precisa ser reaberta e aprovada de novo antes de recebê-los. O EMS-006 continua
+    com o APP-011, e o EMS-005 vai para uma spec de segurança.
