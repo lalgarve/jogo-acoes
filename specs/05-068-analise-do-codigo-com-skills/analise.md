@@ -23,7 +23,7 @@ A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a
 exceção é a proposta que a Leila pede para rever antes de confirmar: o achado ganha uma nota
 "Revisto em", com a proposta anterior e o motivo.
 
-**Progresso: 33 de 74 achados revisados (faltam 41).**
+**Progresso: 37 de 74 achados revisados (faltam 37).**
 
 ## Versões analisadas
 
@@ -79,10 +79,10 @@ módulos, repositório só no módulo dono e fronteira com o `email-service` e o
 | APP-024 | Hora sem `Clock` e `LocalDateTime` sem fuso | baixa | M | não | fazer antes da produção | fazer |
 | APP-025 | Sem SBOM nem auditoria de dependências | baixa | M | não | adiar | adiar |
 | APP-026 | Listas sem paginação e filtro feito em memória | baixa | M | sim | fazer (spec própria) | fazer |
-| APP-027 | Papéis semeados por migration (V5) | baixa | P | não | não fazer | — |
-| APP-028 | Retry feito à mão com `Thread.sleep` no `EmailServiceGateway` | baixa | P | não | não fazer | — |
-| APP-029 | Métodos de repositório usados só por testes | alta | P | não | fazer | — |
-| APP-030 | Descrição do `app/pom.xml` em português | alta | P | não | fazer | — |
+| APP-027 | Papéis semeados por migration (V5) | baixa | P | não | não fazer | não fazer |
+| APP-028 | Retry feito à mão com `Thread.sleep` no `EmailServiceGateway` | baixa | P | não | não fazer | fazer |
+| APP-029 | Métodos de repositório usados só por testes | alta | P | não | fazer | fazer |
+| APP-030 | Descrição do `app/pom.xml` em português | alta | P | não | fazer | fazer |
 | APP-031 | Nenhum endpoint entrega o desafio do captcha: um cliente real não gera `captchaToken` válido | alta | M | sim | fazer (com APP-001) | fazer |
 | APP-032 | Segredo do ALTCHA com valor padrão público | alta | P | sim | fazer (antes de APP-001) | fazer |
 | APP-033 | Um token de captcha resolvido serve para vários pedidos durante 5 minutos | média | P | sim | fazer (com APP-001) | fazer |
@@ -604,6 +604,7 @@ jogadores.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** não fazer. A skill genérica conflita com a constitution aqui ("Código de
   teste/dev nunca dentro da aplicação").
+- **Decisão confirmada:** não fazer (Leila, 2026-12-23).
 
 #### APP-028: retry feito à mão com `Thread.sleep` no `EmailServiceGateway`
 
@@ -617,6 +618,7 @@ jogadores.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** não fazer. Trocar por `@Retryable` exige um bean separado para o proxy e
   não reduz conceitos. O detalhe da interrupção é muito pequeno para virar mudança.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### APP-029: métodos de repositório usados só por testes
 
@@ -640,6 +642,7 @@ Achado durante a T003, com a mesma busca que deu EMS-001.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer. Os testes passam a consultar pelo `JdbcTemplate`, ou por um
   repositório declarado em `app/src/test`.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### APP-030: descrição do `app/pom.xml` em português
 
@@ -654,6 +657,7 @@ Achado durante a T003, junto com EMS-011.
 - **Severidade / Esforço:** alta (regra da constitution) / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### APP-031: nenhum endpoint entrega o desafio do captcha
 
