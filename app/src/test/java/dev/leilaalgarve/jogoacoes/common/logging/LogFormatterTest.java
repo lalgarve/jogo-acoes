@@ -58,6 +58,60 @@ class LogFormatterTest {
         assertThat(LogFormatter.summarize(a)).isEqualTo(a.toString());
     }
 
+    @Test
+    void omitsSensitiveFieldsAtAnyDepthAndKeepsTheOthers() {
+        // given
+        record Link(long id, String token) {
+        }
+        record Session(long id, String httpSessionId, Link linkRecord) {
+        }
+
+        // when
+        String summary = LogFormatter.summarize(new Session(1, "session-secret", new Link(2, "token-secret")));
+
+        // then
+        assertThat(summary).isEqualTo("{\"id\":1,\"linkRecord\":{\"id\":2}}");
+    }
+
+    @Test
+    void omitsSensitiveFieldsOfTheItemKeptFromATruncatedList() {
+        // given
+        record Email(String email, String link) {
+        }
+        Email first = new Email("joao@exemplo.com", "https://exemplo.com/login-links/token-secret");
+
+        // when
+        String summary = LogFormatter.summarize(List.of(first, first, first));
+
+        // then
+        assertThat(summary).isEqualTo("{\"email\":\"joao@exemplo.com\"}+[2]");
+    }
+
+    @Test
+    void omitsTheValueOfSensitiveArgumentsAndKeepsTheirPosition() {
+        // given
+        String[] names = {"id", "token", "httpSessionId", "captchaToken", "email"};
+        Object[] values = {1L, "token-secret", "session-secret", "captcha-secret", "joao@exemplo.com"};
+
+        // when
+        String summary = LogFormatter.summarizeArguments(names, values);
+
+        // then
+        assertThat(summary).isEqualTo("1, [omitted], [omitted], [omitted], joao@exemplo.com");
+    }
+
+    @Test
+    void omitsEveryArgumentWhenTheParameterNamesAreUnknown() {
+        // given
+        Object[] values = {1L, "token-secret"};
+
+        // when
+        String summary = LogFormatter.summarizeArguments(null, values);
+
+        // then
+        assertThat(summary).isEqualTo("[omitted], [omitted]");
+    }
+
     // Public fields -- Jackson's default visibility only auto-detects public fields, and this
     // needs it to actually attempt the cyclic traversal (and hit the depth-limit guard that
     // makes it throw) instead of finding nothing serializable and returning "{}".

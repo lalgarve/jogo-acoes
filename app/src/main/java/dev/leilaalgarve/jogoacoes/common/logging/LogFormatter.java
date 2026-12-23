@@ -30,6 +30,10 @@ public final class LogFormatter {
         return serialize(value);
     }
 
+    public static String summarizeArguments(String[] names, Object[] values) {
+        return "";
+    }
+
     // A String logs as itself, not JSON-quoted -- matches the spec's own example
     // (joao@exemplo.com+[9], not "joao@exemplo.com"+[9]) and reads better in a DEBUG line than
     // an escaped-quotes JSON string would.
