@@ -23,7 +23,7 @@ A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a
 exceção é a proposta que a Leila pede para rever antes de confirmar: o achado ganha uma nota
 "Revisto em", com a proposta anterior e o motivo.
 
-**Progresso: 45 de 74 achados revisados (faltam 29).**
+**Progresso: 53 de 74 achados revisados (faltam 21).**
 
 ## Versões analisadas
 
@@ -770,14 +770,14 @@ repositório, e controller sem repositório.
 | EMS-006 | Sem tratamento para exceção genérica: 500 fora do formato `Error` | média | M | sim | fazer (com APP-011) | fazer |
 | EMS-007 | Nome do template no SES pode colidir entre clientes | baixa | P | sim | adiar | fazer, na 05-064 |
 | EMS-008 | Criação de template confere e depois grava: corrida dá 500 e deixa o SES diferente do banco | baixa | P | sim | fazer (spec própria ou 05-064) | fazer, na 05-064 |
-| EMS-009 | Agendamento ligado duas vezes, cron sem fuso, uma thread para todas as tarefas | baixa | P | não | fazer | — |
-| EMS-010 | Download de lista sem proteção contra SSRF | baixa | M | sim | não fazer | — |
-| EMS-011 | Descrição do `email-service/pom.xml` em português | alta | P | não | fazer | — |
-| EMS-012 | `pom.xml`: starters fora do padrão do Boot 4 | baixa | P | não | fazer (com APP-019) | — |
-| EMS-013 | Gerador do OpenAPI configurado para Boot 3, com nomes que colidem com o domínio | média | M | não | fazer (com APP-015) | — |
-| EMS-014 | Imagem roda como root, com imagens base sem digest | média | P | não | fazer (com APP-016) | — |
-| EMS-015 | Configuração espalhada em `@Value` | baixa | P | não | fazer (com APP-020) | — |
-| EMS-016 | Hora sem `Clock`, com três jeitos de tratar o fuso | baixa | M | não | fazer (com APP-024) | — |
+| EMS-009 | Agendamento ligado duas vezes, cron sem fuso, uma thread para todas as tarefas | baixa | P | não | fazer | fazer |
+| EMS-010 | Download de lista sem proteção contra SSRF | baixa | M | sim | não fazer | não fazer |
+| EMS-011 | Descrição do `email-service/pom.xml` em português | alta | P | não | fazer | fazer |
+| EMS-012 | `pom.xml`: starters fora do padrão do Boot 4 | baixa | P | não | fazer (com APP-019) | fazer |
+| EMS-013 | Gerador do OpenAPI configurado para Boot 3, com nomes que colidem com o domínio | média | M | não | fazer (com APP-015) | fazer |
+| EMS-014 | Imagem roda como root, com imagens base sem digest | média | P | não | fazer (com APP-016) | fazer |
+| EMS-015 | Configuração espalhada em `@Value` | baixa | P | não | fazer (com APP-020) | fazer |
+| EMS-016 | Hora sem `Clock`, com três jeitos de tratar o fuso | baixa | M | não | fazer (com APP-024) | fazer |
 | LBD-001 | Mensagem malformada vai inteira para o log, com o link de login | média | P | não | fazer | — |
 | LBD-002 | Comentários desatualizados no `email-lambda/pom.xml` e no `EmailQueueMessage` | baixa | P | não | fazer | — |
 
@@ -969,6 +969,7 @@ réplicas. Esperar a réplica existir é descobrir o problema com a lista de dom
   - um `@EnableScheduling` só;
   - `zone = "UTC"` no cron;
   - `spring.task.scheduling.pool.size` com uma thread por tarefa.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### EMS-010: download de lista sem proteção contra SSRF
 
@@ -984,6 +985,7 @@ réplicas. Esperar a réplica existir é descobrir o problema com a lista de dom
 - **Muda comportamento?** Sim: algumas URLs passariam a ser recusadas.
 - **Decisão proposta:** não fazer. Só um operador com chave de administrador cadastra URL, e o
   que vaza é quase nada. Fica registrado para rever se a permissão um dia for dada a clientes.
+- **Decisão confirmada:** não fazer (Leila, 2026-12-23).
 
 #### EMS-011: descrição do `email-service/pom.xml` em português
 
@@ -994,6 +996,7 @@ réplicas. Esperar a réplica existir é descobrir o problema com a lista de dom
 - **Severidade / Esforço:** alta (regra da constitution) / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer, no mesmo commit de APP-030.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### EMS-012: `pom.xml` com starters fora do padrão do Boot 4
 
@@ -1006,6 +1009,7 @@ réplicas. Esperar a réplica existir é descobrir o problema com a lista de dom
 - **Severidade / Esforço:** baixa / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer, junto com APP-019.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### EMS-013: gerador do OpenAPI configurado para Boot 3
 
@@ -1020,6 +1024,7 @@ réplicas. Esperar a réplica existir é descobrir o problema com a lista de dom
 - **Severidade / Esforço:** média / M.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer, junto com APP-015.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### EMS-014: imagem roda como root, com imagens base sem digest
 
@@ -1030,6 +1035,7 @@ réplicas. Esperar a réplica existir é descobrir o problema com a lista de dom
 - **Severidade / Esforço:** média / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer, junto com APP-016. O digest fica para a 05-071.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### EMS-015: configuração espalhada em `@Value`
 
@@ -1046,6 +1052,7 @@ réplicas. Esperar a réplica existir é descobrir o problema com a lista de dom
 - **Severidade / Esforço:** baixa / P.
 - **Muda comportamento?** Não, com valores válidos.
 - **Decisão proposta:** fazer, junto com APP-020.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### EMS-016: hora sem `Clock`, com três jeitos de tratar o fuso
 
@@ -1067,6 +1074,7 @@ Revisto em 2026-12-23, a pedido da Leila, junto com APP-024. A proposta anterior
 - **Muda comportamento?** Não, com o servidor em UTC.
 - **Decisão proposta:** fazer junto com APP-024: o mesmo fuso e a mesma migration das colunas
   `TIMESTAMP`.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### LBD-001: mensagem malformada vai inteira para o log, com o link de login
 
