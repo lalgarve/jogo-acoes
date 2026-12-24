@@ -112,7 +112,18 @@ depende do código Java do outro, regra verificada pelo `ArchitectureTest` de ca
 
 ## Como rodar os testes
 
-Os testes rodam contra a infraestrutura real do Docker Compose, que precisa estar de pé antes
+Os testes de unidade (classes `*Test`) rodam sozinhos e sem nenhuma infraestrutura:
+
+```bash
+./scripts/install-api-key-lib.sh   # uma vez, para o email-service
+mvn test
+```
+
+O `mvn verify` roda os de unidade e também os que precisam de infraestrutura (classes `*IT`). O
+nome da classe decide em qual dos dois ela entra (`memory/processo/ambiente-de-teste.md`, "Nome da
+classe de teste").
+
+Os testes `*IT` rodam contra a infraestrutura real do Docker Compose, que precisa estar de pé antes
 (`memory/constitution.md`, "Testes exigem a infraestrutura de pé"). São duas etapas, na mesma
 ordem da CI (`.github/workflows/ci.yml`). Cada suíte roda sem nenhuma variável de ambiente,
 porque `docker` é o perfil padrão (spec 05-035).
@@ -156,7 +167,7 @@ mvn -pl config-server -am verify
 
 As suítes do `app` e do `email-service` usam a própria configuração de teste
 (`src/test/resources/application.yml`), não a do `config-server`; só os testes que provam a
-leitura real dele (`ConfigServerClientIntegrationTest` nos dois, e o teste do perfil
+leitura real dele (`ConfigServerClientIT` nos dois, e o teste do perfil
 `production` no `app`) precisam do `config-server` de pé. O `config-server` testa os arquivos
 reais de `config-repo/` e não precisa de infraestrutura.
 
@@ -350,7 +361,7 @@ docker compose -f docker-compose.yml -f docker-compose.blackbox.yml up
 
 ### Com ou sem cobertura JaCoCo da aplicação exercitada externamente
 
-A suíte JUnit/Cucumber (`mvn test`/`mvn verify`) já gera seu próprio relatório JaCoCo em
+A suíte JUnit/Cucumber (`mvn verify`) já gera seu próprio relatório JaCoCo em
 `target/site/jacoco/` — isso não muda. O ambiente `blackbox` mede um tipo diferente de
 cobertura: a da **aplicação rodando de verdade**, enquanto é exercitada de fora (Swagger UI ou a
 suíte Python), via o agente de execução do JaCoCo anexado ao processo `java -jar app.jar` —
@@ -441,7 +452,7 @@ cookie de sessão, se precisar, pode ser copiado das ferramentas de desenvolvedo
 
 ## Pipeline de e-mail ponta a ponta em desenvolvimento
 
-`email-lambda/` existe e é testado (`EmailSendHandlerTest`), mas nunca é implantado numa conta
+`email-lambda/` existe e é testado (`EmailSendHandlerIT`), mas nunca é implantado numa conta
 AWS real (isso continua bloqueado). `docker compose up` sozinho já fecha o pipeline completo pra
 uma sessão normal de desenvolvimento — nada de sobreposição separada:
 

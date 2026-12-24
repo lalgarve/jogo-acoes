@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Spec 05-059: the ConstraintViolationException handler with a real Bean Validation run. Over
- * HTTP only the Idempotency-Key header has constraints today (EmailSendIdempotencyIntegrationTest
+ * HTTP only the Idempotency-Key header has constraints today (EmailSendIdempotencyIT
  * covers it); a constrained parameter that is not a header keeps its Java name.
  */
 class ApiExceptionHandlerTest {

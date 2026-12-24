@@ -95,6 +95,12 @@
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
       </plugin>
+      <!-- Spec 05-069 (TST-001, TST-002): surefire runs *Test (unit, no infrastructure) in the test
+           phase; failsafe runs *IT (everything that needs infrastructure) in integration-test. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
+      </plugin>
     </plugins>
   </build>
 

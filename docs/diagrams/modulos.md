@@ -55,8 +55,8 @@ O sistema principal (`app/`) tem nove módulos hoje (o antigo `login` foi dividi
   `@RestControllerAdvice` (`ApiExceptionHandler`) que mapeia as exceções de negócio de
   `captcha`/`competition`/`link` para o formato `Error` do contrato OpenAPI. Por isso é o único
   módulo cujas dependências apontam só "para dentro" (para os tipos de exceção de outros
-  módulos), nunca o contrário. Os testes de arquitetura (`ArchitectureTest`, `RouteOwnershipTest`,
-  `OpenApiRolesConsistencyTest`, `OpenApiRoutesConsistencyTest`) também moram no pacote de teste
+  módulos), nunca o contrário. Os testes de arquitetura (`ArchitectureTest`, `RouteOwnershipIT`,
+  `OpenApiRolesConsistencyIT`, `OpenApiRoutesConsistencyIT`) também moram no pacote de teste
   de `common` — verificam, respectivamente, que todo `@RestController` tem um
   `SecurityConfigContributor` no mesmo pacote, que nenhum módulo mapeia `/` nem rotas de outro
   módulo, e que `docs/openapi.yaml` continua batendo com os papéis/rotas reais.

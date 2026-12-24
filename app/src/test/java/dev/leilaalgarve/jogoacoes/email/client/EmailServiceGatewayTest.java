@@ -29,7 +29,7 @@ import static org.mockito.Mockito.when;
 /**
  * How many times EmailServiceGateway calls email-service when it keeps answering 503 (spec
  * 05-069, APP-028). The generated client is a mock: a real email-service can't be told to fail a
- * given number of times. EmailServiceClientIntegrationTest covers the calls themselves.
+ * given number of times. EmailServiceClientIT covers the calls themselves.
  */
 @ExtendWith(MockitoExtension.class)
 class EmailServiceGatewayTest {

@@ -24,5 +24,5 @@ Spec `05-032-schema-proprio-por-servico`:
 O schema vai em `spring.datasource.hikari.schema` (vira o `search_path` de toda conexão do pool,
 inclusive as do Flyway e do Spring Session JDBC), `spring.flyway.schemas`/`table`/`locations` e
 `spring.jpa.properties.hibernate.default_schema`, todos no `application.yml` comum. Um teste
-(`SchemaLayoutTest` em cada módulo) confere no banco real, depois do Flyway, que nada ficou no
+(`SchemaLayoutIT` em cada módulo) confere no banco real, depois do Flyway, que nada ficou no
 `public`.
