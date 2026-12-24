@@ -31,7 +31,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Finding APP-004 (spec 05-069): the login link token, the HTTP session id and the captcha token
  * work as credentials, so no DEBUG line may carry them -- as an argument, as a field of an entity
  * or request body, or inside a link. Real HTTP requests, so every controller and repository call
- * of each flow is covered. Each test also checks that the call itself is still logged.
+ * of each flow is covered. E-mail addresses keep only the part before the @. Each test also checks that the call itself is still logged.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ExtendWith(OutputCaptureExtension.class)
@@ -122,7 +122,28 @@ class SensitiveDataLoggingIntegrationTest {
         assertThat(status).as("the captcha is not a real solution").isEqualTo(400);
         assertThat(output.getAll().contains(captchaToken)).as("captcha token in the log").isFalse();
         assertThat(output).contains("--> EntryRequestsController.requestOrConfirmEntry(" + competition.getId()
-                + ", {\"email\":\"" + email + "\"");
+                + ", {\"email\":\"" + localPart(email) + "@***\"");
+    }
+
+    @Test
+    void emailAddressesAreLoggedWithoutTheirDomain(CapturedOutput output) {
+        // given
+        User player = userMother.registeredPlayer();
+
+        // when
+        int status = request().body(Map.of("email", player.getEmail())).post("/login-requests").statusCode();
+
+        // then
+        assertThat(status).isEqualTo(202);
+        assertThat(output.getAll().contains(player.getEmail())).as("whole e-mail address in the log").isFalse();
+        String hidden = localPart(player.getEmail()) + "@***";
+        assertThat(output).contains("--> LoginController.requestLoginLink({\"email\":\"" + hidden + "\"");
+        assertThat(output).contains("--> UserRepository.findByEmail(" + hidden + ")");
+        assertThat(output).contains("\"message\":\"Login link issued to " + hidden + "\"");
+    }
+
+    private static String localPart(String email) {
+        return email.substring(0, email.indexOf('@'));
     }
 
     private RequestSpecification request() {

@@ -17,7 +17,7 @@ class LogFormatterTest {
                 "carlos@exemplo.com", "beatriz@exemplo.com", "lucas@exemplo.com", "paula@exemplo.com",
                 "rafael@exemplo.com", "sofia@exemplo.com", "tiago@exemplo.com");
 
-        assertThat(LogFormatter.summarize(emails)).isEqualTo("joao@exemplo.com+[9]");
+        assertThat(LogFormatter.summarize(emails)).isEqualTo("joao@***+[9]");
     }
 
     @Test
@@ -36,7 +36,7 @@ class LogFormatterTest {
 
     @Test
     void aCollectionWithOneItemIsNotTruncated() {
-        assertThat(LogFormatter.summarize(List.of("joao@exemplo.com"))).isEqualTo("[\"joao@exemplo.com\"]");
+        assertThat(LogFormatter.summarize(List.of("joao@exemplo.com"))).isEqualTo("[\"joao@***\"]");
     }
 
     @Test
@@ -84,7 +84,7 @@ class LogFormatterTest {
         String summary = LogFormatter.summarize(List.of(first, first, first));
 
         // then
-        assertThat(summary).isEqualTo("{\"email\":\"joao@exemplo.com\"}+[2]");
+        assertThat(summary).isEqualTo("{\"email\":\"joao@***\"}+[2]");
     }
 
     @Test
@@ -97,7 +97,7 @@ class LogFormatterTest {
         String summary = LogFormatter.summarizeArguments(names, values);
 
         // then
-        assertThat(summary).isEqualTo("1, [omitted], [omitted], [omitted], joao@exemplo.com");
+        assertThat(summary).isEqualTo("1, [omitted], [omitted], [omitted], joao@***");
     }
 
     @Test
@@ -110,6 +110,31 @@ class LogFormatterTest {
 
         // then
         assertThat(summary).isEqualTo("[omitted], [omitted]");
+    }
+
+    @Test
+    void hidesTheDomainOfAnEmailAddressInsideAText() {
+        // given
+        record Entry(String message) {
+        }
+
+        // when
+        String summary = LogFormatter.summarize(new Entry("Login link issued to joao+teste@mail.exemplo.com.br."));
+
+        // then
+        assertThat(summary).isEqualTo("{\"message\":\"Login link issued to joao+teste@***.\"}");
+    }
+
+    @Test
+    void anAtSignThatIsNotAnEmailAddressIsKept() {
+        // given
+        String text = "Node@1f2e3d and @exemplo.com";
+
+        // when
+        String summary = LogFormatter.summarize(text);
+
+        // then
+        assertThat(summary).isEqualTo(text);
     }
 
     // Public fields -- Jackson's default visibility only auto-detects public fields, and this
