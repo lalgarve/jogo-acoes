@@ -2,6 +2,10 @@
 
 Traduz `spec.md` em decisões técnicas. Valida contra `memory/constitution.md`.
 
+> **Atualização (2026-12-23, EMS-005 da spec 05-069):** o `PermissionInterceptor` não deixa mais
+> passar rota sem permissão mapeada; ela recebe `403`. Ver o
+> [registro do EMS-005](../05-069-refatoracao-guiada-pela-analise/registro/EMS-005.md).
+
 ## Contexto técnico
 
 - O `app` já serve o Swagger UI do contrato estático `docs/openapi.yaml`:
