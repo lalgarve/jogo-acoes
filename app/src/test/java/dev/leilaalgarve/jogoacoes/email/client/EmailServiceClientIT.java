@@ -93,11 +93,14 @@ class EmailServiceClientIT {
 
     @Test
     void synchronizingAgainLeavesEmailServiceInTheSameState() {
+        // given
         List<EmailServiceTemplate> expected = synchronizer.templates();
 
+        // when
         synchronizer.synchronize();
         synchronizer.synchronize();
 
+        // then
         for (EmailServiceTemplate template : expected) {
             assertThat(gateway.findTemplate(template.name())).contains(template);
         }
@@ -105,22 +108,28 @@ class EmailServiceClientIT {
 
     @Test
     void repeatingTheSameUpdateGivesTheSameResult() {
+        // given
         EmailServiceTemplate loginLink = templateNamed("login-link");
 
+        // when
         gateway.upsertTemplate(loginLink);
         gateway.upsertTemplate(loginLink);
 
+        // then
         assertThat(gateway.findTemplate("login-link")).contains(loginLink);
     }
 
     @Test
     void previewIsRenderedBySesAndCanBeRepeated() {
+        // given
         Map<String, Object> variables = Map.of(
                 "name", "Ana", "competitionName", "Copa de Inverno", "link", "https://jogo-acoes.example/login-links/abc");
 
+        // when
         TemplatePreview first = gateway.preview("login-link-invite", variables);
         TemplatePreview second = gateway.preview("login-link-invite", variables);
 
+        // then
         assertThat(first).isEqualTo(second);
         assertThat(first.subject()).isEqualTo("Convite para competir em Copa de Inverno");
         assertThat(first.body()).contains("Ana", "Copa de Inverno", "https://jogo-acoes.example/login-links/abc");
@@ -151,12 +160,15 @@ class EmailServiceClientIT {
      */
     @Test
     void repeatingASendWithTheSameKeyReturnsTheSameIdAndSendsOneEmail() throws Exception {
+        // given
         String recipient = unique("repeat");
         UUID key = UUID.randomUUID();
 
+        // when
         UUID first = gateway.sendEmail(key, "login-link-invite", recipient, completeLoginLinkInviteData());
         UUID second = gateway.sendEmail(key, "login-link-invite", recipient, completeLoginLinkInviteData());
 
+        // then
         assertThat(second).isEqualTo(first);
         assertThat(sentToSes(recipient, Duration.ofSeconds(30))).isPresent();
         Thread.sleep(Duration.ofSeconds(5));
@@ -357,11 +369,14 @@ class EmailServiceClientIT {
     void sendingRecordsEmailServiceIdAndReachesSesWithTheTemplate(String templateName, String name,
             String competitionName) throws Exception {
         // Short qualifier: the local part has to stay within 64 characters (@Email in the generated client).
+        // given
         String recipient = unique("send");
         String link = "https://jogo-acoes.example/login-links/" + UUID.randomUUID();
 
+        // when
         emailSender.send(new TestEmail(recipient, link, templateName, variables(name, competitionName, link)));
 
+        // then
         SentEmail recorded = sentEmailRepository.findByLink(link).orElseThrow();
         assertThat(recorded.getEmailServiceId()).isNotNull();
         JSONObject sent = sentToSes(recipient, Duration.ofSeconds(30))
