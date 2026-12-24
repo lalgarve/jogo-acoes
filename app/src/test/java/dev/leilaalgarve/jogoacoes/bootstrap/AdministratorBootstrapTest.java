@@ -27,50 +27,65 @@ class AdministratorBootstrapTest {
 
     @Test
     void blankAdminEmailDoesNotCreateAnyone() {
+        // given
         AdministratorBootstrap bootstrap = bootstrapWith("", "Administrator");
 
+        // when
         bootstrap.run(null);
 
+        // then
         verify(userProvisioningService, never()).createUser(any(), any(), any());
     }
 
     @Test
     void anExistingAdministratorPreventsCreatingAnotherOneEvenWithAdminEmailSet() {
+        // given
         when(userProvisioningService.existsAnyWithRole(RoleName.ADMINISTRATOR)).thenReturn(true);
         AdministratorBootstrap bootstrap = bootstrapWith("admin@example.com", "Administrator");
 
+        // when
         bootstrap.run(null);
 
+        // then
         verify(userProvisioningService, never()).createUser(any(), any(), any());
     }
 
     @Test
     void validAdminEmailWithNoAdministratorYetCreatesOneWithTheDefaultName() {
+        // given
         when(userProvisioningService.existsAnyWithRole(RoleName.ADMINISTRATOR)).thenReturn(false);
         AdministratorBootstrap bootstrap = bootstrapWith("admin@example.com", "Administrator");
 
+        // when
         bootstrap.run(null);
 
+        // then
         verify(userProvisioningService).createUser("admin@example.com", "Administrator", List.of(RoleName.ADMINISTRATOR));
     }
 
     @Test
     void adminNameSetUsesThatNameInsteadOfTheDefault() {
+        // given
         when(userProvisioningService.existsAnyWithRole(RoleName.ADMINISTRATOR)).thenReturn(false);
         AdministratorBootstrap bootstrap = bootstrapWith("admin@example.com", "Leila");
 
+        // when
         bootstrap.run(null);
 
+        // then
         verify(userProvisioningService).createUser("admin@example.com", "Leila", List.of(RoleName.ADMINISTRATOR));
     }
 
     @Test
     void malformedAdminEmailDoesNotCreateAnyone() {
+        // given
         when(userProvisioningService.existsAnyWithRole(RoleName.ADMINISTRATOR)).thenReturn(false);
         AdministratorBootstrap bootstrap = bootstrapWith("not an email", "Administrator");
 
+        // when
         bootstrap.run(null);
 
+        // then
         verify(userProvisioningService, never()).createUser(any(), any(), any());
     }
 
