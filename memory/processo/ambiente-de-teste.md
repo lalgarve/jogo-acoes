@@ -26,11 +26,30 @@ sobe sozinha não é o mesmo ambiente que o resto dos testes usa.
 | Aceitação | Cucumber (`.feature` em `src/test/resources/features`) | o ambiente `docker` inteiro |
 | Black-box | `blackbox-tests/` (`behave` + `pytest`), fora do reator Maven | a aplicação de pé (`scripts/cloud-up.sh` numa sessão de nuvem) |
 
+### Nome da classe de teste
+
+O sufixo do nome diz se o teste precisa de infraestrutura, e o Maven decide por ele quem roda
+(spec [05-069](../../specs/05-069-refatoracao-guiada-pela-analise/spec.md), TST-001 e TST-002):
+
+| Sufixo | Categorias | Plugin | Comando |
+|---|---|---|---|
+| `*Test` | unidade, com ou sem mock, e regras de arquitetura | surefire | `mvn test` (sem nada de pé) ou `mvn verify` |
+| `*IT` | persistência, integração e aceitação (`RunCucumberIT`) | failsafe | só `mvn verify`, com o ambiente de pé |
+
+- O que decide é o que o teste usa, não a anotação: `DnsMailDomainLookupIT` e
+  `ConfigServerCredentialsIT` não têm anotação de teste do Spring, mas um consulta o DNS de teste
+  e o outro sobe a aplicação.
+- O `IT` substitui `Test` ou `IntegrationTest`: `UserServiceIT`, e não `UserServiceTestIT` nem
+  `UserServiceIntegrationIT`.
+- O `mvn test` não roda nenhum `*IT` e não avisa. Para saber se a suíte inteira passa, o comando é
+  `mvn verify`.
+- No `app` e no `email-service`, o JaCoCo junta as duas execuções em `target/jacoco-merged.exec`. O
+  relatório, e o piso de 80% do `app`, usam esse arquivo, então só o `mvn verify` gera o relatório.
+
 Desvios conhecidos, levantados na spec
 [05-066](../../specs/05-066-processo-de-testes/spec.md) e avaliados na análise da spec
-[05-068](../../specs/05-068-analise-do-codigo-com-skills/spec.md): todas as categorias rodam
-juntas no surefire; o nome da classe não diz a categoria; o `ArchitectureTest` da `email-lambda`
-é `@QuarkusTest`; `DnsMailDomainLookupTest` não tem anotação e usa o DNS de teste.
+[05-068](../../specs/05-068-analise-do-codigo-com-skills/spec.md): o `ArchitectureTest` da
+`email-lambda` é `@QuarkusTest`; `DnsMailDomainLookupIT` não tem anotação e usa o DNS de teste.
 
 ## Subir o ambiente para uma verificação manual
 

@@ -465,20 +465,21 @@ docker compose down -v
 2. Suíte da `email-lambda` com o LocalStack de pé:
    ```bash
    docker ps -aq | wc -l
-   mvn -pl email-lambda -am test 2>&1 | grep -E "Tests run: [0-9]+, Fail|BUILD (SUCCESS|FAILURE)|Testcontainers version|Creating container"
+   mvn -pl email-lambda -am verify 2>&1 | grep -E "Tests run: [0-9]+, Fail|BUILD (SUCCESS|FAILURE)|Testcontainers version|Creating container"
    docker ps -aq | wc -l
    ```
-   Esperado: `Tests run: 12, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`, nenhuma linha
+   Esperado: os 12 testes em dois totais, `Tests run: 3` (unidade) e `Tests run: 9` (`*IT`), ambos com
+   `Failures: 0, Errors: 0, Skipped: 0`; `BUILD SUCCESS`, nenhuma linha
    `Testcontainers version` nem `Creating container`, e o mesmo número de containers antes e
    depois. (Na primeira vez, o Maven pode baixar os jars do Testcontainers, dependência do Dev
    Services da extensão Quarkus; baixar não é subir container.)
 3. Suíte da `email-lambda` sem o LocalStack:
    ```bash
    docker compose stop localstack
-   mvn -pl email-lambda -am test 2>&1 | grep -E "Tests run: [0-9]+, Fail|BUILD" | tail -2
+   mvn -pl email-lambda -am verify 2>&1 | grep -E "Tests run: [0-9]+, Fail|BUILD" | tail -3
    docker ps --format '{{.Names}}' | grep -c localstack
    ```
-   Esperado: `Tests run: 12, Failures: 0, Errors: 5, Skipped: 0`, `BUILD FAILURE` e `0` (nenhum
+   Esperado: `Tests run: 9, Failures: 0, Errors: 5, Skipped: 0`, `BUILD FAILURE` e `0` (nenhum
    LocalStack subiu no lugar).
 
 Derrubar no fim do bloco:

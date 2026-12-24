@@ -126,6 +126,31 @@ class LogFormatterTest {
     }
 
     @Test
+    void hidesTheDomainOfAnEmailAddressWithAQuotedLocalPart() {
+        // given
+        String email = "\"joao\"@exemplo.com";
+
+        // when
+        String summary = LogFormatter.summarize(email);
+
+        // then
+        assertThat(summary).isEqualTo("\"joao\"@***");
+    }
+
+    @Test
+    void hidesTheDomainOfAnEmailAddressWithAQuotedLocalPartInsideAnObject() {
+        // given
+        record Request(String email) {
+        }
+
+        // when
+        String summary = LogFormatter.summarize(new Request("\"joao\"@exemplo.com"));
+
+        // then
+        assertThat(summary).isEqualTo("{\"email\":\"\\\"joao\\\"@***\"}");
+    }
+
+    @Test
     void anAtSignThatIsNotAnEmailAddressIsKept() {
         // given
         String text = "Node@1f2e3d and @exemplo.com";

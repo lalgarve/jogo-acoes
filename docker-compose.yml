@@ -32,7 +32,7 @@ services:
       - .:/build
       - maven_cache:/root/.m2
     # This image's default user is root, so the reactor build leaves email-lambda/target owned
-    # by root on the bind-mounted host repo. CI's own `mvn -pl email-lambda -am test` step runs
+    # by root on the bind-mounted host repo. CI's own `mvn -pl email-lambda -am verify` step runs
     # afterwards as the unprivileged runner user against that same path and fails with
     # "Operation not permitted" trying to overwrite those root-owned files -- a chmod alone
     # doesn't fix this, since Maven's resource copy also tries to carry over file attributes,
