@@ -258,8 +258,9 @@ significa. Como cada categoria aparece neste projeto:
 
 Cada teste marca as suas partes com os comentários `// given`, `// when` e `// then`, nessa
 ordem, com um único `// when`. O `// given` pode faltar quando não há preparação. Não se aplica a
-regras de arquitetura nem a steps do Cucumber, que já têm estrutura própria. Vale para teste
-escrito a partir da spec 05-066; converter os antigos não é obrigação.
+regras de arquitetura nem a steps do Cucumber, que já têm estrutura própria. Vale para todos os
+testes, inclusive os escritos antes da spec 05-066: eles são convertidos na refatoração (spec
+05-068, TST-005), para não haver dois estilos nem lista de exceção no check.
 
 **Por quê**: quem lê acha de cara a ação sob teste e o que é preparação, e um único `// when`
 obriga o teste a provar uma coisa só. A verificação automática é um check de Checkstyle (spec

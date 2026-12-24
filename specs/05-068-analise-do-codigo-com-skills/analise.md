@@ -23,7 +23,7 @@ A **Decisão proposta** não muda na revisão. Quando as duas colunas diferem, a
 exceção é a proposta que a Leila pede para rever antes de confirmar: o achado ganha uma nota
 "Revisto em", com a proposta anterior e o motivo.
 
-**Progresso: 45 de 74 achados revisados (faltam 29).**
+**Progresso: 74 de 74 achados revisados (faltam 0).**
 
 ## Versões analisadas
 
@@ -256,6 +256,7 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Decisão proposta:** adiar. Guardar só o hash conflita com a decisão de reenvio da 05-058, e as
   duas coisas precisam ser decididas juntas.
 - **Decisão confirmada:** adiar para a 05-058 (Leila, 2026-12-22).
+- **Issue:** [#117](https://github.com/lalgarve/jogo-acoes/issues/117), a da spec 05-058.
 
 #### APP-009: `POST /login-requests` sem limite de frequência
 
@@ -272,6 +273,7 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Decisão proposta:** adiar, com Issue. Depende da 05-058 e de escolher onde guardar o contador:
   com mais de uma instância, um contador em memória não funciona, como avisa a skill.
 - **Decisão confirmada:** adiar (Leila, 2026-12-22).
+- **Issue:** [#226](https://github.com/lalgarve/jogo-acoes/issues/226).
 
 #### APP-010: contrato sem os limites do banco; entrada inválida vira 500
 
@@ -371,6 +373,7 @@ Revisto em 2026-12-17. A proposta completa, arquivo por arquivo, está em
 - **Decisão proposta:** adiar, com Issue para decidir a regra primeiro. Trocar as associações por
   ids é grande e mexe em consultas que a 05-038 otimizou.
 - **Decisão confirmada:** adiar (Leila, 2026-12-22).
+- **Issue:** [#227](https://github.com/lalgarve/jogo-acoes/issues/227).
 
 #### APP-015: gerador do OpenAPI configurado para Boot 3, com nomes que colidem com o domínio
 
@@ -569,6 +572,7 @@ valor gravado está; hoje, o dado de desenvolvimento pode ser descartado.
 - **Decisão proposta:** adiar para a 05-071. É gate de CI, que esta análise deixou fora do
   escopo.
 - **Decisão confirmada:** adiar (Leila, 2026-12-23).
+- **Issue:** [#228](https://github.com/lalgarve/jogo-acoes/issues/228).
 
 #### APP-026: listas sem paginação e filtro feito em memória
 
@@ -770,16 +774,16 @@ repositório, e controller sem repositório.
 | EMS-006 | Sem tratamento para exceção genérica: 500 fora do formato `Error` | média | M | sim | fazer (com APP-011) | fazer |
 | EMS-007 | Nome do template no SES pode colidir entre clientes | baixa | P | sim | adiar | fazer, na 05-064 |
 | EMS-008 | Criação de template confere e depois grava: corrida dá 500 e deixa o SES diferente do banco | baixa | P | sim | fazer (spec própria ou 05-064) | fazer, na 05-064 |
-| EMS-009 | Agendamento ligado duas vezes, cron sem fuso, uma thread para todas as tarefas | baixa | P | não | fazer | — |
-| EMS-010 | Download de lista sem proteção contra SSRF | baixa | M | sim | não fazer | — |
-| EMS-011 | Descrição do `email-service/pom.xml` em português | alta | P | não | fazer | — |
-| EMS-012 | `pom.xml`: starters fora do padrão do Boot 4 | baixa | P | não | fazer (com APP-019) | — |
-| EMS-013 | Gerador do OpenAPI configurado para Boot 3, com nomes que colidem com o domínio | média | M | não | fazer (com APP-015) | — |
-| EMS-014 | Imagem roda como root, com imagens base sem digest | média | P | não | fazer (com APP-016) | — |
-| EMS-015 | Configuração espalhada em `@Value` | baixa | P | não | fazer (com APP-020) | — |
-| EMS-016 | Hora sem `Clock`, com três jeitos de tratar o fuso | baixa | M | não | fazer (com APP-024) | — |
-| LBD-001 | Mensagem malformada vai inteira para o log, com o link de login | média | P | não | fazer | — |
-| LBD-002 | Comentários desatualizados no `email-lambda/pom.xml` e no `EmailQueueMessage` | baixa | P | não | fazer | — |
+| EMS-009 | Agendamento ligado duas vezes, cron sem fuso, uma thread para todas as tarefas | baixa | P | não | fazer | fazer |
+| EMS-010 | Download de lista sem proteção contra SSRF | baixa | M | sim | não fazer | não fazer |
+| EMS-011 | Descrição do `email-service/pom.xml` em português | alta | P | não | fazer | fazer |
+| EMS-012 | `pom.xml`: starters fora do padrão do Boot 4 | baixa | P | não | fazer (com APP-019) | fazer |
+| EMS-013 | Gerador do OpenAPI configurado para Boot 3, com nomes que colidem com o domínio | média | M | não | fazer (com APP-015) | fazer |
+| EMS-014 | Imagem roda como root, com imagens base sem digest | média | P | não | fazer (com APP-016) | fazer |
+| EMS-015 | Configuração espalhada em `@Value` | baixa | P | não | fazer (com APP-020) | fazer |
+| EMS-016 | Hora sem `Clock`, com três jeitos de tratar o fuso | baixa | M | não | fazer (com APP-024) | fazer |
+| LBD-001 | Mensagem malformada vai inteira para o log, com o link de login | média | P | não | fazer | fazer |
+| LBD-002 | Comentários desatualizados no `email-lambda/pom.xml` e no `EmailQueueMessage` | baixa | P | não | fazer | fazer |
 
 Vários achados repetem um do `app` (EMS-006, EMS-012 a EMS-016). A proposta é tratar cada par
 num commit só da 05-069, ou na mesma spec própria, para os dois serviços ficarem iguais.
@@ -969,6 +973,7 @@ réplicas. Esperar a réplica existir é descobrir o problema com a lista de dom
   - um `@EnableScheduling` só;
   - `zone = "UTC"` no cron;
   - `spring.task.scheduling.pool.size` com uma thread por tarefa.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### EMS-010: download de lista sem proteção contra SSRF
 
@@ -984,6 +989,7 @@ réplicas. Esperar a réplica existir é descobrir o problema com a lista de dom
 - **Muda comportamento?** Sim: algumas URLs passariam a ser recusadas.
 - **Decisão proposta:** não fazer. Só um operador com chave de administrador cadastra URL, e o
   que vaza é quase nada. Fica registrado para rever se a permissão um dia for dada a clientes.
+- **Decisão confirmada:** não fazer (Leila, 2026-12-23).
 
 #### EMS-011: descrição do `email-service/pom.xml` em português
 
@@ -994,6 +1000,7 @@ réplicas. Esperar a réplica existir é descobrir o problema com a lista de dom
 - **Severidade / Esforço:** alta (regra da constitution) / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer, no mesmo commit de APP-030.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### EMS-012: `pom.xml` com starters fora do padrão do Boot 4
 
@@ -1006,6 +1013,7 @@ réplicas. Esperar a réplica existir é descobrir o problema com a lista de dom
 - **Severidade / Esforço:** baixa / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer, junto com APP-019.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### EMS-013: gerador do OpenAPI configurado para Boot 3
 
@@ -1020,6 +1028,7 @@ réplicas. Esperar a réplica existir é descobrir o problema com a lista de dom
 - **Severidade / Esforço:** média / M.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer, junto com APP-015.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### EMS-014: imagem roda como root, com imagens base sem digest
 
@@ -1030,6 +1039,7 @@ réplicas. Esperar a réplica existir é descobrir o problema com a lista de dom
 - **Severidade / Esforço:** média / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer, junto com APP-016. O digest fica para a 05-071.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### EMS-015: configuração espalhada em `@Value`
 
@@ -1046,6 +1056,7 @@ réplicas. Esperar a réplica existir é descobrir o problema com a lista de dom
 - **Severidade / Esforço:** baixa / P.
 - **Muda comportamento?** Não, com valores válidos.
 - **Decisão proposta:** fazer, junto com APP-020.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### EMS-016: hora sem `Clock`, com três jeitos de tratar o fuso
 
@@ -1067,6 +1078,7 @@ Revisto em 2026-12-23, a pedido da Leila, junto com APP-024. A proposta anterior
 - **Muda comportamento?** Não, com o servidor em UTC.
 - **Decisão proposta:** fazer junto com APP-024: o mesmo fuso e a mesma migration das colunas
   `TIMESTAMP`.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### LBD-001: mensagem malformada vai inteira para o log, com o link de login
 
@@ -1081,6 +1093,7 @@ Revisto em 2026-12-23, a pedido da Leila, junto com APP-024. A proposta anterior
 - **Muda comportamento?** Não, para o envio. Muda só o texto do erro.
 - **Decisão proposta:** fazer. A mensagem de erro passa a citar só o `correlationId`, quando
   existir, e o campo que falta.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### LBD-002: comentários desatualizados
 
@@ -1096,6 +1109,7 @@ Revisto em 2026-12-23, a pedido da Leila, junto com APP-024. A proposta anterior
 - **Severidade / Esforço:** baixa / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 ## `config-server` e `config-repo/` (T004)
 
@@ -1120,13 +1134,13 @@ specs 05-030 e 05-042.
 
 | ID | Achado | Severidade | Esforço | Muda comportamento? | Decisão proposta | Decisão confirmada |
 |---|---|---|---|---|---|---|
-| CFG-001 | Perfil padrão `docker` no `app` e no `email-service`: sem perfil, sobem com a configuração de teste | média | M | sim | fazer (spec própria) | — |
-| CFG-002 | Swagger UI e contrato do `app` abertos em staging e produção | baixa | P | sim | fazer | — |
-| CFG-003 | Cookie de sessão sem `Secure` garantido atrás de um proxy com TLS | média | P | sim | fazer | — |
-| CFG-004 | Staging e produção são cópias, e já divergiram | baixa | P | não | não fazer | — |
-| CFG-005 | `config-server` com uma credencial só para todos os clientes, e transporte não definido | baixa | M | não | adiar | — |
-| CFG-006 | Spring Cloud 2025.1, feito para o Boot 4.0, usado com o Boot 4.1 | baixa | P | não | adiar (05-071) | — |
-| CFG-007 | Imagem do `config-server` roda como root, sem digest | média | P | não | fazer (com APP-016) | — |
+| CFG-001 | Perfil padrão `docker` no `app` e no `email-service`: sem perfil, sobem com a configuração de teste | média | M | sim | fazer (spec própria) | fazer |
+| CFG-002 | Swagger UI e contrato do `app` abertos em staging e produção | baixa | P | sim | fazer | fazer |
+| CFG-003 | Cookie de sessão sem `Secure` garantido atrás de um proxy com TLS | média | P | sim | fazer | fazer |
+| CFG-004 | Staging e produção são cópias, e já divergiram | baixa | P | não | fazer (teste que compara os pares) | fazer |
+| CFG-005 | `config-server` com uma credencial só para todos os clientes, e transporte não definido | baixa | M | não | TLS: fazer antes do primeiro deploy; credencial por serviço: adiar | fazer o TLS; adiar a credencial por serviço |
+| CFG-006 | Spring Cloud 2025.1, feito para o Boot 4.0, usado com o Boot 4.1 | baixa | P | não | adiar (05-071) | adiar |
+| CFG-007 | Imagem do `config-server` roda como root, sem digest | média | P | não | fazer (com APP-016) | fazer |
 
 ### Achados
 
@@ -1155,6 +1169,7 @@ specs 05-030 e 05-042.
   perfil.
 - **Muda comportamento?** Sim: sem perfil, o serviço não sobe.
 - **Decisão proposta:** fazer, numa spec própria que reveja a decisão da 05-035.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### CFG-002: Swagger UI e contrato do `app` abertos em staging e produção
 
@@ -1171,6 +1186,7 @@ specs 05-030 e 05-042.
 - **Muda comportamento?** Sim: a tela some em staging e produção.
 - **Decisão proposta:** fazer, como no `email-service`: springdoc desligado no `config-repo`, e o
   `permitAll` condicionado à propriedade.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### CFG-003: cookie de sessão sem `Secure` garantido atrás de um proxy com TLS
 
@@ -1189,8 +1205,12 @@ specs 05-030 e 05-042.
 - **Muda comportamento?** Sim: o atributo do cookie.
 - **Decisão proposta:** fazer: `server.servlet.session.cookie.secure: true` e
   `server.forward-headers-strategy: framework` nos dois perfis de fora do docker.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### CFG-004: staging e produção são cópias, e já divergiram
+
+Revisto em 2026-12-23, a pedido da Leila. A proposta anterior era não fazer, porque um arquivo comum
+exigiria um terceiro perfil. APP-004 corrige a divergência de hoje, mas nada impede a próxima.
 
 - **Local:** `config-repo/jogo-acoes-staging.yml` × `jogo-acoes-production.yml` e
   `email-service-staging.yml` × `email-service-production.yml`.
@@ -1201,13 +1221,18 @@ specs 05-030 e 05-042.
 - **Evidência:** confirmado.
 - **Severidade / Esforço:** baixa / P.
 - **Muda comportamento?** Não.
-- **Decisão proposta:** não fazer agora. Um `jogo-acoes.yml` comum valeria também para o docker.
-  A saída seria um terceiro perfil, ativado junto com `staging` ou `production`
-  (`SPRING_PROFILES_ACTIVE=deployed,production`), o que acrescenta uma variável a lembrar em cada
-  ambiente, o mesmo tipo de risco de CFG-001. APP-004 corrige a divergência visível. Reavaliar
-  quando staging existir.
+- **Decisão proposta:** fazer um teste que compara os arquivos de staging e produção de cada
+  serviço e falha quando um tem uma chave ou um valor que o outro não tem. Diferença proposital
+  entra numa lista de exceções. Os arquivos continuam separados, sem um terceiro perfil. O teste
+  não depende de staging existir.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### CFG-005: `config-server` com uma credencial só para todos os clientes
+
+Revisto em 2026-12-23, a pedido da Leila. A proposta anterior era adiar os dois pontos até staging ser
+montado. O risco do transporte aparece justamente no primeiro deploy: em HTTP puro, quem estiver
+na rede lê a credencial e pode alterar a configuração entregue, por exemplo o endereço do
+`email-service`, para onde o `app` manda a chave de API e os links de login.
 
 - **Local:** `config-server/src/main/java/…/SecurityConfig.java` (um usuário, o do Spring Boot) e
   `config-server/src/main/resources/application.yml:20-23`. O padrão `CONFIG_SERVER_URL` dos
@@ -1219,8 +1244,14 @@ specs 05-030 e 05-042.
 - **Evidência:** confirmado pela leitura.
 - **Severidade / Esforço:** baixa / M.
 - **Muda comportamento?** Não.
-- **Decisão proposta:** adiar, com Issue, para quando staging for montado. A mesma Issue pode
-  levar CFG-003 e CFG-001, se a Leila preferir uma lista única de pendências de deploy.
+- **Decisão proposta:** separar os dois pontos:
+  - **TLS:** fazer antes do primeiro deploy. Definir como o tráfego é protegido e recusar
+    `http://` em staging e produção. Se a infraestrutura já criptografar a rede entre os
+    serviços, isso fica escrito como decisão.
+  - **Uma credencial por serviço:** adiar, com Issue. O ganho é pequeno enquanto os arquivos não
+    tiverem segredo.
+- **Decisão confirmada:** fazer o TLS; adiar a credencial por serviço (Leila, 2026-12-23).
+- **Issue:** [#230](https://github.com/lalgarve/jogo-acoes/issues/230), só para a credencial por serviço.
 
 #### CFG-006: Spring Cloud 2025.1, feito para o Boot 4.0, usado com o Boot 4.1
 
@@ -1239,6 +1270,8 @@ specs 05-030 e 05-042.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** adiar para a 05-071, junto da atualização automática de dependências, que
   avisa quando o release sair.
+- **Decisão confirmada:** adiar (Leila, 2026-12-23).
+- **Issue:** [#229](https://github.com/lalgarve/jogo-acoes/issues/229).
 
 #### CFG-007: imagem do `config-server` roda como root, sem digest
 
@@ -1249,6 +1282,7 @@ specs 05-030 e 05-042.
 - **Severidade / Esforço:** média / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer, junto com APP-016 e EMS-014. O digest fica para a 05-071.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 ## `.feature` (T005)
 
@@ -1281,11 +1315,11 @@ que a 05-067 viu.
 
 | ID | Achado | Severidade | Esforço | Muda comportamento? | Decisão proposta | Decisão confirmada |
 |---|---|---|---|---|---|---|
-| FEA-001 | Cenários antigos do `app` descrevem telas e botões de uma interface que o `app` não tem | média | M | não | fazer | — |
-| FEA-002 | Cenários fora da ordem Given → When → Then | média | M | não | fazer | — |
-| FEA-003 | "Serviço de E-mail", em português, nos `.feature` do `email-service` | alta | P | não | fazer | — |
-| FEA-004 | Formato: história incompleta, linhas longas, comentários | baixa | P | não | fazer | — |
-| FEA-005 | Redação: sujeito faltando, "should", dois comportamentos num cenário, *Outline* de um exemplo | baixa | P | não | fazer | — |
+| FEA-001 | Cenários antigos do `app` descrevem telas e botões de uma interface que o `app` não tem | média | M | não | fazer | fazer |
+| FEA-002 | Cenários fora da ordem Given → When → Then | média | M | não | fazer | fazer |
+| FEA-003 | "Serviço de E-mail", em português, nos `.feature` do `email-service` | alta | P | não | fazer | fazer |
+| FEA-004 | Formato: história incompleta, linhas longas, comentários | baixa | P | não | fazer | fazer |
+| FEA-005 | Redação: sujeito faltando, "should", dois comportamentos num cenário, *Outline* de um exemplo | baixa | P | não | fazer | fazer |
 | FEA-006 | Cenário black-box especifica o desvio do captcha | média | P | sim | fazer (com APP-001) | fazer |
 
 Mudar o texto de um cenário muda também a classe de *steps* que o executa, mas não o
@@ -1317,6 +1351,7 @@ as specs referenciam.
 - **Severidade / Esforço:** média / M, para quatro arquivos e as classes de *steps*.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer, um arquivo por commit.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### FEA-002: cenários fora da ordem Given → When → Then
 
@@ -1343,6 +1378,7 @@ as specs referenciam.
 - **Severidade / Esforço:** média / M.
 - **Muda comportamento?** Não. Os cenários com duas rodadas viram dois cenários.
 - **Decisão proposta:** fazer, junto com FEA-001 nos arquivos do `app`.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### FEA-003: "Serviço de E-mail", em português, nos `.feature` do `email-service`
 
@@ -1357,6 +1393,7 @@ as specs referenciam.
 - **Severidade / Esforço:** alta (regra da constitution) / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### FEA-004: formato (história, linhas longas, comentários)
 
@@ -1380,6 +1417,7 @@ as specs referenciam.
 - **Severidade / Esforço:** baixa / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer, junto com FEA-001 e FEA-002 nos mesmos arquivos.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### FEA-005: redação
 
@@ -1400,6 +1438,7 @@ as specs referenciam.
 - **Severidade / Esforço:** baixa / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer, junto com FEA-001.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### FEA-006: cenário black-box especifica o desvio do captcha
 
@@ -1435,14 +1474,14 @@ achados e a avaliação dos pontos que a 05-066 deixou para depois (requisito 4 
 
 | ID | Achado | Severidade | Esforço | Muda comportamento? | Decisão proposta | Decisão confirmada |
 |---|---|---|---|---|---|---|
-| TST-001 | 23 classes com nome que não diz a categoria, e nenhuma convenção escrita | média | M | não | fazer | — |
-| TST-002 | Todas as categorias rodam juntas no surefire | alta | M | não | fazer | — |
-| TST-003 | Nenhuma regra confere nome e categoria | média | P | não | fazer (depois de TST-001) | — |
-| TST-004 | Um teste com mock fora do critério, outro em parte | média | P | não | fazer | — |
-| TST-005 | Check de given/when/then acusaria 287 métodos antigos, inclusive regras de arquitetura | média | P | não | não converter; ajustar o check na 05-071 | — |
-| TST-006 | Desvio "`ArchitectureTest` da `email-lambda` é `@QuarkusTest`" registrado sem existir | baixa | P | não | fazer | — |
+| TST-001 | 23 classes com nome que não diz a categoria, e nenhuma convenção escrita | média | M | não | fazer | fazer |
+| TST-002 | Todas as categorias rodam juntas no surefire | alta | M | não | fazer | fazer |
+| TST-003 | Nenhuma regra confere nome e categoria | média | P | não | fazer (depois de TST-001) | fazer |
+| TST-004 | Um teste com mock fora do critério, outro em parte | média | P | não | fazer | fazer |
+| TST-005 | Check de given/when/then acusaria 287 métodos antigos, inclusive regras de arquitetura | média | P | não | não converter; ajustar o check na 05-071 | fazer |
+| TST-006 | Desvio "`ArchitectureTest` da `email-lambda` é `@QuarkusTest`" registrado sem existir | baixa | P | não | fazer | fazer |
 | TST-007 | `AltchaSmokeTest` testa a biblioteca, e o verificador real não tem teste de unidade | baixa | P | não | fazer | fazer |
-| TST-008 | Sem script para as referências `Classe#método` dos `tests.md` | baixa | P | não | adiar (05-071) | — |
+| TST-008 | Sem script para as referências `Classe#método` dos `tests.md` | baixa | P | não | adiar (05-071) | adiar |
 | TST-009 | Caderno de testes manuais fora dos padrões e desatualizado | média | M | não | fazer (spec própria) | fazer |
 | TST-010 | Cenário do limite de dispositivos não prova que o dispositivo derrubado perde o acesso | média | P | não | fazer (com APP-003) | fazer |
 
@@ -1469,6 +1508,7 @@ achados e a avaliação dos pontos que a 05-066 deixou para depois (requisito 4 
   terminam em `IntegrationTest`.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer, junto com TST-002.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### TST-002: todas as categorias rodam juntas no surefire
 
@@ -1492,6 +1532,7 @@ achados e a avaliação dos pontos que a 05-066 deixou para depois (requisito 4 
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer, antes da 05-071. Pode ser a primeira tarefa dela, se a Leila
   preferir.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### TST-003: nenhuma regra confere nome e categoria
 
@@ -1510,6 +1551,7 @@ achados e a avaliação dos pontos que a 05-066 deixou para depois (requisito 4 
 - **Severidade / Esforço:** média / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer, depois de TST-001.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### TST-004: um teste com mock fora do critério, outro em parte
 
@@ -1536,6 +1578,7 @@ achados e a avaliação dos pontos que a 05-066 deixou para depois (requisito 4 
   - o teste `complete…` sai da classe com mock e vai para um teste de persistência ou de
     integração do handler;
   - as outras quatro classes ficam como estão.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### TST-005: o check de given/when/then acusaria 287 métodos antigos
 
@@ -1559,6 +1602,11 @@ achados e a avaliação dos pontos que a 05-066 deixou para depois (requisito 4 
 
   A segunda pode ser uma mudança no check do `dev-process`, por exemplo isentar também as classes
   que importam `com.tngtech.archunit`, ou trocar as regras para `@AnalyzeClasses` + `@ArchTest`.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23): converter os 247 métodos antigos para
+  given/when/then. Não converter deixa uma complexidade extra no projeto: a lista de supressão e
+  dois estilos de teste convivendo. O custo da conversão em massa só pesaria se ela fosse feita
+  por humanos. Com isso, a 05-071 liga o check sem a supressão das classes antigas. A isenção das
+  regras de arquitetura (40 métodos) continua, porque a constitution as isenta.
 
 #### TST-006: desvio registrado sem existir
 
@@ -1572,6 +1620,7 @@ achados e a avaliação dos pontos que a 05-066 deixou para depois (requisito 4 
 - **Muda comportamento?** Não.
 - **Decisão proposta:** fazer: tirar o item da lista de desvios. A 05-066 fica como está, porque
   é histórico.
+- **Decisão confirmada:** fazer (Leila, 2026-12-23).
 
 #### TST-007: `AltchaSmokeTest` testa a biblioteca
 
@@ -1601,6 +1650,8 @@ achados e a avaliação dos pontos que a 05-066 deixou para depois (requisito 4 
 - **Severidade / Esforço:** baixa / P.
 - **Muda comportamento?** Não.
 - **Decisão proposta:** adiar para a 05-071, como um passo da CI, quando houver mais `tests.md`.
+- **Decisão confirmada:** adiar (Leila, 2026-12-23).
+- **Issue:** nenhuma; vai direto para a spec 05-071.
 
 #### TST-009: caderno de testes manuais fora dos padrões e desatualizado
 
