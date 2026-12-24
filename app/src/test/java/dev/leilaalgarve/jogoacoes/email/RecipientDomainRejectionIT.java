@@ -136,14 +136,17 @@ class RecipientDomainRejectionIT {
 
     @Test
     void sendingInvitesNowSkipsOnlyTheRejectedAddress() {
+        // given
         Competition competition = competitionFixtures.custom(CompetitionType.PRIVATE, CompetitionStatus.AWAITING_INVITES);
         Participation bad = participationRepository.save(participation(competition, rejected(), ParticipationStatus.EMAIL_NOT_SENT));
         Participation good = participationRepository.save(
                 participation(competition, TestEmails.unique("domain-now"), ParticipationStatus.EMAIL_NOT_SENT));
         authenticateAs(competition.getCreator());
 
+        // when
         competitionService.decideInviteEmailTiming(competition.getId(), DecideInviteEmailTimingRequest.TimingEnum.NOW);
 
+        // then
         assertThat(statusOf(bad)).isEqualTo(ParticipationStatus.EMAIL_NOT_SENT);
         assertThat(statusOf(good)).isEqualTo(ParticipationStatus.EMAIL_SENT);
         assertThat(competitionRepository.findById(competition.getId()).orElseThrow().getStatus())
@@ -152,27 +155,33 @@ class RecipientDomainRejectionIT {
 
     @Test
     void invitingAGroupSkipsOnlyTheRejectedAddress() {
+        // given
         Competition competition = competitionFixtures.custom(CompetitionType.PRIVATE, CompetitionStatus.OPEN);
         String bad = rejected();
         String good = TestEmails.unique("domain-invite");
         authenticateAs(competition.getCreator());
 
+        // when
         playerManagementService.invitePlayers(competition.getId(), List.of(bad, good));
 
+        // then
         assertThat(statusOf(competition, bad)).isEqualTo(ParticipationStatus.EMAIL_NOT_SENT);
         assertThat(statusOf(competition, good)).isEqualTo(ParticipationStatus.EMAIL_SENT);
     }
 
     @Test
     void resendingToAGroupSkipsOnlyTheRejectedAddress() {
+        // given
         Competition competition = competitionFixtures.custom(CompetitionType.PRIVATE, CompetitionStatus.OPEN);
         Participation bad = participationRepository.save(participation(competition, rejected(), ParticipationStatus.EMAIL_NOT_SENT));
         Participation good = participationRepository.save(
                 participation(competition, TestEmails.unique("domain-resend"), ParticipationStatus.EMAIL_NOT_SENT));
         authenticateAs(competition.getCreator());
 
+        // when
         playerManagementService.resendInviteEmails(competition.getId(), List.of(bad.getId(), good.getId()));
 
+        // then
         assertThat(statusOf(bad)).isEqualTo(ParticipationStatus.EMAIL_NOT_SENT);
         assertThat(statusOf(good)).isEqualTo(ParticipationStatus.EMAIL_SENT);
     }
