@@ -86,6 +86,7 @@ class EmailQueuePublisherConcurrencyIT {
 
     @Test
     void twoInstancesPublishEverySendExactlyOnce() {
+        // given
         request().body(Map.of("name", "welcome", "subject", "Welcome", "body", "Hi {{name}}"))
                 .when().post("/templates").then().statusCode(201);
         sendQueue.delete();
@@ -98,8 +99,10 @@ class EmailQueuePublisherConcurrencyIT {
         }
         secondInstance = new SpringApplicationBuilder(EmailServiceApplication.class).run("--server.port=0");
 
+        // when
         sendQueue.ensureExists();
 
+        // then
         List<String> published = new ArrayList<>();
         await().atMost(Duration.ofSeconds(60)).untilAsserted(() -> {
             sendQueue.receiveAll(1).forEach(m -> published.add(m.get("correlationId").asString()));
