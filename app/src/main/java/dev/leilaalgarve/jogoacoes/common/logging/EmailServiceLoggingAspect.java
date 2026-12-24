@@ -15,9 +15,9 @@ import java.util.UUID;
  * Spec 05-011, moved by spec 05-034: logs, at DEBUG, every e-mail app asks email-service to send
  * -- {@code EmailServiceGateway.sendEmail}, the one call that leaves app with an e-mail, as
  * {@code SqsEmailSender.send} was while app published to the queue itself. Logs the template,
- * the recipient and the id email-service gave the send, never the template data (it carries the
- * login link) nor the API key. {@code StubEmailSender} never reaches the gateway, so "sent" is
- * still never mixed up with "recorded only".
+ * the recipient (without the domain) and the id email-service gave the send, never the template
+ * data (it carries the login link) nor the API key. {@code StubEmailSender} never reaches the
+ * gateway, so "sent" is still never mixed up with "recorded only".
  */
 @Aspect
 @Component
@@ -28,7 +28,7 @@ public class EmailServiceLoggingAspect {
     @Before("execution(* dev.leilaalgarve.jogoacoes.email.client.EmailServiceGateway.sendEmail(..)) "
             + "&& args(*, templateName, recipientEmail, ..)")
     public void logBeforeSend(String templateName, String recipientEmail) {
-        logger.debug("--> email-service send {} to {}", templateName, recipientEmail);
+        logger.debug("--> email-service send {} to {}", templateName, LogFormatter.summarize(recipientEmail));
     }
 
     @AfterReturning(pointcut = "execution(* dev.leilaalgarve.jogoacoes.email.client.EmailServiceGateway.sendEmail(..))",
@@ -39,7 +39,8 @@ public class EmailServiceLoggingAspect {
 
     /**
      * Spec 05-047: the recipient's domain does not accept e-mail. WARN because a group invite
-     * skips that player and goes on -- this line is the only trace of the skipped e-mail.
+     * skips that player and goes on -- this line is the only trace of the skipped e-mail, and names
+     * the domain because that is what was rejected.
      */
     @AfterThrowing(pointcut = "execution(* dev.leilaalgarve.jogoacoes.email.client.EmailServiceGateway.sendEmail(..)) "
             + "&& args(*, templateName, recipientEmail, ..)", throwing = "rejected")

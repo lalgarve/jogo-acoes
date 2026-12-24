@@ -3,6 +3,7 @@ package dev.leilaalgarve.jogoacoes.configserver;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpStatusCode;
@@ -62,6 +63,17 @@ class ConfigServerTest {
                 assertThat(String.valueOf(value)).as(key).matches(PLACEHOLDER_WITHOUT_DEFAULT);
             }
         });
+    }
+
+    /** Finding APP-004: the app's own application.yml turns DEBUG on; only docker keeps it. */
+    @ParameterizedTest
+    @ValueSource(strings = {"staging", "production"})
+    void appDoesNotLogAtDebugOutsideDocker(String profile) {
+        // when
+        Map<String, Object> source = singleSource("jogo-acoes", profile);
+
+        // then
+        assertThat(source).containsEntry("logging.level.dev.leilaalgarve.jogoacoes", "INFO");
     }
 
     @Test

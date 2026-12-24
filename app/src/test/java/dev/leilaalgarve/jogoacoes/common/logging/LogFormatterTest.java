@@ -17,7 +17,7 @@ class LogFormatterTest {
                 "carlos@exemplo.com", "beatriz@exemplo.com", "lucas@exemplo.com", "paula@exemplo.com",
                 "rafael@exemplo.com", "sofia@exemplo.com", "tiago@exemplo.com");
 
-        assertThat(LogFormatter.summarize(emails)).isEqualTo("joao@exemplo.com+[9]");
+        assertThat(LogFormatter.summarize(emails)).isEqualTo("joao@***+[9]");
     }
 
     @Test
@@ -36,7 +36,7 @@ class LogFormatterTest {
 
     @Test
     void aCollectionWithOneItemIsNotTruncated() {
-        assertThat(LogFormatter.summarize(List.of("joao@exemplo.com"))).isEqualTo("[\"joao@exemplo.com\"]");
+        assertThat(LogFormatter.summarize(List.of("joao@exemplo.com"))).isEqualTo("[\"joao@***\"]");
     }
 
     @Test
@@ -56,6 +56,85 @@ class LogFormatterTest {
 
         assertThatCode(() -> LogFormatter.summarize(a)).doesNotThrowAnyException();
         assertThat(LogFormatter.summarize(a)).isEqualTo(a.toString());
+    }
+
+    @Test
+    void omitsSensitiveFieldsAtAnyDepthAndKeepsTheOthers() {
+        // given
+        record Link(long id, String token) {
+        }
+        record Session(long id, String httpSessionId, Link linkRecord) {
+        }
+
+        // when
+        String summary = LogFormatter.summarize(new Session(1, "session-secret", new Link(2, "token-secret")));
+
+        // then
+        assertThat(summary).isEqualTo("{\"id\":1,\"linkRecord\":{\"id\":2}}");
+    }
+
+    @Test
+    void omitsSensitiveFieldsOfTheItemKeptFromATruncatedList() {
+        // given
+        record Email(String email, String link) {
+        }
+        Email first = new Email("joao@exemplo.com", "https://exemplo.com/login-links/token-secret");
+
+        // when
+        String summary = LogFormatter.summarize(List.of(first, first, first));
+
+        // then
+        assertThat(summary).isEqualTo("{\"email\":\"joao@***\"}+[2]");
+    }
+
+    @Test
+    void omitsTheValueOfSensitiveArgumentsAndKeepsTheirPosition() {
+        // given
+        String[] names = {"id", "token", "httpSessionId", "captchaToken", "email"};
+        Object[] values = {1L, "token-secret", "session-secret", "captcha-secret", "joao@exemplo.com"};
+
+        // when
+        String summary = LogFormatter.summarizeArguments(names, values);
+
+        // then
+        assertThat(summary).isEqualTo("1, [omitted], [omitted], [omitted], joao@***");
+    }
+
+    @Test
+    void omitsEveryArgumentWhenTheParameterNamesAreUnknown() {
+        // given
+        Object[] values = {1L, "token-secret"};
+
+        // when
+        String summary = LogFormatter.summarizeArguments(null, values);
+
+        // then
+        assertThat(summary).isEqualTo("[omitted], [omitted]");
+    }
+
+    @Test
+    void hidesTheDomainOfAnEmailAddressInsideAText() {
+        // given
+        record Entry(String message) {
+        }
+
+        // when
+        String summary = LogFormatter.summarize(new Entry("Login link issued to joao+teste@mail.exemplo.com.br."));
+
+        // then
+        assertThat(summary).isEqualTo("{\"message\":\"Login link issued to joao+teste@***.\"}");
+    }
+
+    @Test
+    void anAtSignThatIsNotAnEmailAddressIsKept() {
+        // given
+        String text = "Node@1f2e3d and @exemplo.com";
+
+        // when
+        String summary = LogFormatter.summarize(text);
+
+        // then
+        assertThat(summary).isEqualTo(text);
     }
 
     // Public fields -- Jackson's default visibility only auto-detects public fields, and this

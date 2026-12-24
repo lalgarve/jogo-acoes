@@ -24,8 +24,11 @@ import dev.leilaalgarve.jogoacoes.user.User;
 import io.restassured.RestAssured;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -111,6 +114,24 @@ class RecipientDomainRejectionIntegrationTest {
         assertThat(logRepository.findAll())
                 .filteredOn(log -> log.getUser() != null && player.getId().equals(log.getUser().getId()))
                 .noneMatch(log -> log.getLogType() == LogType.LOGIN_LINK_ISSUED);
+    }
+
+    /** Finding APP-004: DEBUG hides the domain; the rejection's WARN is about the domain, so it names it. */
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void theSendIsLoggedWithoutTheDomainAndTheRejectionNamesIt(CapturedOutput output) {
+        // given
+        String email = userMother.registeredPlayer("Ana", rejected()).getEmail();
+
+        // when
+        int status = RestAssured.given().port(port).basePath("/api").contentType("application/json")
+                .body(Map.of("email", email))
+                .post("/login-requests").statusCode();
+
+        // then
+        assertThat(status).isEqualTo(422);
+        assertThat(output).contains("--> email-service send login-link to " + email.substring(0, email.indexOf('@')) + "@***");
+        assertThat(output).contains("<-- email-service rejected the domain of " + email);
     }
 
     @Test
