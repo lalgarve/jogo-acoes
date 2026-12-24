@@ -35,7 +35,7 @@ public final class LogFormatter {
 
     /** Needs a dot, so Object.toString()'s {@code Node@1f2e3d} isn't taken for an address. */
     private static final Pattern EMAIL_DOMAIN =
-            Pattern.compile("(?<=[^\\s\"@])@[\\p{L}\\p{N}-]+(?:\\.[\\p{L}\\p{N}-]+)+");
+            Pattern.compile("(?<=[^\\s@])@[\\p{L}\\p{N}-]+(?:\\.[\\p{L}\\p{N}-]+)+");
 
     private static final ObjectMapper OBJECT_MAPPER = JsonMapper.builder()
             .addModule(new SimpleModule().setSerializerModifier(new SensitiveFieldRemover()))
