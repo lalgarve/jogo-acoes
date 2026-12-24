@@ -1,5 +1,8 @@
 package dev.leilaalgarve.jogoacoes.common.logging;
 
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.core.SerializableString;
+import tools.jackson.core.util.JsonGeneratorDelegate;
 import tools.jackson.databind.BeanDescription;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.SerializationConfig;
@@ -8,10 +11,13 @@ import tools.jackson.databind.module.SimpleModule;
 import tools.jackson.databind.ser.BeanPropertyWriter;
 import tools.jackson.databind.ser.ValueSerializerModifier;
 
+import java.io.StringWriter;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.MatchResult;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -33,9 +39,30 @@ public final class LogFormatter {
     private static final Set<String> SENSITIVE_NAMES = Set.of("token", "httpSessionId", "captchaToken", "link");
     private static final String OMITTED = "[omitted]";
 
-    /** Needs a dot, so Object.toString()'s {@code Node@1f2e3d} isn't taken for an address. */
-    private static final Pattern EMAIL_DOMAIN =
-            Pattern.compile("(?<=[^\\s@])@[\\p{L}\\p{N}-]+(?:\\.[\\p{L}\\p{N}-]+)+");
+    // Needs a dot, so Object.toString()'s Node@1f2e3d isn't taken for an address. Possessive
+    // quantifiers (++): the others overflow the stack on a domain with thousands of dots.
+    private static final Pattern AT_AND_DOMAIN = Pattern.compile("@[\\p{L}\\p{N}-]++(?:\\.[\\p{L}\\p{N}-]++)++");
+
+    private static final String LETTER_OR_DIGIT = "[\\p{L}\\p{M}\\p{N}_]";
+    private static final String UNQUOTED_CHAR = "[^\\s@\"(),.:;<>\\[\\]\\\\]";
+    private static final String QUOTED_CHAR = "(?:[^\"\\\\]|\\\\.)";
+
+    /** What the validation accepts before the @, when the address is the whole text. */
+    private static final Pattern LOCAL_PART = Pattern.compile("%1$s(?:\\.%1$s)*".formatted(
+            "(?:" + UNQUOTED_CHAR + "+|\"" + QUOTED_CHAR + "+\")"));
+
+    /**
+     * In the middle of a text, punctuation before the @ isn't a local part: '@exemplo.com',
+     * name=@exemplo.com, Node{@exemplo.com}. It needs a letter or a digit, and can't end with a dot,
+     * an equals sign or an opening brace.
+     * A quoted one starts a word, so in "A" e "@exemplo.com" the quoted text isn't " e ".
+     */
+    private static final Pattern ENDS_WITH_LOCAL_PART = Pattern.compile(
+            LETTER_OR_DIGIT + "(?:" + UNQUOTED_CHAR + "|\\.)*(?<![.={])\\z"
+            + "|(?:\\A|[\\s<(\\[{,;:=|\\\\])\"" + QUOTED_CHAR + "*" + LETTER_OR_DIGIT + QUOTED_CHAR + "*\\\\?\"\\z");
+
+    /** The longest valid local part (64), its quotes and the character before them. */
+    private static final int LOCAL_PART_WINDOW = 67;
 
     private static final ObjectMapper OBJECT_MAPPER = JsonMapper.builder()
             .addModule(new SimpleModule().setSerializerModifier(new SensitiveFieldRemover()))
@@ -69,19 +96,60 @@ public final class LogFormatter {
     // (joao@***+[9], not "joao@***"+[9]) and reads better in a DEBUG line than
     // an escaped-quotes JSON string would.
     private static String serialize(Object value) {
-        return EMAIL_DOMAIN.matcher(toText(value)).replaceAll("@***");
-    }
-
-    private static String toText(Object value) {
         if (value instanceof String string) {
-            return string;
+            return hideEmailDomains(string);
         }
-        try {
-            return OBJECT_MAPPER.writeValueAsString(value);
+        StringWriter json = new StringWriter();
+        try (JsonGenerator generator = new EmailDomainHidingGenerator(OBJECT_MAPPER.createGenerator(json))) {
+            OBJECT_MAPPER.writeValue(generator, value);
         } catch (RuntimeException e) {
             // e.g. a cyclic JPA relationship -- the log line is expendable, the real call
             // this wraps is not, so fall back instead of propagating.
-            return String.valueOf(value);
+            return hideEmailDomains(String.valueOf(value));
+        }
+        return json.toString();
+    }
+
+    private static String hideEmailDomains(String text) {
+        return AT_AND_DOMAIN.matcher(text).replaceAll(match ->
+                followsLocalPart(text, match) ? "@***" : Matcher.quoteReplacement(match.group()));
+    }
+
+    /** Without a local part before it, @exemplo.com is not an e-mail address and is kept. */
+    private static boolean followsLocalPart(String text, MatchResult domain) {
+        String before = text.substring(Math.max(0, domain.start() - LOCAL_PART_WINDOW), domain.start());
+        boolean wholeText = domain.end() == text.length() && before.length() == domain.start();
+        return wholeText && LOCAL_PART.matcher(before).matches() || ENDS_WITH_LOCAL_PART.matcher(before).find();
+    }
+
+    /**
+     * Hides the domains in each text before it becomes JSON: afterwards, the quotes around a text
+     * look like part of it. Covers every value written as text, not only Strings, and map keys.
+     */
+    private static final class EmailDomainHidingGenerator extends JsonGeneratorDelegate {
+
+        EmailDomainHidingGenerator(JsonGenerator generator) {
+            super(generator);
+        }
+
+        @Override
+        public JsonGenerator writeName(String name) {
+            return super.writeName(hideEmailDomains(name));
+        }
+
+        @Override
+        public JsonGenerator writeString(String value) {
+            return super.writeString(value == null ? null : hideEmailDomains(value));
+        }
+
+        @Override
+        public JsonGenerator writeString(char[] text, int offset, int length) {
+            return writeString(new String(text, offset, length));
+        }
+
+        @Override
+        public JsonGenerator writeString(SerializableString value) {
+            return writeString(value.getValue());
         }
     }
 
