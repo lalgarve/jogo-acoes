@@ -27,8 +27,8 @@ seção "Testes (T005a)".
   - unidade não leva `Integration` no nome.
 - **Mock:** contra o "Critério para mock" da constitution.
 - **given/when/then:** nenhuma classe usa os comentários `// given`, `// when` e `// then`.
-  Todas são anteriores à regra, e a constitution diz que converter os antigos não é obrigação.
-  Por isso a tabela não tem coluna para isso; a avaliação está em TST-005.
+  Todas são anteriores à regra, e a constitution manda converter também os antigos, por decisão
+  tomada em TST-005. Como vale para todas as classes, a tabela não tem coluna para isso.
 
 **Uma correção ao levantamento da 05-066.** O `ArchitectureTest` da `email-lambda` não é
 `@QuarkusTest`: é JUnit puro desde a spec 05-053 (2026-10-20). O `@QuarkusTest` aparece só num
