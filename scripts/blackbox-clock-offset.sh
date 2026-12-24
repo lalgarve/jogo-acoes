@@ -34,7 +34,9 @@ fi
 echo "Booting blackbox with the app clock shifted ${OFFSET_DAYS} days..."
 
 cd "$REPO_ROOT"
+# --user root: the image runs as an unprivileged user, which can't install faketime with apt-get.
 exec docker compose -f docker-compose.yml -f docker-compose.blackbox.yml run --rm --service-ports \
+  --user root \
   -e FAKETIME_OFFSET="${OFFSET_DAYS} days" \
   --entrypoint "sh -c 'apt-get update -qq && apt-get install -y -qq faketime && faketime \"\$FAKETIME_OFFSET\" java -jar app.jar'" \
   app

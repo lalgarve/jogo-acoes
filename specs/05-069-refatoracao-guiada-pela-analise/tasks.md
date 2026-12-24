@@ -9,15 +9,25 @@ Depende das specs 05-066, 05-067 e 05-068. Nenhuma task começa sem pedido expl�
 |---|---|---|---|---|
 | T001 | Resolver a decisão em aberto da `spec.md` num commit `decision:` | — | | — |
 | T001p | Instalar o plugin de skills com versão fixa e apontar a constitution para a versão do repositório de skills (requisito 6) | T001 | [P] | — |
-| T001a | Contar os testes executados hoje por `mvn verify` e a cobertura de cada módulo; registrar abaixo | — | [P] | — |
+| ~~T001a~~ | Contar os testes executados hoje por `mvn verify` e a cobertura de cada módulo; registrar abaixo | — | [P] | #225 |
 | T001b | Regra ArchUnit de nome/categoria de teste (se aprovada na análise), rodada contra o código atual: lista de violações (vermelho). Commit `test:` | T001 | | — |
 | T001c | Renomes aprovados na análise, num commit só de rename | T001b | | — |
 | T001d | Separação no build (surefire/failsafe ou alternativa aprovada) + JaCoCo juntando execuções; conferir `mvn test` sem infra e `mvn verify` com a mesma contagem e cobertura da T001a | T001c | | — |
 | T001e | `scripts/check-tests-md.sh` (se aprovado na análise), testado com um `tests.md` válido e um inválido | T001 | [P] | — |
 | T002 | Gerar uma linha abaixo por achado "fazer" de todos os módulos do `analise.md`, na ordem do `plan.md` | T001, 05-068 | | — |
+| ~~T003~~ | APP-004: token de login e id de sessão fora dos logs DEBUG | T001a | [P] | #225 |
+| ~~T004~~ | APP-016: imagem do `app` sem root e sem JaCoCo fora do `blackbox` | T001a | [P] | #225 |
+| ~~T005~~ | APP-028: novas tentativas com `@Retryable` e desistência ao ser interrompido | T001a | [P] | #225 |
+| ~~T006~~ | EMS-005: rota sem permissão recebe 403 no `email-service` | T001a | [P] | #225 |
 | T0NN | <uma task por achado, citando o identificador do `analise.md`> | T002 | | — |
 | T0NN | Abrir Issue para cada achado adiado durante a refatoração (com aval da Leila) | tasks de achado | | — |
 
 ## Registro
 
-<comandos rodados e resultados>
+Um arquivo por task, em `registro/`. A data é a do merge em `development`.
+
+- 2026-12-24, T001a: [`registro/T001a.md`](registro/T001a.md), [PR #232](https://github.com/lalgarve/jogo-acoes/pull/232).
+- 2026-12-24, T003: [`registro/APP-004.md`](registro/APP-004.md), [PR #234](https://github.com/lalgarve/jogo-acoes/pull/234).
+- 2026-12-24, T004: [`registro/APP-016.md`](registro/APP-016.md), [PR #235](https://github.com/lalgarve/jogo-acoes/pull/235).
+- 2026-12-24, T005: [`registro/APP-028.md`](registro/APP-028.md), [PR #233](https://github.com/lalgarve/jogo-acoes/pull/233).
+- 2026-12-24, T006: [`registro/EMS-005.md`](registro/EMS-005.md), [PR #236](https://github.com/lalgarve/jogo-acoes/pull/236).

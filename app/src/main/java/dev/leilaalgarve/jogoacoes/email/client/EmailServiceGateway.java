@@ -20,30 +20,28 @@ import org.springframework.stereotype.Component;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Supplier;
 
 /**
  * The only class that talks to the Feign client generated from docs/openapi-email-service.yaml
  * (spec 05-034, ArchitectureTest): the rest of app sees app types and app exceptions, never
  * Feign or email-service's DTOs.
  *
- * <p>Retries only idempotent calls (GET, PUT, preview, and POST /emails with its Idempotency-Key
- * since spec 05-059) and only when email-service was unreachable or answered 5xx. 401/404/409/4xx
- * get the same answer on a retry.
+ * <p>Retries, through {@link EmailServiceRetry}, only idempotent calls (GET, PUT, preview, and
+ * POST /emails with its Idempotency-Key since spec 05-059) and only when email-service was
+ * unreachable or answered 5xx. 401/404/409/4xx get the same answer on a retry.
  */
 @Component
 @ConditionalOnProperty("email-service.base-url")
 public class EmailServiceGateway {
 
-    static final int MAX_ATTEMPTS = 3;
-    static final long RETRY_WAIT_MILLIS = 200;
-
     private final TemplatesApi templates;
     private final EmailsApi emails;
+    private final EmailServiceRetry retry;
 
-    EmailServiceGateway(TemplatesApi templates, EmailsApi emails) {
+    EmailServiceGateway(TemplatesApi templates, EmailsApi emails, EmailServiceRetry retry) {
         this.templates = templates;
         this.emails = emails;
+        this.retry = retry;
     }
 
     /**
@@ -65,7 +63,7 @@ public class EmailServiceGateway {
         }
         SendEmailRequest request = new SendEmailRequest()
                 .templateName(templateName).recipientEmail(recipientEmail).templateData(templateData);
-        return retrying(() -> {
+        return retry.retrying(() -> {
             try {
                 return emails.sendEmail(idempotencyKey.toString(), request).getBody().getId();
             } catch (FeignException.UnprocessableEntity e) {
@@ -82,7 +80,7 @@ public class EmailServiceGateway {
 
     public Optional<EmailServiceTemplate> findTemplate(String name) {
         requireName(name);
-        return retrying(() -> {
+        return retry.retrying(() -> {
             try {
                 EmailTemplate found = templates.getTemplate(name).getBody();
                 return Optional.of(new EmailServiceTemplate(found.getName(), found.getSubject(), found.getBody()));
@@ -122,7 +120,7 @@ public class EmailServiceGateway {
 
     public TemplatePreview preview(String name, Map<String, Object> variables) {
         requireName(name);
-        return retrying(() -> {
+        return retry.retrying(() -> {
             try {
                 TemplatePreviewResponse rendered = templates
                         .previewTemplate(name, new TemplatePreviewRequest().variables(variables)).getBody();
@@ -135,7 +133,7 @@ public class EmailServiceGateway {
 
     /** PUT is idempotent, so it is retried; false means the template doesn't exist yet. */
     private boolean update(EmailServiceTemplate template) {
-        return retrying(() -> {
+        return retry.retrying(() -> {
             try {
                 templates.updateTemplate(template.name(), new EmailTemplateUpdateRequest()
                         .subject(template.subject()).body(template.body()));
@@ -157,27 +155,6 @@ public class EmailServiceGateway {
     private static void requireName(String name) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Template name must not be null or blank, was: " + name);
-        }
-    }
-
-    private static <T> T retrying(Supplier<T> idempotentCall) {
-        for (int attempt = 1; ; attempt++) {
-            try {
-                return idempotentCall.get();
-            } catch (EmailServiceUnavailableException e) {
-                if (attempt >= MAX_ATTEMPTS) {
-                    throw e;
-                }
-                sleepBeforeRetry();
-            }
-        }
-    }
-
-    private static void sleepBeforeRetry() {
-        try {
-            Thread.sleep(RETRY_WAIT_MILLIS);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
         }
     }
 

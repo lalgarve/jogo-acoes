@@ -3,13 +3,11 @@ package dev.leilaalgarve.jogoacoes.common.logging;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.reflect.MethodSignature;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
-
-import java.util.Arrays;
-import java.util.stream.Collectors;
 
 /**
  * Spec 05-011: logs, at DEBUG, the entry (method + arguments) and exit (return value, or
@@ -31,7 +29,7 @@ public class ControllerLoggingAspect {
         // the "(args)" this appends (confirmed by running it, not obvious from the AspectJ docs).
         String signature = joinPoint.getSignature().getDeclaringType().getSimpleName()
                 + "." + joinPoint.getSignature().getName();
-        logger.debug("--> {}({})", signature, formatArgs(joinPoint.getArgs()));
+        logger.debug("--> {}({})", signature, formatArgs(joinPoint));
         try {
             Object result = joinPoint.proceed();
             logger.debug("<-- {} returned {}", signature, LogFormatter.summarize(bodyOf(result)));
@@ -42,8 +40,9 @@ public class ControllerLoggingAspect {
         }
     }
 
-    private String formatArgs(Object[] args) {
-        return Arrays.stream(args).map(LogFormatter::summarize).collect(Collectors.joining(", "));
+    private String formatArgs(ProceedingJoinPoint joinPoint) {
+        String[] names = ((MethodSignature) joinPoint.getSignature()).getParameterNames();
+        return LogFormatter.summarizeArguments(names, joinPoint.getArgs());
     }
 
     // Every controller here returns ResponseEntity<T> -- logging the wrapper itself would hide

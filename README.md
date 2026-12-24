@@ -355,7 +355,7 @@ A suíte JUnit/Cucumber (`mvn test`/`mvn verify`) já gera seu próprio relatór
 cobertura: a da **aplicação rodando de verdade**, enquanto é exercitada de fora (Swagger UI ou a
 suíte Python), via o agente de execução do JaCoCo anexado ao processo `java -jar app.jar` —
 mecanismo diferente do `jacoco-maven-plugin` (que só instrumenta JVMs que o próprio Maven
-lança), sempre disponível na imagem mas inerte fora deste perfil.
+lança), presente só na imagem deste ambiente (estágio `blackbox` do `Dockerfile`).
 
 - **Com JaCoCo** (o comando acima já ativa o agente, `docker-compose.blackbox.yml` inclui
   `JAVA_TOOL_OPTIONS` com `-javaagent`): depois de exercitar a aplicação, gere o relatório:
@@ -365,7 +365,7 @@ lança), sempre disponível na imagem mas inerte fora deste perfil.
   Abre `target/site/jacoco-blackbox/index.html` — diretório próprio, nunca sobrescreve nem se
   mistura com `target/site/jacoco/` (suíte Java).
 - **Sem JaCoCo**: `docker compose up` normal (sem `-f docker-compose.blackbox.yml`) — a imagem
-  tem o agente embutido, mas ele nunca é ativado fora da sobreposição `blackbox`.
+  não tem o agente.
 
 ### Gerando dados de teste com uma data no passado
 
@@ -394,6 +394,7 @@ abaixo está automatizado neste repositório:
   Automatiza exatamente este comando (script idempotente, sem tocar em nada versionado):
   ```
   docker compose -f docker-compose.yml -f docker-compose.blackbox.yml run --rm --service-ports \
+    --user root \
     -e FAKETIME_OFFSET="-30 days" \
     --entrypoint "sh -c 'apt-get update -qq && apt-get install -y -qq faketime && faketime \"\$FAKETIME_OFFSET\" java -jar app.jar'" \
     app

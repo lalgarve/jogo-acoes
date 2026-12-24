@@ -23,6 +23,12 @@ email:
 email-service:
   base-url: ${EMAIL_SERVICE_BASE_URL}
 
+# Same as production: overrides application.yml's DEBUG, so spec 05-011's three logging aspects
+# don't appear here -- staging holds real data.
+logging:
+  level:
+    dev.leilaalgarve.jogoacoes: INFO
+
 # Spec 05-041: base of the links sent by e-mail -- absolute URL including /api, from env
 # LINKS_BASE_URL with no default; the app doesn't start without it.
 # Not decided yet for staging.

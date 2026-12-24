@@ -238,7 +238,7 @@ class EmailServiceClientIntegrationTest {
         assertThatThrownBy(() -> gateway.preview("login-link-invite", data))
                 .isInstanceOf(EmailServiceRejectedException.class);
         assertThat(Duration.between(start, Instant.now()))
-                .isLessThan(Duration.ofMillis(EmailServiceGateway.RETRY_WAIT_MILLIS));
+                .isLessThan(Duration.ofMillis(EmailServiceRetry.RETRY_WAIT_MILLIS));
     }
 
     /**
@@ -293,14 +293,15 @@ class EmailServiceClientIntegrationTest {
         FeignClientBuilder clients = new FeignClientBuilder(context);
         EmailServiceGateway unreachable = new EmailServiceGateway(
                 clients.forType(TemplatesApiClient.class, "unreachable-templates").url("http://localhost:9/api").build(),
-                clients.forType(EmailsApiClient.class, "unreachable-emails").url("http://localhost:9/api").build());
+                clients.forType(EmailsApiClient.class, "unreachable-emails").url("http://localhost:9/api").build(),
+                context.getBean(EmailServiceRetry.class));
         Instant start = Instant.now();
 
         assertThatThrownBy(() -> unreachable.sendEmail(UUID.randomUUID(), "login-link-invite", unique("down"),
                 completeLoginLinkInviteData()))
                 .isInstanceOf(EmailServiceUnavailableException.class);
         assertThat(Duration.between(start, Instant.now())).isGreaterThanOrEqualTo(
-                Duration.ofMillis((EmailServiceGateway.MAX_ATTEMPTS - 1) * EmailServiceGateway.RETRY_WAIT_MILLIS));
+                Duration.ofMillis((EmailServiceRetry.MAX_ATTEMPTS - 1) * EmailServiceRetry.RETRY_WAIT_MILLIS));
     }
 
     /** Spec 05-059 (revisao.md, item 3): the key also comes from app's own code. */
