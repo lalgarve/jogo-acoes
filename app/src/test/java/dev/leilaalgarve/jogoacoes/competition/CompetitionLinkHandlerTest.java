@@ -56,13 +56,16 @@ class CompetitionLinkHandlerTest {
 
     @Test
     void consumeRedirectsAnAlreadyRegisteredPlayerToTheCompetitionPage() {
+        // given
         Competition competition = competitionWithStatus(CompetitionStatus.OPEN, 10L);
         User user = userWithId(5L);
         Participation participation = participationFor(competition, user, ParticipationStatus.EMAIL_SENT);
         when(participationRepository.findById(1L)).thenReturn(Optional.of(participation));
 
+        // when
         LinkOutcome outcome = handler().consume(payload(user.getId(), 1L));
 
+        // then
         assertThat(outcome.isPending()).isFalse();
         assertThat(outcome.userId()).isEqualTo(5L);
         assertThat(outcome.redirectData()).containsEntry("redirectTo", "/competitions/10");
@@ -70,12 +73,15 @@ class CompetitionLinkHandlerTest {
 
     @Test
     void consumeReturnsPendingWhenNoAccountExistsYet() {
+        // given
         Competition competition = competitionWithStatus(CompetitionStatus.OPEN, 10L);
         Participation participation = participationFor(competition, null, ParticipationStatus.EMAIL_SENT);
         when(participationRepository.findById(1L)).thenReturn(Optional.of(participation));
 
+        // when
         LinkOutcome outcome = handler().consume(payload(null, 1L));
 
+        // then
         assertThat(outcome.isPending()).isTrue();
     }
 
@@ -91,13 +97,16 @@ class CompetitionLinkHandlerTest {
 
     @Test
     void consumeAllowsAFinishedParticipationOnAClosedCompetition() {
+        // given
         Competition competition = competitionWithStatus(CompetitionStatus.CLOSED, 10L);
         User user = userWithId(5L);
         Participation participation = participationFor(competition, user, ParticipationStatus.IN_COMPETITION);
         when(participationRepository.findById(1L)).thenReturn(Optional.of(participation));
 
+        // when
         LinkOutcome outcome = handler().consume(payload(user.getId(), 1L));
 
+        // then
         assertThat(outcome.isPending()).isFalse();
         assertThat(outcome.redirectData()).containsEntry("redirectTo", "/competitions/10");
     }

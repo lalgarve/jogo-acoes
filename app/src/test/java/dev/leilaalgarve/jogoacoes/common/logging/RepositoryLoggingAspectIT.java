@@ -27,8 +27,10 @@ class RepositoryLoggingAspectIT {
 
     @Test
     void logsARepositoryCall(CapturedOutput output) {
+        // when
         competitionRepository.findAll();
 
+        // then
         assertThat(output).contains("--> CompetitionRepository.findAll()");
         assertThat(output).contains("<-- CompetitionRepository.findAll returned");
     }
