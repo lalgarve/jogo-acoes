@@ -45,13 +45,16 @@ class LinkRouterKeyUniquenessTest {
 
     @Test
     void everyRealHandlerHasANonNullUniqueKey() {
+        // given
         LoginLinkHandler loginLinkHandler = new LoginLinkHandler(new UserService(userRepository, userRoleRepository));
         CompetitionLinkHandler competitionLinkHandler = new CompetitionLinkHandler(
                 participationRepository, new UserProvisioningService(userRepository, roleRepository, userRoleRepository),
                 auditLogService);
 
+        // when
         LinkRouter router = new LinkRouter(List.of(loginLinkHandler, competitionLinkHandler));
 
+        // then
         assertThat(loginLinkHandler.key()).isNotBlank();
         assertThat(competitionLinkHandler.key()).isNotBlank();
         assertThat(loginLinkHandler.key()).isNotEqualTo(competitionLinkHandler.key());
