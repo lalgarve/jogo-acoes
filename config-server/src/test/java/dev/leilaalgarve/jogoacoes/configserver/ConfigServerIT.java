@@ -76,10 +76,8 @@ class ConfigServerIT {
     @ValueSource(strings = {"staging", "production"})
     void appDoesNotLogAtDebugOutsideDocker(String profile) {
         // when
-        // when
         Map<String, Object> source = singleSource("jogo-acoes", profile);
 
-        // then
         // then
         assertThat(source).containsEntry("logging.level.dev.leilaalgarve.jogoacoes", "INFO");
     }
