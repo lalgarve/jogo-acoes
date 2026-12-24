@@ -21,12 +21,15 @@ class ModuleDependencyGraphTest {
 
     @Test
     void findsACycleOfTwoModules() {
+        // given
         ModuleDependencyGraph graph = new ModuleDependencyGraph();
         graph.addEdge("log", "user", "AuditLogService -> User");
         graph.addEdge("user", "log", "UserService -> AuditLogService");
 
+        // when
         List<List<String>> cycles = graph.cycles();
 
+        // then
         assertThat(cycles).containsExactly(List.of("log", "user", "log"));
         assertThat(graph.describe(cycles))
                 .contains("log -> user -> log")

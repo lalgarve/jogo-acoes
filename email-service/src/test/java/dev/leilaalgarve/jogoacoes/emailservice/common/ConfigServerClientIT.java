@@ -40,12 +40,14 @@ class ConfigServerClientIT {
         @Test
         void dockerConfigurationComesFromConfigServer() {
             // Skips "configurationProperties", Spring Boot's own view over every other source.
+            // when
             PropertySource<?> source = StreamSupport.stream(environment.getPropertySources().spliterator(), false)
                     .filter(candidate -> !candidate.getName().equals("configurationProperties"))
                     .filter(candidate -> candidate.containsProperty("spring.cloud.aws.ses.endpoint"))
                     .findFirst()
                     .orElseThrow();
 
+            // then
             assertThat(source.getName()).startsWith("configserver:").endsWith("email-service-docker.yml");
             assertThat(environment.getProperty("spring.cloud.aws.ses.endpoint")).isEqualTo("http://localhost:4566");
         }
