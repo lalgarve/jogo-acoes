@@ -44,7 +44,7 @@ spring:
   cloud:
     # Spec 05-042: the suite runs on this file's own values, not on config-server's -- unlike
     # src/main/resources/application.yml, there is no spring.config.import here.
-    # ConfigServerClientIntegrationTest switches it back on.
+    # ConfigServerClientIT switches it back on.
     config:
       enabled: false
       # docker-compose.yml's test credentials for config-server, for the test that switches the

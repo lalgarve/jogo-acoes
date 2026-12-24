@@ -37,7 +37,7 @@ spring:
   cloud:
     # Spec 05-042: the suite runs on this file's own values, not on config-server's -- unlike
     # src/main/resources/application.yml, there is no spring.config.import here.
-    # ConfigServerClientIntegrationTest (and the production-profile test) switch it back on.
+    # ConfigServerClientIT (and the production-profile test) switch it back on.
     config:
       enabled: false
       # docker-compose.yml's test credentials for config-server, for the tests that switch the
@@ -68,7 +68,7 @@ login:
 
 # Same as src/main/resources/application.yml (spec 05-034) -- this file replaces that one.
 # email-service.base-url stays unset: the Cucumber suites run without email-service;
-# EmailServiceClientIntegrationTest sets it.
+# EmailServiceClientIT sets it.
 email-service:
   api-key: ${EMAIL_SERVICE_API_KEY:dak_IpfF8aaAizW6r1rSC59yi6BwMs4ox3GQDPiAWamRucU}
 templates:

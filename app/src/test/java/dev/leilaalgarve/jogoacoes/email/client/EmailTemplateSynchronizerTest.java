@@ -13,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * How app composes its template sources before registering them in email-service (spec 05-034)
- * -- no email-service needed. EmailServiceClientIntegrationTest covers the registration itself.
+ * -- no email-service needed. EmailServiceClientIT covers the registration itself.
  * The sources are the clients' own (spec 05-061).
  */
 class EmailTemplateSynchronizerTest {
