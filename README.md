@@ -119,6 +119,10 @@ Os testes de unidade (classes `*Test`) rodam sozinhos e sem nenhuma infraestrutu
 mvn test
 ```
 
+Em 2026-12-24 as classes que precisam de infraestrutura passaram a terminar em `IT`. Se o projeto já
+estava compilado antes disso, rode `mvn clean` uma vez depois de atualizar o código, para não sobrar
+classe com o nome antigo em `target/`.
+
 O `mvn verify` roda os de unidade e também os que precisam de infraestrutura (classes `*IT`). O
 nome da classe decide em qual dos dois ela entra (`memory/processo/ambiente-de-teste.md`, "Nome da
 classe de teste").
