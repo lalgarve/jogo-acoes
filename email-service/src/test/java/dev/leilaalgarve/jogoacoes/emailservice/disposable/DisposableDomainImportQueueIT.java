@@ -53,6 +53,7 @@ class DisposableDomainImportQueueIT {
 
     @Test
     void importingEveryRepositoryRunsOneImportAtATimeAndEveryOneCompletes() throws Exception {
+        // given
         List<String> urls = new ArrayList<>();
         for (int i = 0; i < REPOSITORIES; i++) {
             urls.add(LIST_URL_PREFIX + UUID.randomUUID() + ".conf");
@@ -64,10 +65,12 @@ class DisposableDomainImportQueueIT {
                 put(url, "round-" + round + ".test\nalways.test\n");
             }
 
+            // when
             List<Long> executionIds = importService.start(null).getImports().stream()
                     .map(DisposableDomainImportSummary::getExecutionId)
                     .toList();
 
+            // then
             assertThat(executionIds).hasSize(REPOSITORIES);
             for (long executionId : executionIds) {
                 DisposableDomainImport finished = awaitEnd(executionId);

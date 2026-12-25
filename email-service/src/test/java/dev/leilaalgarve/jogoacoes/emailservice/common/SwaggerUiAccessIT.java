@@ -57,7 +57,11 @@ class SwaggerUiAccessIT {
     /** The page fetches this on load; a 401 here shows "Failed to load remote configuration". */
     @Test
     void swaggerUiConfigurationOpensWithoutApiKey() {
-        assertThat(withoutApiKey().get("/v3/api-docs/swagger-config").statusCode()).isEqualTo(200);
+        // when
+        int status = withoutApiKey().get("/v3/api-docs/swagger-config").statusCode();
+
+        // then
+        assertThat(status).isEqualTo(200);
     }
 
     @Test

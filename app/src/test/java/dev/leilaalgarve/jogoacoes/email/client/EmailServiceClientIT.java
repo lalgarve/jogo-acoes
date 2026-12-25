@@ -41,8 +41,8 @@ import java.util.UUID;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static dev.leilaalgarve.jogoacoes.common.testsupport.TestEmails.unique;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Exercises the Feign client against the real email-service docker-compose.yml starts (spec
@@ -85,10 +85,17 @@ class EmailServiceClientIT {
 
     @Test
     void startingAppRegistersEveryTemplateInEmailService() {
+        // given
+        List<EmailServiceTemplate> expected = synchronizer.templates();
+
+        // when
         // The synchronizer already ran on ApplicationReadyEvent, while this context started.
-        for (EmailServiceTemplate expected : synchronizer.templates()) {
-            assertThat(gateway.findTemplate(expected.name())).contains(expected);
-        }
+        List<Optional<EmailServiceTemplate>> registered = expected.stream()
+                .map(template -> gateway.findTemplate(template.name()))
+                .toList();
+
+        // then
+        assertThat(registered).isEqualTo(expected.stream().map(Optional::of).toList());
     }
 
     @Test
@@ -137,20 +144,34 @@ class EmailServiceClientIT {
 
     @Test
     void anUnknownTemplateIsNotFound() {
-        assertThat(gateway.findTemplate("no-such-template")).isEmpty();
+        // when
+        Optional<EmailServiceTemplate> found = gateway.findTemplate("no-such-template");
+
+        // then
+        assertThat(found).isEmpty();
     }
 
     @Test
     void sendingWithEveryVariableReturnsEmailServiceId() {
-        assertThat(gateway.sendEmail(UUID.randomUUID(), "login-link-invite", unique("data"), completeLoginLinkInviteData())).isNotNull();
+        // when
+        UUID emailId = gateway.sendEmail(UUID.randomUUID(), "login-link-invite", unique("data"),
+                completeLoginLinkInviteData());
+
+        // then
+        assertThat(emailId).isNotNull();
     }
 
     @Test
     void sendingWithAnExtraVariableReturnsEmailServiceId() {
+        // given
         Map<String, Object> data = completeLoginLinkInviteData();
         data.put("notInTheTemplate", "ignored");
 
-        assertThat(gateway.sendEmail(UUID.randomUUID(), "login-link-invite", unique("data"), data)).isNotNull();
+        // when
+        UUID emailId = gateway.sendEmail(UUID.randomUUID(), "login-link-invite", unique("data"), data);
+
+        // then
+        assertThat(emailId).isNotNull();
     }
 
     /**
@@ -178,8 +199,12 @@ class EmailServiceClientIT {
     /** Spec 05-047: missing.test has no record in the test DNS (docker/dns/test.zone). */
     @Test
     void aRecipientDomainEmailServiceRejectsBecomesItsOwnException() {
-        assertThatThrownBy(() -> gateway.sendEmail(UUID.randomUUID(), "login-link-invite",
-                "jogador-" + UUID.randomUUID() + "@missing.test", completeLoginLinkInviteData()))
+        // when
+        Throwable thrown = catchThrowable(() -> gateway.sendEmail(UUID.randomUUID(), "login-link-invite",
+                "jogador-" + UUID.randomUUID() + "@missing.test", completeLoginLinkInviteData()));
+
+        // then
+        assertThat(thrown)
                 .isInstanceOf(RecipientDomainRejectedException.class)
                 .hasMessageContaining("missing.test");
     }
@@ -201,40 +226,58 @@ class EmailServiceClientIT {
     @ParameterizedTest(name = "{0}")
     @MethodSource("incompleteTemplateData")
     void sendingWithIncompleteDataIsStillAcceptedByEmailService(String description, Map<String, Object> data) {
-        assertThat(gateway.sendEmail(UUID.randomUUID(), "login-link-invite", unique("data"), data)).isNotNull();
+        // when
+        UUID emailId = gateway.sendEmail(UUID.randomUUID(), "login-link-invite", unique("data"), data);
+
+        // then
+        assertThat(emailId).isNotNull();
     }
 
     @Test
     void upsertingANewTemplateTwiceCreatesItThenUpdatesItToTheSameState() {
+        // given
         // email-service has no DELETE /templates/{name}: a fresh name every run (spec 05-036).
         EmailServiceTemplate created = new EmailServiceTemplate(
                 "coverage-" + UUID.randomUUID(), "Assunto {{name}}", "<p>Olá, {{name}}</p>");
 
+        // when
         gateway.upsertTemplate(created);
-        assertThat(gateway.findTemplate(created.name())).contains(created);
+        Optional<EmailServiceTemplate> afterTheFirst = gateway.findTemplate(created.name());
+        gateway.upsertTemplate(created);
+        Optional<EmailServiceTemplate> afterTheSecond = gateway.findTemplate(created.name());
 
-        gateway.upsertTemplate(created);
-        assertThat(gateway.findTemplate(created.name())).contains(created);
+        // then
+        assertThat(afterTheFirst).contains(created);
+        assertThat(afterTheSecond).contains(created);
     }
 
     @Test
     void upsertingAnEmptySubjectAndBodyIsRejectedAndLeavesTheTemplateAsItWas() {
+        // given
         EmailServiceTemplate existing = new EmailServiceTemplate(
                 "coverage-" + UUID.randomUUID(), "Assunto", "<p>Corpo</p>");
         gateway.upsertTemplate(existing);
 
-        assertThatThrownBy(() -> gateway.upsertTemplate(new EmailServiceTemplate(existing.name(), "", "")))
-                .isInstanceOf(EmailServiceRejectedException.class);
+        // when
+        Throwable thrown = catchThrowable(() -> gateway.upsertTemplate(new EmailServiceTemplate(existing.name(), "", "")));
+
+        // then
+        assertThat(thrown).isInstanceOf(EmailServiceRejectedException.class);
         assertThat(gateway.findTemplate(existing.name())).contains(existing);
     }
 
     @Test
     void previewWithAnExtraVariableRendersLikeWithout() {
+        // given
         Map<String, Object> extra = completeLoginLinkInviteData();
         extra.put("notInTheTemplate", "ignored");
 
-        assertThat(gateway.preview("login-link-invite", extra))
-                .isEqualTo(gateway.preview("login-link-invite", completeLoginLinkInviteData()));
+        // when
+        TemplatePreview withExtra = gateway.preview("login-link-invite", extra);
+        TemplatePreview without = gateway.preview("login-link-invite", completeLoginLinkInviteData());
+
+        // then
+        assertThat(withExtra).isEqualTo(without);
     }
 
     static Stream<Arguments> previewDataSesCannotRender() {
@@ -245,11 +288,16 @@ class EmailServiceClientIT {
     @ParameterizedTest(name = "{0}")
     @MethodSource("previewDataSesCannotRender")
     void previewWithIncompleteDataIsRejectedWithoutRetrying(String description, Map<String, Object> data) {
+        // given
         Instant start = Instant.now();
 
-        assertThatThrownBy(() -> gateway.preview("login-link-invite", data))
-                .isInstanceOf(EmailServiceRejectedException.class);
-        assertThat(Duration.between(start, Instant.now()))
+        // when
+        Throwable thrown = catchThrowable(() -> gateway.preview("login-link-invite", data));
+        Duration elapsed = Duration.between(start, Instant.now());
+
+        // then
+        assertThat(thrown).isInstanceOf(EmailServiceRejectedException.class);
+        assertThat(elapsed)
                 .isLessThan(Duration.ofMillis(EmailServiceRetry.RETRY_WAIT_MILLIS));
     }
 
@@ -260,8 +308,11 @@ class EmailServiceClientIT {
      */
     @Test
     void previewWithNoVariablesIsRejectedByTheGeneratedClientBeforeCallingEmailService() {
-        assertThatThrownBy(() -> gateway.preview("login-link-invite", null))
-                .isInstanceOf(ConstraintViolationException.class);
+        // when
+        Throwable thrown = catchThrowable(() -> gateway.preview("login-link-invite", null));
+
+        // then
+        assertThat(thrown).isInstanceOf(ConstraintViolationException.class);
     }
 
     // Spec 05-036, D1: template names come from app's own code, so a missing one is a
@@ -271,27 +322,44 @@ class EmailServiceClientIT {
     @ParameterizedTest
     @MethodSource("missingNames")
     void findingATemplateWithoutANameIsRejectedBeforeCallingEmailService(String name) {
-        assertThatThrownBy(() -> gateway.findTemplate(name)).isInstanceOf(IllegalArgumentException.class);
+        // when
+        Throwable thrown = catchThrowable(() -> gateway.findTemplate(name));
+
+        // then
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @ParameterizedTest
     @MethodSource("missingNames")
     void upsertingATemplateWithoutANameIsRejectedBeforeCallingEmailService(String name) {
+        // given
         EmailServiceTemplate nameless = new EmailServiceTemplate(name, "Assunto", "<p>Corpo</p>");
 
-        assertThatThrownBy(() -> gateway.upsertTemplate(nameless)).isInstanceOf(IllegalArgumentException.class);
+        // when
+        Throwable thrown = catchThrowable(() -> gateway.upsertTemplate(nameless));
+
+        // then
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     void upsertingNoTemplateIsRejectedBeforeCallingEmailService() {
-        assertThatThrownBy(() -> gateway.upsertTemplate(null)).isInstanceOf(IllegalArgumentException.class);
+        // when
+        Throwable thrown = catchThrowable(() -> gateway.upsertTemplate(null));
+
+        // then
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @ParameterizedTest
     @MethodSource("missingNames")
     void sendingWithoutATemplateNameIsRejectedBeforeCallingEmailService(String name) {
-        assertThatThrownBy(() -> gateway.sendEmail(UUID.randomUUID(), name, unique("noname"), completeLoginLinkInviteData()))
-                .isInstanceOf(IllegalArgumentException.class);
+        // when
+        Throwable thrown = catchThrowable(() -> gateway.sendEmail(UUID.randomUUID(), name, unique("noname"),
+                completeLoginLinkInviteData()));
+
+        // then
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     /**
@@ -302,6 +370,7 @@ class EmailServiceClientIT {
      */
     @Test
     void sendingIsRetriedWhileEmailServiceIsUnreachable() {
+        // given
         FeignClientBuilder clients = new FeignClientBuilder(context);
         EmailServiceGateway unreachable = new EmailServiceGateway(
                 clients.forType(TemplatesApiClient.class, "unreachable-templates").url("http://localhost:9/api").build(),
@@ -309,18 +378,26 @@ class EmailServiceClientIT {
                 context.getBean(EmailServiceRetry.class));
         Instant start = Instant.now();
 
-        assertThatThrownBy(() -> unreachable.sendEmail(UUID.randomUUID(), "login-link-invite", unique("down"),
-                completeLoginLinkInviteData()))
-                .isInstanceOf(EmailServiceUnavailableException.class);
-        assertThat(Duration.between(start, Instant.now())).isGreaterThanOrEqualTo(
+        // when
+        Throwable thrown = catchThrowable(() -> unreachable.sendEmail(UUID.randomUUID(), "login-link-invite", unique("down"),
+                completeLoginLinkInviteData()));
+        Duration elapsed = Duration.between(start, Instant.now());
+
+        // then
+        assertThat(thrown).isInstanceOf(EmailServiceUnavailableException.class);
+        assertThat(elapsed).isGreaterThanOrEqualTo(
                 Duration.ofMillis((EmailServiceRetry.MAX_ATTEMPTS - 1) * EmailServiceRetry.RETRY_WAIT_MILLIS));
     }
 
     /** Spec 05-059 (revisao.md, item 3): the key also comes from app's own code. */
     @Test
     void sendingWithoutAnIdempotencyKeyIsRejectedBeforeCallingEmailService() {
-        assertThatThrownBy(() -> gateway.sendEmail(null, "login-link-invite", unique("nokey"),
-                completeLoginLinkInviteData()))
+        // when
+        Throwable thrown = catchThrowable(() -> gateway.sendEmail(null, "login-link-invite", unique("nokey"),
+                completeLoginLinkInviteData()));
+
+        // then
+        assertThat(thrown)
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Idempotency key must not be null");
     }
@@ -328,8 +405,11 @@ class EmailServiceClientIT {
     @ParameterizedTest
     @MethodSource("missingNames")
     void previewingWithoutATemplateNameIsRejectedBeforeCallingEmailService(String name) {
-        assertThatThrownBy(() -> gateway.preview(name, completeLoginLinkInviteData()))
-                .isInstanceOf(IllegalArgumentException.class);
+        // when
+        Throwable thrown = catchThrowable(() -> gateway.preview(name, completeLoginLinkInviteData()));
+
+        // then
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     static Stream<String> missingNames() {
@@ -338,21 +418,31 @@ class EmailServiceClientIT {
 
     @Test
     void appDoesNotStartWithAnApiKeyEmailServiceRejects() {
-        assertThatThrownBy(() -> startAppWith(EMAIL_SERVICE_URL,
-                "dak_notARealKeyAtAllxxxxxxxxxxxxxxxxxxxxxxxxxxx"))
+        // when
+        Throwable thrown = catchThrowable(() -> startAppWith(EMAIL_SERVICE_URL,
+                "dak_notARealKeyAtAllxxxxxxxxxxxxxxxxxxxxxxxxxxx"));
+
+        // then
+        assertThat(thrown)
                 .satisfies(e -> assertThat(causeChain(e)).hasAtLeastOneElementOfType(
                         EmailServiceAuthenticationException.class));
     }
 
     @Test
     void appFailsFastWhenEmailServiceIsUnreachable() {
+        // given
         Instant start = Instant.now();
 
+        // when
         // Port 9 (discard) is never served here: connection refused on every attempt.
-        assertThatThrownBy(() -> startAppWith("http://localhost:9", null))
+        Throwable thrown = catchThrowable(() -> startAppWith("http://localhost:9", null));
+        Duration elapsed = Duration.between(start, Instant.now());
+
+        // then
+        assertThat(thrown)
                 .satisfies(e -> assertThat(causeChain(e)).hasAtLeastOneElementOfType(
                         EmailServiceUnavailableException.class));
-        assertThat(Duration.between(start, Instant.now())).isLessThan(Duration.ofSeconds(60));
+        assertThat(elapsed).isLessThan(Duration.ofSeconds(60));
     }
 
     static Stream<Arguments> everyKindOfEmail() {

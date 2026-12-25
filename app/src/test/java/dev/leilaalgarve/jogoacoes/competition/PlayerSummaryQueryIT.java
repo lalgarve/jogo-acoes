@@ -96,8 +96,13 @@ class PlayerSummaryQueryIT {
 
     @Test
     void unknownIdOrEmailFindsNothing() {
-        assertThat(participationRepository.findPlayerSummaryById(999_999_999L)).isEmpty();
-        assertThat(participationRepository.findPlayerSummaryByEmail(TestEmails.unique("nobody"))).isEmpty();
+        // when
+        Optional<PlayerSummaryView> byId = participationRepository.findPlayerSummaryById(999_999_999L);
+        Optional<PlayerSummaryView> byEmail = participationRepository.findPlayerSummaryByEmail(TestEmails.unique("nobody"));
+
+        // then
+        assertThat(byId).isEmpty();
+        assertThat(byEmail).isEmpty();
     }
 
     private void participate(User user, CompetitionType type, CompetitionStatus competitionStatus, ParticipationStatus status) {

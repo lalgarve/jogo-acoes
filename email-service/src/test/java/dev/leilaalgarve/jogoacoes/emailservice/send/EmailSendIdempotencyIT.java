@@ -35,7 +35,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
  * Spec 05-059: POST /emails is idempotent with the Idempotency-Key header, scoped to the calling
@@ -111,22 +111,27 @@ class EmailSendIdempotencyIT {
 
     @Test
     void repeatingTheSameRequestWithTheSameKeyGivesTheSameSendAndQueuesItOnce() {
+        // given
         String recipient = unique("repeat");
         String key = UUID.randomUUID().toString();
 
-        String first = send(TEST_KEY, key, body("welcome", recipient, "Ada"))
-                .then().statusCode(202).extract().jsonPath().getString("id");
-        String second = send(TEST_KEY, key, body("welcome", recipient, "Ada"))
-                .then().statusCode(202).extract().jsonPath().getString("id");
+        // when
+        Response first = send(TEST_KEY, key, body("welcome", recipient, "Ada"));
+        Response second = send(TEST_KEY, key, body("welcome", recipient, "Ada"));
 
-        assertThat(second).isEqualTo(first);
+        // then
+        assertThat(first.statusCode()).isEqualTo(202);
+        assertThat(second.statusCode()).isEqualTo(202);
+        String id = first.jsonPath().getString("id");
+        assertThat(second.jsonPath().getString("id")).isEqualTo(id);
         assertThat(sendsTo(recipient)).isEqualTo(1);
         assertThat(sendQueue.receiveAll(5)).extracting(m -> m.get("correlationId").asString())
-                .containsExactly(first);
+                .containsExactly(id);
     }
 
     @Test
     void theSameTemplateDataInAnotherOrderIsTheSameRequest() {
+        // given
         String recipient = unique("order");
         String key = UUID.randomUUID().toString();
         Map<String, Object> data = new LinkedHashMap<>();
@@ -136,12 +141,16 @@ class EmailSendIdempotencyIT {
         reversed.put("link", "https://example.com/x");
         reversed.put("name", "Ada");
 
-        String first = send(TEST_KEY, key, Map.of("templateName", "welcome", "recipientEmail", recipient,
-                "templateData", data)).then().statusCode(202).extract().jsonPath().getString("id");
-        String second = send(TEST_KEY, key, Map.of("templateName", "welcome", "recipientEmail", recipient,
-                "templateData", reversed)).then().statusCode(202).extract().jsonPath().getString("id");
+        // when
+        Response first = send(TEST_KEY, key, Map.of("templateName", "welcome", "recipientEmail", recipient,
+                "templateData", data));
+        Response second = send(TEST_KEY, key, Map.of("templateName", "welcome", "recipientEmail", recipient,
+                "templateData", reversed));
 
-        assertThat(second).isEqualTo(first);
+        // then
+        assertThat(first.statusCode()).isEqualTo(202);
+        assertThat(second.statusCode()).isEqualTo(202);
+        assertThat(second.jsonPath().getString("id")).isEqualTo(first.jsonPath().getString("id"));
         assertThat(sendsTo(recipient)).isEqualTo(1);
     }
 
@@ -150,12 +159,13 @@ class EmailSendIdempotencyIT {
         // given
         String recipient = unique("reused");
         String key = UUID.randomUUID().toString();
-        send(TEST_KEY, key, body("welcome", recipient, "Ada")).then().statusCode(202);
+        Response first = send(TEST_KEY, key, body("welcome", recipient, "Ada"));
 
         // when
         Response reused = send(TEST_KEY, key, body("welcome", recipient, "Bia"));
 
         // then
+        assertThat(first.statusCode()).isEqualTo(202);
         assertThat(reused.statusCode()).isEqualTo(422);
         assertThat(reused.jsonPath().getString("message"))
                 .isEqualTo("Idempotency-Key already used with a different request");
@@ -164,18 +174,21 @@ class EmailSendIdempotencyIT {
 
     @Test
     void anotherClientMayUseTheSameKey() {
+        // given
         String otherKey = issueKey(OTHER_CLIENT);
         senderRepository.save(new ClientSender(OTHER_CLIENT, "no-reply@other.example", Instant.now()));
         createTemplate(otherKey, "welcome");
         String recipient = unique("clients");
         String key = UUID.randomUUID().toString();
 
-        String mine = send(TEST_KEY, key, body("welcome", recipient, "Ada"))
-                .then().statusCode(202).extract().jsonPath().getString("id");
-        String theirs = send(otherKey, key, body("welcome", recipient, "Ada"))
-                .then().statusCode(202).extract().jsonPath().getString("id");
+        // when
+        Response mine = send(TEST_KEY, key, body("welcome", recipient, "Ada"));
+        Response theirs = send(otherKey, key, body("welcome", recipient, "Ada"));
 
-        assertThat(theirs).isNotEqualTo(mine);
+        // then
+        assertThat(mine.statusCode()).isEqualTo(202);
+        assertThat(theirs.statusCode()).isEqualTo(202);
+        assertThat(theirs.jsonPath().getString("id")).isNotEqualTo(mine.jsonPath().getString("id"));
         assertThat(sendsTo(recipient)).isEqualTo(2);
     }
 
@@ -209,12 +222,17 @@ class EmailSendIdempotencyIT {
 
     @Test
     void aRejectedRequestDoesNotKeepItsKey() {
+        // given
         String recipient = unique("rejected");
         String key = UUID.randomUUID().toString();
-        send(TEST_KEY, key, body("missing-template", recipient, "Ada")).then().statusCode(404);
+        Response rejected = send(TEST_KEY, key, body("missing-template", recipient, "Ada"));
 
-        send(TEST_KEY, key, body("welcome", recipient, "Ada")).then().statusCode(202);
+        // when
+        Response accepted = send(TEST_KEY, key, body("welcome", recipient, "Ada"));
 
+        // then
+        assertThat(rejected.statusCode()).isEqualTo(404);
+        assertThat(accepted.statusCode()).isEqualTo(202);
         assertThat(sendsTo(recipient)).isEqualTo(1);
     }
 
@@ -339,28 +357,37 @@ class EmailSendIdempotencyIT {
     /** A missing templateData is recorded as {} (contract), so the two are the same request. */
     @Test
     void aMissingTemplateDataAndAnEmptyOneAreTheSameRequest() {
+        // given
         String recipient = unique("nodata");
         String key = UUID.randomUUID().toString();
 
-        String first = send(TEST_KEY, key, Map.of("templateName", "welcome", "recipientEmail", recipient))
-                .then().statusCode(202).extract().jsonPath().getString("id");
-        String second = send(TEST_KEY, key, Map.of("templateName", "welcome", "recipientEmail", recipient,
-                "templateData", Map.of())).then().statusCode(202).extract().jsonPath().getString("id");
+        // when
+        Response first = send(TEST_KEY, key, Map.of("templateName", "welcome", "recipientEmail", recipient));
+        Response second = send(TEST_KEY, key, Map.of("templateName", "welcome", "recipientEmail", recipient,
+                "templateData", Map.of()));
 
-        assertThat(second).isEqualTo(first);
+        // then
+        assertThat(first.statusCode()).isEqualTo(202);
+        assertThat(second.statusCode()).isEqualTo(202);
+        assertThat(second.jsonPath().getString("id")).isEqualTo(first.jsonPath().getString("id"));
         assertThat(sendsTo(recipient)).isEqualTo(1);
     }
 
     /** The class behind the 422 above: HTTP only shows its message (revisao.md, item 1). */
     @Test
     void theServiceRefusesTheSameKeyWithAnotherBodyWithItsOwnException() {
+        // given
         String recipient = unique("service");
         String key = UUID.randomUUID().toString();
         sendService.send(CLIENT, key, new SendEmailRequest().templateName("welcome").recipientEmail(recipient)
                 .templateData(Map.of("name", "Ada")));
 
-        assertThatThrownBy(() -> sendService.send(CLIENT, key, new SendEmailRequest().templateName("welcome")
-                .recipientEmail(recipient).templateData(Map.of("name", "Bia"))))
+        // when
+        Throwable thrown = catchThrowable(() -> sendService.send(CLIENT, key, new SendEmailRequest().templateName("welcome")
+                .recipientEmail(recipient).templateData(Map.of("name", "Bia"))));
+
+        // then
+        assertThat(thrown)
                 .isInstanceOf(IdempotencyKeyReusedException.class)
                 .hasMessage("Idempotency-Key already used with a different request");
         assertThat(sendsTo(recipient)).isEqualTo(1);
@@ -373,10 +400,15 @@ class EmailSendIdempotencyIT {
      */
     @Test
     void aViolationOfAnotherConstraintIsNotTakenForARepeat() {
+        // given
         String recipient = "a".repeat(320) + "@example.com";
 
-        assertThatThrownBy(() -> sendService.send(CLIENT, UUID.randomUUID().toString(), new SendEmailRequest()
-                .templateName("welcome").recipientEmail(recipient).templateData(Map.of("name", "Ada"))))
+        // when
+        Throwable thrown = catchThrowable(() -> sendService.send(CLIENT, UUID.randomUUID().toString(), new SendEmailRequest()
+                .templateName("welcome").recipientEmail(recipient).templateData(Map.of("name", "Ada"))));
+
+        // then
+        assertThat(thrown)
                 .isInstanceOf(DataIntegrityViolationException.class)
                 .hasMessageContaining("value too long");
         assertThat(sendsTo(recipient)).isZero();

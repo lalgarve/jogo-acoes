@@ -21,7 +21,7 @@ import java.util.Optional;
 
 import static dev.leilaalgarve.jogoacoes.common.testsupport.TestEmails.fixed;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -51,7 +51,11 @@ class CompetitionLinkHandlerTest {
 
     @Test
     void keyIsCompetitionEntry() {
-        assertThat(handler().key()).isEqualTo(CompetitionLinkHandler.KEY);
+        // when
+        String key = handler().key();
+
+        // then
+        assertThat(key).isEqualTo(CompetitionLinkHandler.KEY);
     }
 
     @Test
@@ -87,12 +91,16 @@ class CompetitionLinkHandlerTest {
 
     @Test
     void consumeRejectsAnUnfinishedParticipationOnAClosedCompetition() {
+        // given
         Competition competition = competitionWithStatus(CompetitionStatus.CLOSED, 10L);
         Participation participation = participationFor(competition, null, ParticipationStatus.EMAIL_SENT);
         when(participationRepository.findById(1L)).thenReturn(Optional.of(participation));
 
-        assertThatThrownBy(() -> handler().consume(payload(null, 1L)))
-                .isInstanceOf(LoginLinkInvalidException.class);
+        // when
+        Throwable thrown = catchThrowable(() -> handler().consume(payload(null, 1L)));
+
+        // then
+        assertThat(thrown).isInstanceOf(LoginLinkInvalidException.class);
     }
 
     @Test
@@ -113,6 +121,7 @@ class CompetitionLinkHandlerTest {
 
     @Test
     void completeRegistersTheNewPlayerAndConfirmsEntry() {
+        // given
         Competition competition = competitionWithStatus(CompetitionStatus.OPEN, 10L);
         Participation participation = participationFor(competition, null, ParticipationStatus.EMAIL_SENT);
         when(participationRepository.findById(1L)).thenReturn(Optional.of(participation));
@@ -127,8 +136,10 @@ class CompetitionLinkHandlerTest {
         when(roleRepository.findByName(RoleName.PLAYER)).thenReturn(Optional.of(playerRole));
         when(participationRepository.save(any(Participation.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
+        // when
         LinkOutcome outcome = handler().complete(payload(null, 1L), Map.of("name", "New Player"));
 
+        // then
         assertThat(outcome.userId()).isEqualTo(7L);
         assertThat(participation.getStatus()).isEqualTo(ParticipationStatus.IN_COMPETITION);
         assertThat(participation.getUser().getId()).isEqualTo(7L);
@@ -137,24 +148,35 @@ class CompetitionLinkHandlerTest {
 
     @Test
     void consumeRejectsAPayloadMissingTheParticipationId() {
-        assertThatThrownBy(() -> handler().consume(new LinkPayload(null, fixed("someone"), Map.of())))
-                .isInstanceOf(IllegalArgumentException.class);
+        // when
+        Throwable thrown = catchThrowable(() -> handler().consume(new LinkPayload(null, fixed("someone"), Map.of())));
+
+        // then
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     void consumeRejectsAPayloadWithANonNumericParticipationId() {
+        // given
         Map<String, String> extra = Map.of(CompetitionLinkHandler.PARTICIPATION_ID_EXTRA_KEY, "not-a-number");
 
-        assertThatThrownBy(() -> handler().consume(new LinkPayload(null, fixed("someone"), extra)))
-                .isInstanceOf(IllegalArgumentException.class);
+        // when
+        Throwable thrown = catchThrowable(() -> handler().consume(new LinkPayload(null, fixed("someone"), extra)));
+
+        // then
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     void consumeRejectsAParticipationThatNoLongerExists() {
+        // given
         when(participationRepository.findById(999L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> handler().consume(payload(null, 999L)))
-                .isInstanceOf(LoginLinkInvalidException.class);
+        // when
+        Throwable thrown = catchThrowable(() -> handler().consume(payload(null, 999L)));
+
+        // then
+        assertThat(thrown).isInstanceOf(LoginLinkInvalidException.class);
     }
 
     private LinkPayload payload(Long userId, long participationId) {

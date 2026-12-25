@@ -31,8 +31,7 @@ import java.util.UUID;
 import java.util.stream.StreamSupport;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
  * Exercises the handler against the LocalStack brought up before the suite (localhost:4566, spec
@@ -113,6 +112,7 @@ class EmailSendHandlerIT {
     /** Spec 05-046: SES does not have the template -- the DLQ says so, and the invocation succeeds. */
     @Test
     void sendsAMissingTemplateToTheDeadLetterQueue() {
+        // given
         String sender = "no-reply+" + UUID.randomUUID() + "@client-a.example";
         String correlationId = UUID.randomUUID().toString();
         verify(sender);
@@ -120,8 +120,11 @@ class EmailSendHandlerIT {
         SQSEvent event = eventWith(message(correlationId, sender, "success+player@simulator.amazonses.com",
                 "client-a__missing-" + UUID.randomUUID(), Map.of("name", "Ada")));
 
-        assertThatCode(() -> handler.handleRequest(event, null)).doesNotThrowAnyException();
+        // when
+        Throwable thrown = catchThrowable(() -> handler.handleRequest(event, null));
 
+        // then
+        assertThat(thrown).doesNotThrowAnyException();
         Message dead = singleMessageOn(dlqUrl);
         assertThat(dead.body()).isEqualTo(event.getRecords().get(0).getBody());
         assertThat(dead.messageAttributes().get("errorType").stringValue()).isEqualTo("TEMPLATE_MISSING");
@@ -131,6 +134,7 @@ class EmailSendHandlerIT {
     /** Spec 05-046: SES refuses an unverified sender for good -- SES_REJECTED on the DLQ. */
     @Test
     void sendsARejectedEmailToTheDeadLetterQueue() {
+        // given
         String templateName = "client-a__welcome-" + UUID.randomUUID();
         createTemplate(templateName);
         String dlqUrl = emptyDeadLetterQueue();
@@ -138,8 +142,11 @@ class EmailSendHandlerIT {
                 "unverified+" + UUID.randomUUID() + "@client-a.example", "success+player@simulator.amazonses.com",
                 templateName, Map.of("name", "Ada")));
 
-        assertThatCode(() -> handler.handleRequest(event, null)).doesNotThrowAnyException();
+        // when
+        Throwable thrown = catchThrowable(() -> handler.handleRequest(event, null));
 
+        // then
+        assertThat(thrown).doesNotThrowAnyException();
         assertThat(singleMessageOn(dlqUrl).messageAttributes().get("errorType").stringValue())
                 .isEqualTo("SES_REJECTED");
     }
@@ -147,11 +154,13 @@ class EmailSendHandlerIT {
     /** Spec 05-046: SES does not answer -- SES_UNAVAILABLE on the DLQ, the invocation succeeds. */
     @Test
     void sendsAnUnreachableSesToTheDeadLetterQueue() throws Exception {
+        // given
         String dlqUrl = emptyDeadLetterQueue();
         EmailSendHandler unreachable = new EmailSendHandler();
         unreachable.objectMapper = objectMapper;
         unreachable.sqsClient = sqsClient;
         unreachable.dlqName = dlqName;
+        Throwable thrown;
         try (java.net.ServerSocket socket = new java.net.ServerSocket(0);
              SesClient deadSes = SesClient.builder()
                      .endpointOverride(URI.create("http://localhost:" + socket.getLocalPort()))
@@ -164,52 +173,73 @@ class EmailSendHandlerIT {
             SQSEvent event = eventWith(message(UUID.randomUUID().toString(), "no-reply@client-a.example",
                     "player@example.com", "client-a__welcome", Map.of()));
 
-            assertThatCode(() -> unreachable.handleRequest(event, null)).doesNotThrowAnyException();
+            // when
+            thrown = catchThrowable(() -> unreachable.handleRequest(event, null));
         }
 
+        // then
+        assertThat(thrown).doesNotThrowAnyException();
         assertThat(singleMessageOn(dlqUrl).messageAttributes().get("errorType").stringValue())
                 .isEqualTo("SES_UNAVAILABLE");
     }
 
     @Test
     void rejectsAMessageWithoutATemplateName() {
+        // given
         SQSEvent event = eventWith(message(UUID.randomUUID().toString(), "no-reply@client-a.example",
                 "player@example.com", null, Map.of()));
 
-        assertThatThrownBy(() -> handler.handleRequest(event, null))
+        // when
+        Throwable thrown = catchThrowable(() -> handler.handleRequest(event, null));
+
+        // then
+        assertThat(thrown)
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("templateName");
     }
 
     @Test
     void rejectsAMessageWithoutASenderAddress() {
+        // given
         SQSEvent event = eventWith(message(UUID.randomUUID().toString(), null,
                 "player@example.com", "client-a__welcome", Map.of()));
 
-        assertThatThrownBy(() -> handler.handleRequest(event, null))
+        // when
+        Throwable thrown = catchThrowable(() -> handler.handleRequest(event, null));
+
+        // then
+        assertThat(thrown)
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("senderAddress");
     }
 
     @Test
     void rejectsTheOldRenderedMessage() {
+        // given
         // Spec 05-031: subject/body already rendered is no longer a valid message.
         SQSEvent event = eventWith(Map.of("schemaVersion", "1", "correlationId", UUID.randomUUID().toString(),
                 "recipientEmail", "player@example.com", "subject", "Assunto", "body", "<p>Corpo</p>"));
 
-        assertThatThrownBy(() -> handler.handleRequest(event, null))
-                .isInstanceOf(IllegalArgumentException.class);
+        // when
+        Throwable thrown = catchThrowable(() -> handler.handleRequest(event, null));
+
+        // then
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     void rejectsAMalformedMessage() {
+        // given
         SQSEvent.SQSMessage message = new SQSEvent.SQSMessage();
         message.setBody("not-json");
         SQSEvent event = new SQSEvent();
         event.setRecords(List.of(message));
 
-        assertThatThrownBy(() -> handler.handleRequest(event, null))
-                .isInstanceOf(IllegalArgumentException.class);
+        // when
+        Throwable thrown = catchThrowable(() -> handler.handleRequest(event, null));
+
+        // then
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     private String emptyDeadLetterQueue() {

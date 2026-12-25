@@ -76,6 +76,7 @@ class ImportDisposableDomainsJobIT {
      */
     @Test
     void anImportStoppedInTheMiddleIsFinishedByTheNextOne() throws Exception {
+        // given
         long sourceId = registerSource(uploadList(LINES));
         jdbcTemplate.update(
                 "INSERT INTO email_service.disposable_domain (source_id, domain, last_seen_execution_id) VALUES (?, 'gone.test', 0)",
@@ -85,12 +86,16 @@ class ImportDisposableDomainsJobIT {
         awaitImportStepWrote(stoppedId);
         jobOperator.stop(stoppedId);
         DisposableDomainImport stopped = awaitEnd(stoppedId);
-        assertThat(stopped.getStatus()).isEqualTo("STOPPED");
-        assertThat(domainCount(sourceId)).isLessThan(LINES + 1);
-        assertThat(domainExists(sourceId, "gone.test")).as("nothing is removed before the import ends").isTrue();
+        int domainsWhenStopped = domainCount(sourceId);
+        boolean goneDomainKeptWhenStopped = domainExists(sourceId, "gone.test");
 
+        // when
         DisposableDomainImport finished = awaitEnd(startImport(sourceId));
 
+        // then
+        assertThat(stopped.getStatus()).isEqualTo("STOPPED");
+        assertThat(domainsWhenStopped).isLessThan(LINES + 1);
+        assertThat(goneDomainKeptWhenStopped).as("nothing is removed before the import ends").isTrue();
         assertThat(finished.getStatus()).as(String.valueOf(finished.getExitMessage())).isEqualTo("COMPLETED");
         assertThat(finished.getRemoved()).isEqualTo(1);
         assertThat(domainCount(sourceId)).isEqualTo(LINES);

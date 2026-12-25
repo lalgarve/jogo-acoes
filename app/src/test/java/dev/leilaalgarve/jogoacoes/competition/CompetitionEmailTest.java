@@ -23,16 +23,24 @@ class CompetitionEmailTest {
 
     @Test
     void registrationLinkToSomeoneWithoutAnAccount() {
-        assertThat(CompetitionEmail.registrationLink(null, "ana@jogo-acoes.test", "Copa", LINK).templateName())
-                .isEqualTo("registration-link");
+        // when
+        String templateName = CompetitionEmail.registrationLink(null, "ana@jogo-acoes.test", "Copa", LINK).templateName();
+
+        // then
+        assertThat(templateName).isEqualTo("registration-link");
     }
 
     @Test
     void loginLinkFollowsHowThePlayerGotThere() {
-        assertThat(CompetitionEmail.loginLink(1L, "ana@jogo-acoes.test", "Ana", "Copa", RequestType.INVITE, LINK)
-                .templateName()).isEqualTo("login-link-invite");
-        assertThat(CompetitionEmail.loginLink(1L, "ana@jogo-acoes.test", "Ana", "Copa", RequestType.REQUEST, LINK)
-                .templateName()).isEqualTo("login-link-request");
+        // when
+        CompetitionEmail invited = CompetitionEmail.loginLink(1L, "ana@jogo-acoes.test", "Ana", "Copa",
+                RequestType.INVITE, LINK);
+        CompetitionEmail requested = CompetitionEmail.loginLink(1L, "ana@jogo-acoes.test", "Ana", "Copa",
+                RequestType.REQUEST, LINK);
+
+        // then
+        assertThat(invited.templateName()).isEqualTo("login-link-invite");
+        assertThat(requested.templateName()).isEqualTo("login-link-request");
     }
 
     @Test

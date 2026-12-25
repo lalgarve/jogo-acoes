@@ -3,7 +3,8 @@ package dev.leilaalgarve.jogoacoes.configserver;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
  * Spec 05-042: outside the tests, the credentials come from CONFIG_SERVER_USERNAME/PASSWORD with
@@ -14,10 +15,14 @@ class ConfigServerCredentialsIT {
 
     @Test
     void doesNotStartWithoutCredentials() {
+        // given
         SpringApplicationBuilder application = new SpringApplicationBuilder(ConfigServerApplication.class)
                 .properties("server.port=0", "CONFIG_REPO_LOCATION=file:../config-repo/");
 
-        assertThatThrownBy(() -> application.run().close())
-                .hasStackTraceContaining("Could not resolve placeholder 'CONFIG_SERVER_");
+        // when
+        Throwable thrown = catchThrowable(() -> application.run().close());
+
+        // then
+        assertThat(thrown).hasStackTraceContaining("Could not resolve placeholder 'CONFIG_SERVER_");
     }
 }

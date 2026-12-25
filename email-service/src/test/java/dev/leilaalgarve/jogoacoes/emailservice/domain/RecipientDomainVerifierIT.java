@@ -14,7 +14,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
  * Spec 05-047: the verifier against the real PostgreSQL whitelist and the CoreDNS test zone --
@@ -66,17 +66,26 @@ class RecipientDomainVerifierIT {
 
     @Test
     void anInternationalizedDomainIsCheckedInItsAsciiForm() {
+        // when
         // Not in the test zone: rejected as missing, under its ASCII (punycode) name.
-        assertThatThrownBy(() -> verifier.verify("jogador@ação.test"))
+        Throwable thrown = catchThrowable(() -> verifier.verify("jogador@ação.test"));
+
+        // then
+        assertThat(thrown)
                 .isInstanceOf(RecipientDomainRejectedException.class)
                 .hasMessage("Recipient domain does not accept e-mail: xn--ao-siap.test");
     }
 
     @Test
     void aDomainIdnCannotConvertIsRejected() {
+        // given
         String tooLongLabel = "a".repeat(64);
 
-        assertThatThrownBy(() -> verifier.verify("player@" + tooLongLabel + ".test"))
+        // when
+        Throwable thrown = catchThrowable(() -> verifier.verify("player@" + tooLongLabel + ".test"));
+
+        // then
+        assertThat(thrown)
                 .isInstanceOf(RecipientDomainRejectedException.class)
                 .hasMessage("Recipient domain does not accept e-mail: " + tooLongLabel + ".test");
         assertThat(approvedDomains.existsById(tooLongLabel + ".test")).isFalse();

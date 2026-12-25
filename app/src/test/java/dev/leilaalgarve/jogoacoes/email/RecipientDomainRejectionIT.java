@@ -22,6 +22,7 @@ import dev.leilaalgarve.jogoacoes.log.LogRepository;
 import dev.leilaalgarve.jogoacoes.log.LogType;
 import dev.leilaalgarve.jogoacoes.user.User;
 import io.restassured.RestAssured;
+import io.restassured.response.Response;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -40,7 +41,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
  * Spec 05-047: app against the real email-service, which checks the recipient's domain in the
@@ -92,18 +93,22 @@ class RecipientDomainRejectionIT {
 
     @Test
     void aLoginLinkToADomainThatTakesNoEmailIsRejectedAndChangesNothing() {
+        // given
         User player = userMother.registeredPlayer("Ana", rejected());
         LinkRecord previous = loginLinkFixtures.activeLink(player);
 
-        RestAssured.given()
+        // when
+        Response response = RestAssured.given()
                 .port(port)
                 .basePath("/api")
                 .contentType("application/json")
                 .body(Map.of("email", player.getEmail()))
-                .post("/login-requests")
-                .then()
-                .statusCode(422)
-                .body("message", org.hamcrest.Matchers.equalTo("The e-mail address domain does not accept e-mail"));
+                .post("/login-requests");
+
+        // then
+        assertThat(response.statusCode()).isEqualTo(422);
+        assertThat(response.jsonPath().getString("message"))
+                .isEqualTo("The e-mail address domain does not accept e-mail");
 
         // Spec 05-056: the failed send undoes the whole request.
         assertThat(linkRecordRepository.findById(previous.getId()).orElseThrow().getInvalidatedAt()).isNull();
@@ -188,12 +193,16 @@ class RecipientDomainRejectionIT {
 
     @Test
     void resendingToOneRejectedAddressReachesTheCaller() {
+        // given
         Competition competition = competitionFixtures.custom(CompetitionType.PRIVATE, CompetitionStatus.OPEN);
         Participation bad = participationRepository.save(participation(competition, rejected(), ParticipationStatus.EMAIL_NOT_SENT));
         authenticateAs(competition.getCreator());
 
-        assertThatThrownBy(() -> playerManagementService.resendInviteEmail(competition.getId(), bad.getId()))
-                .isInstanceOf(RecipientDomainRejectedException.class);
+        // when
+        Throwable thrown = catchThrowable(() -> playerManagementService.resendInviteEmail(competition.getId(), bad.getId()));
+
+        // then
+        assertThat(thrown).isInstanceOf(RecipientDomainRejectedException.class);
         assertThat(statusOf(bad)).isEqualTo(ParticipationStatus.EMAIL_NOT_SENT);
     }
 

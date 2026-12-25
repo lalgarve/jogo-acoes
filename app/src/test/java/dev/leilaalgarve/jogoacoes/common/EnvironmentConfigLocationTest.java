@@ -3,6 +3,8 @@ package dev.leilaalgarve.jogoacoes.common;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.net.URL;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -14,7 +16,11 @@ class EnvironmentConfigLocationTest {
     @ParameterizedTest
     @ValueSource(strings = {"application-docker.yml", "application-staging.yml", "application-production.yml"})
     void environmentProfileFileIsNotPackaged(String fileName) {
-        assertThat(getClass().getClassLoader().getResource(fileName))
+        // when
+        URL packaged = getClass().getClassLoader().getResource(fileName);
+
+        // then
+        assertThat(packaged)
                 .as("%s belongs in config-repo/, not on the classpath", fileName)
                 .isNull();
     }

@@ -13,7 +13,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
  * Spec 05-036: removing a player through a competition the participation doesn't belong to,
@@ -40,15 +40,18 @@ class PlayerManagementServiceIT {
 
     @Test
     void removingAPlayerThroughACompetitionTheyAreNotInFindsNoPlayerAndRemovesNothing() {
+        // given
         Competition competition1 = competitionFixtures.privateCompetition();
         Competition competition2 = competitionFixtures.privateCompetition();
         Participation playerAInCompetition1 = participationRepository.save(
                 emailSentParticipation(competition1, userMother.registeredPlayer()));
 
-        assertThatThrownBy(() -> playerManagementService.removePlayer(
-                competition2.getId(), playerAInCompetition1.getId()))
-                .isInstanceOf(PlayerNotFoundException.class);
+        // when
+        Throwable thrown = catchThrowable(() -> playerManagementService.removePlayer(
+                competition2.getId(), playerAInCompetition1.getId()));
 
+        // then
+        assertThat(thrown).isInstanceOf(PlayerNotFoundException.class);
         assertThat(participationRepository.findById(playerAInCompetition1.getId()))
                 .get()
                 .satisfies(kept -> {

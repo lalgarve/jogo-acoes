@@ -84,16 +84,25 @@ class ConfigServerIT {
 
     @Test
     void rejectsRequestsWithoutCredentials() {
-        assertThat(status(RestClient.create())).isEqualTo(HttpStatusCode.valueOf(401));
+        // when
+        HttpStatusCode status = status(RestClient.create());
+
+        // then
+        assertThat(status).isEqualTo(HttpStatusCode.valueOf(401));
     }
 
     @Test
     void rejectsWrongCredentials() {
+        // given
         RestClient client = RestClient.builder()
                 .defaultHeaders(headers -> headers.setBasicAuth(USERNAME, "wrong"))
                 .build();
 
-        assertThat(status(client)).isEqualTo(HttpStatusCode.valueOf(401));
+        // when
+        HttpStatusCode status = status(client);
+
+        // then
+        assertThat(status).isEqualTo(HttpStatusCode.valueOf(401));
     }
 
     private HttpStatusCode status(RestClient client) {

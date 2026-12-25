@@ -11,36 +11,64 @@ class ReturnToValidatorTest {
 
     @Test
     void acceptsASameOriginRelativePath() {
-        assertThat(ReturnToValidator.validate("/competitions/mine")).contains("/competitions/mine");
-        assertThat(ReturnToValidator.validate("/competitions/42")).contains("/competitions/42");
+        // when
+        Optional<String> list = ReturnToValidator.validate("/competitions/mine");
+        Optional<String> detail = ReturnToValidator.validate("/competitions/42");
+
+        // then
+        assertThat(list).contains("/competitions/mine");
+        assertThat(detail).contains("/competitions/42");
     }
 
     @Test
     void rejectsAnAbsoluteUrl() {
-        assertThat(ReturnToValidator.validate("https://evil.com")).isEmpty();
-        assertThat(ReturnToValidator.validate("http://evil.com/competitions/mine")).isEmpty();
+        // when
+        Optional<String> https = ReturnToValidator.validate("https://evil.com");
+        Optional<String> http = ReturnToValidator.validate("http://evil.com/competitions/mine");
+
+        // then
+        assertThat(https).isEmpty();
+        assertThat(http).isEmpty();
     }
 
     @Test
     void rejectsAProtocolRelativeUrl() {
-        assertThat(ReturnToValidator.validate("//evil.com")).isEmpty();
+        // when
+        Optional<String> result = ReturnToValidator.validate("//evil.com");
+
+        // then
+        assertThat(result).isEmpty();
     }
 
     @Test
     void rejectsABackslashBypass() {
-        assertThat(ReturnToValidator.validate("/\\evil.com")).isEmpty();
+        // when
+        Optional<String> result = ReturnToValidator.validate("/\\evil.com");
+
+        // then
+        assertThat(result).isEmpty();
     }
 
     @Test
     void rejectsAPathWithNoLeadingSlash() {
-        assertThat(ReturnToValidator.validate("competitions/mine")).isEmpty();
+        // when
+        Optional<String> result = ReturnToValidator.validate("competitions/mine");
+
+        // then
+        assertThat(result).isEmpty();
     }
 
     @Test
     void rejectsNullAndBlank() {
-        assertThat(ReturnToValidator.validate(null)).isEmpty();
-        assertThat(ReturnToValidator.validate("")).isEmpty();
-        assertThat(ReturnToValidator.validate("   ")).isEmpty();
+        // when
+        Optional<String> fromNull = ReturnToValidator.validate(null);
+        Optional<String> fromEmpty = ReturnToValidator.validate("");
+        Optional<String> fromBlank = ReturnToValidator.validate("   ");
+
+        // then
+        assertThat(fromNull).isEmpty();
+        assertThat(fromEmpty).isEmpty();
+        assertThat(fromBlank).isEmpty();
     }
 
     @Test
