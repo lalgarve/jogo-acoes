@@ -34,10 +34,13 @@ class SesTemplateClientIT {
 
     @Test
     void createIfAbsentLeavesAnExistingTemplateAsItIs() {
+        // given
         sesTemplateClient.putTemplate(SES_NAME, "Current subject", "Current body");
 
+        // when
         sesTemplateClient.createIfAbsent(SES_NAME, "Stale subject", "Stale body");
 
+        // then
         Template template = sesClient.getTemplate(GetTemplateRequest.builder().templateName(SES_NAME).build())
                 .template();
         assertThat(template.subjectPart()).isEqualTo("Current subject");

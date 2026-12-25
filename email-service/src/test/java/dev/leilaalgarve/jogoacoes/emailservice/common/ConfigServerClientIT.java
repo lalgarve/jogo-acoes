@@ -14,7 +14,7 @@ import org.springframework.core.env.PropertySource;
 import java.util.stream.StreamSupport;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
  * Spec 05-042: email-service's real src/main/resources/application.yml (target/classes, which the
@@ -40,12 +40,14 @@ class ConfigServerClientIT {
         @Test
         void dockerConfigurationComesFromConfigServer() {
             // Skips "configurationProperties", Spring Boot's own view over every other source.
+            // when
             PropertySource<?> source = StreamSupport.stream(environment.getPropertySources().spliterator(), false)
                     .filter(candidate -> !candidate.getName().equals("configurationProperties"))
                     .filter(candidate -> candidate.containsProperty("spring.cloud.aws.ses.endpoint"))
                     .findFirst()
                     .orElseThrow();
 
+            // then
             assertThat(source.getName()).startsWith("configserver:").endsWith("email-service-docker.yml");
             assertThat(environment.getProperty("spring.cloud.aws.ses.endpoint")).isEqualTo("http://localhost:4566");
         }
@@ -53,6 +55,7 @@ class ConfigServerClientIT {
 
     @Test
     void serviceDoesNotStartWhenConfigServerIsUnreachable() {
+        // given
         SpringApplicationBuilder application = new SpringApplicationBuilder(NoBeans.class)
                 .web(WebApplicationType.NONE)
                 .properties(MAIN_APPLICATION_YML, USERNAME, PASSWORD,
@@ -60,7 +63,11 @@ class ConfigServerClientIT {
                         "CONFIG_SERVER_URL=http://localhost:1",
                         "spring.cloud.config.retry.max-attempts=1");
 
-        assertThatThrownBy(() -> application.run().close())
+        // when
+        Throwable thrown = catchThrowable(() -> application.run().close());
+
+        // then
+        assertThat(thrown)
                 .isInstanceOf(ConfigClientFailFastException.class)
                 .hasMessageContaining("Could not locate PropertySource");
     }

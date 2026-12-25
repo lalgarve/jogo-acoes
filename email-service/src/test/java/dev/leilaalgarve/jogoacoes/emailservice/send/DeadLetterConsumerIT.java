@@ -77,6 +77,7 @@ class DeadLetterConsumerIT {
      */
     @Test
     void sesDownWhileRecreatingAMissingTemplateCountsAsSesUnavailable(CapturedOutput output) {
+        // given
         EmailTemplate template = templateRepository.save(new EmailTemplate(CLIENT, "welcome", "Welcome!",
                 "<p>Hi</p>", null, CLIENT + "__welcome", Instant.now()));
         EmailSend send = new EmailSend(CLIENT, UUID.randomUUID().toString(), "0".repeat(64), template.getId(),
@@ -84,8 +85,10 @@ class DeadLetterConsumerIT {
         send.markQueued(Instant.now());
         UUID id = sendRepository.saveAndFlush(send).getId();
 
+        // when
         deadLetterQueue.send(body(id), "TEMPLATE_MISSING");
 
+        // then
         await().atMost(WAIT).untilAsserted(() -> {
             assertThat(rows.state(id)).containsEntry("status", "FAILED")
                     .containsEntry("attempts", 1)
@@ -96,10 +99,13 @@ class DeadLetterConsumerIT {
 
     @Test
     void dropsAMessageWithNoSendBehindIt(CapturedOutput output) {
+        // given
         UUID unknown = UUID.randomUUID();
 
+        // when
         deadLetterQueue.send(body(unknown), "SES_UNAVAILABLE");
 
+        // then
         await().atMost(WAIT).untilAsserted(() ->
                 assertThat(output.getOut()).contains("Dead-letter message for send " + unknown + " with no record"));
         assertThat(sendRepository.findById(unknown)).isEmpty();
@@ -108,6 +114,7 @@ class DeadLetterConsumerIT {
     /** A second copy of the same delivery error: the first one already decided. */
     @Test
     void dropsAMessageForASendThatIsNoLongerQueued(CapturedOutput output) {
+        // given
         EmailTemplate template = templateRepository.save(new EmailTemplate(CLIENT, "welcome", "Welcome!",
                 "<p>Hi</p>", null, CLIENT + "__welcome", Instant.now()));
         EmailSend send = new EmailSend(CLIENT, UUID.randomUUID().toString(), "0".repeat(64), template.getId(),
@@ -115,8 +122,10 @@ class DeadLetterConsumerIT {
         send.fail();
         UUID id = sendRepository.saveAndFlush(send).getId();
 
+        // when
         deadLetterQueue.send(body(id), "SES_UNAVAILABLE");
 
+        // then
         await().atMost(WAIT).untilAsserted(() ->
                 assertThat(output.getOut()).contains("Dead-letter message for send " + id + " that is FAILED"));
         assertThat(rows.state(id)).containsEntry("status", "FAILED").containsEntry("attempts", 0);
@@ -124,8 +133,10 @@ class DeadLetterConsumerIT {
 
     @Test
     void dropsAMessageThatIsNotASendQueueMessage(CapturedOutput output) {
+        // when
         deadLetterQueue.send("not-json", null);
 
+        // then
         await().atMost(WAIT).untilAsserted(() ->
                 assertThat(output.getOut()).contains("Dead-letter message is not a send queue message"));
     }

@@ -33,8 +33,10 @@ class SwaggerUiSwitchedOffIT {
     @ParameterizedTest
     @ValueSource(strings = {"/swagger-ui.html", "/openapi.yaml", "/v3/api-docs", "/v3/api-docs/swagger-config"})
     void nothingOpensWithoutApiKey(String path) {
+        // when
         int status = RestAssured.given().port(port).basePath("/api").get(path).statusCode();
 
+        // then
         assertThat(status).isEqualTo(401);
     }
 }

@@ -5,7 +5,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /** Spec 05-048: how one line of a list becomes a domain, is left out, or is skipped as invalid. */
 class DisposableDomainLineProcessorTest {
@@ -15,7 +15,11 @@ class DisposableDomainLineProcessorTest {
     @ParameterizedTest
     @ValueSource(strings = {"", "   ", "\t", "# a comment", "   # an indented comment"})
     void blankLinesAndCommentsAreLeftOut(String line) {
-        assertThat(processor.process(line)).isNull();
+        // when
+        String processed = processor.process(line);
+
+        // then
+        assertThat(processed).isNull();
     }
 
     @ParameterizedTest
@@ -26,7 +30,11 @@ class DisposableDomainLineProcessorTest {
             "ação.test|xn--ao-siap.test",
             "10minutemail.com|10minutemail.com"})
     void aDomainIsTrimmedLowerCasedAndInAsciiForm(String line, String domain) {
-        assertThat(processor.process(line)).isEqualTo(domain);
+        // when
+        String processed = processor.process(line);
+
+        // then
+        assertThat(processed).isEqualTo(domain);
     }
 
     @ParameterizedTest
@@ -42,16 +50,25 @@ class DisposableDomainLineProcessorTest {
             "user@mailinator.com",
             "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com"})
     void aLineThatIsNotADomainIsSkipped(String line) {
-        assertThatThrownBy(() -> processor.process(line))
+        // when
+        Throwable thrown = catchThrowable(() -> processor.process(line));
+
+        // then
+        assertThat(thrown)
                 .isInstanceOf(InvalidDisposableDomainLineException.class)
                 .hasMessageContaining(line.strip());
     }
 
     @org.junit.jupiter.api.Test
     void aDomainLongerThan253CharactersIsSkipped() {
+        // given
         String label = "a".repeat(63);
         String tooLong = String.join(".", label, label, label, label) + ".com";
 
-        assertThatThrownBy(() -> processor.process(tooLong)).isInstanceOf(InvalidDisposableDomainLineException.class);
+        // when
+        Throwable thrown = catchThrowable(() -> processor.process(tooLong));
+
+        // then
+        assertThat(thrown).isInstanceOf(InvalidDisposableDomainLineException.class);
     }
 }

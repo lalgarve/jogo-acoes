@@ -29,21 +29,26 @@ class RouteOwnershipIT {
 
     @Test
     void noModuleMapsTheRootPath() {
+        // given
         Set<String> rootMappers = new TreeSet<>();
 
+        // when
         for (Map.Entry<RequestMappingInfo, HandlerMethod> entry : ourHandlerMethods().entrySet()) {
             if (entry.getKey().getPatternValues().contains("/")) {
                 rootMappers.add(entry.getValue().getBeanType().getName());
             }
         }
 
+        // then
         assertThat(rootMappers).as("classes mapping the root path \"/\"").isEmpty();
     }
 
     @Test
     void eachFirstPathSegmentBelongsToExactlyOneModule() {
+        // given
         Map<String, Set<String>> modulesBySegment = new TreeMap<>();
 
+        // when
         for (Map.Entry<RequestMappingInfo, HandlerMethod> entry : ourHandlerMethods().entrySet()) {
             String module = moduleOf(entry.getValue().getBeanType().getPackageName());
             for (String pattern : entry.getKey().getPatternValues()) {
@@ -62,6 +67,7 @@ class RouteOwnershipIT {
             }
         });
 
+        // then
         assertThat(conflicts).as("path segments mapped by more than one module").isEmpty();
     }
 

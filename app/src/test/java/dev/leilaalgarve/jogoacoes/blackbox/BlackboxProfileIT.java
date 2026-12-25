@@ -36,8 +36,14 @@ class BlackboxProfileIT {
 
     @Test
     void captchaIsAlwaysAccepted() {
-        assertThat(captchaVerifier.verify(null)).isTrue();
-        assertThat(captchaVerifier.verify("")).isTrue();
-        assertThat(captchaVerifier.verify("anything")).isTrue();
+        // when
+        boolean withoutToken = captchaVerifier.verify(null);
+        boolean withAnEmptyToken = captchaVerifier.verify("");
+        boolean withAnyToken = captchaVerifier.verify("anything");
+
+        // then
+        assertThat(withoutToken).isTrue();
+        assertThat(withAnEmptyToken).isTrue();
+        assertThat(withAnyToken).isTrue();
     }
 }

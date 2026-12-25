@@ -15,6 +15,7 @@ class AltchaSmokeTest {
 
     @Test
     void solvedChallengeVerifiesSuccessfully() throws Exception {
+        // given
         Altcha.Challenge challenge = Altcha.createChallenge(new Altcha.CreateChallengeOptions()
                 .algorithm("SHA-256")
                 .cost(1_000)
@@ -23,13 +24,16 @@ class AltchaSmokeTest {
 
         Altcha.Solution solution = Altcha.solveChallenge(challenge, Altcha.kdf("SHA-256"));
 
+        // when
         Altcha.VerifySolutionResult result = Altcha.verifySolution(challenge, solution, SECRET, Altcha.kdf("SHA-256"));
 
+        // then
         assertThat(result.verified()).isTrue();
     }
 
     @Test
     void tamperedSolutionFailsVerification() throws Exception {
+        // given
         Altcha.Challenge challenge = Altcha.createChallenge(new Altcha.CreateChallengeOptions()
                 .algorithm("SHA-256")
                 .cost(1_000)
@@ -38,8 +42,10 @@ class AltchaSmokeTest {
 
         Altcha.Solution wrongSolution = new Altcha.Solution(-1, "not-the-right-key", 0L);
 
+        // when
         Altcha.VerifySolutionResult result = Altcha.verifySolution(challenge, wrongSolution, SECRET, Altcha.kdf("SHA-256"));
 
+        // then
         assertThat(result.verified()).isFalse();
     }
 }

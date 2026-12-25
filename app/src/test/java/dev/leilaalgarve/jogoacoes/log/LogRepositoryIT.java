@@ -63,9 +63,11 @@ class LogRepositoryIT {
     // in there), not exact membership (only these four rows exist).
     @Test
     void returnsEverythingWhenNoFilterIsGiven() {
+        // when
         Page<Log> result = logRepository.findFiltered(
             null, null, null, null, PageRequest.of(0, Integer.MAX_VALUE));
 
+        // then
         assertThat(result.getContent()).extracting(Log::getId).contains(
             log1CompetitionUser1Day1.getId(), log2LoginLinkUser1Day2.getId(),
             log3CompetitionUser2Day3.getId(), log4ParticipationNoUserDay4.getId());
@@ -73,33 +75,41 @@ class LogRepositoryIT {
 
     @Test
     void filtersByLogType() {
+        // when
         Page<Log> result = logRepository.findFiltered(
             LogType.COMPETITION_CREATED, null, null, null, PageRequest.of(0, Integer.MAX_VALUE));
 
+        // then
         assertThat(result.getContent()).extracting(Log::getId)
             .contains(log1CompetitionUser1Day1.getId(), log3CompetitionUser2Day3.getId());
     }
 
     @Test
     void filtersByUser() {
+        // when
         Page<Log> result = logRepository.findFiltered(null, user1.getId(), null, null, PageRequest.of(0, 10));
 
+        // then
         assertThat(result.getContent()).containsExactlyInAnyOrder(log1CompetitionUser1Day1, log2LoginLinkUser1Day2);
     }
 
     @Test
     void filtersByDateRange() {
+        // when
         Page<Log> result = logRepository.findFiltered(
                 null, null, LocalDateTime.parse("2026-08-02T00:00:00"), LocalDateTime.parse("2026-08-03T23:59:59"), PageRequest.of(0, 10));
 
+        // then
         assertThat(result.getContent()).containsExactlyInAnyOrder(log2LoginLinkUser1Day2, log3CompetitionUser2Day3);
     }
 
     @Test
     void combinesLogTypeAndUserFilters() {
+        // when
         Page<Log> result = logRepository.findFiltered(
                 LogType.COMPETITION_CREATED, user1.getId(), null, null, PageRequest.of(0, 10));
 
+        // then
         assertThat(result.getContent()).containsExactly(log1CompetitionUser1Day1);
     }
 

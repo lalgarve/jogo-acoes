@@ -86,6 +86,7 @@ class DeadLetterBurstIT {
 
     @Test
     void recreatesTheTemplateOnceForABurstOfTemplateMissingErrors(CapturedOutput output) {
+        // given
         request().body(Map.of("name", "burst", "subject", "Invite", "body", "Hi {{name}}"))
                 .when().post("/templates").then().statusCode(201);
         for (int i = 0; i < BURST; i++) {
@@ -96,8 +97,10 @@ class DeadLetterBurstIT {
         List<JsonNode> queued = receive(BURST);
         sesClient.deleteTemplate(DeleteTemplateRequest.builder().templateName(CLIENT + "__burst").build());
 
+        // when
         queued.forEach(message -> deadLetterQueue.send(message.toString(), "TEMPLATE_MISSING"));
 
+        // then
         List<JsonNode> requeued = receive(BURST);
         assertThat(requeued).extracting(m -> m.get("correlationId").asString())
                 .containsExactlyInAnyOrderElementsOf(queued.stream().map(m -> m.get("correlationId").asString()).toList());

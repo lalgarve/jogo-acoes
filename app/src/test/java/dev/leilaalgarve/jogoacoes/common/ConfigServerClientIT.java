@@ -14,7 +14,7 @@ import org.springframework.core.env.PropertySource;
 import java.util.stream.StreamSupport;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
  * Spec 05-042: the app's real src/main/resources/application.yml (target/classes, which the test
@@ -40,12 +40,14 @@ class ConfigServerClientIT {
         @Test
         void dockerConfigurationComesFromConfigServer() {
             // Skips "configurationProperties", Spring Boot's own view over every other source.
+            // when
             PropertySource<?> source = StreamSupport.stream(environment.getPropertySources().spliterator(), false)
                     .filter(candidate -> !candidate.getName().equals("configurationProperties"))
                     .filter(candidate -> candidate.containsProperty("links.base-url"))
                     .findFirst()
                     .orElseThrow();
 
+            // then
             assertThat(source.getName()).startsWith("configserver:").endsWith("jogo-acoes-docker.yml");
             assertThat(environment.getProperty("links.base-url")).isEqualTo("http://localhost:8080/api");
         }
@@ -53,6 +55,7 @@ class ConfigServerClientIT {
 
     @Test
     void appDoesNotStartWhenConfigServerIsUnreachable() {
+        // given
         SpringApplicationBuilder application = new SpringApplicationBuilder(NoBeans.class)
                 .web(WebApplicationType.NONE)
                 .properties(MAIN_APPLICATION_YML, USERNAME, PASSWORD,
@@ -60,7 +63,11 @@ class ConfigServerClientIT {
                         "CONFIG_SERVER_URL=http://localhost:1",
                         "spring.cloud.config.retry.max-attempts=1");
 
-        assertThatThrownBy(() -> application.run().close())
+        // when
+        Throwable thrown = catchThrowable(() -> application.run().close());
+
+        // then
+        assertThat(thrown)
                 .isInstanceOf(ConfigClientFailFastException.class)
                 .hasMessageContaining("Could not locate PropertySource");
     }

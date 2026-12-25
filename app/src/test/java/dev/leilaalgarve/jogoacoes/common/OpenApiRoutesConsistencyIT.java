@@ -37,9 +37,11 @@ class OpenApiRoutesConsistencyIT {
 
     @Test
     void everyImplementedRouteIsDeclaredInTheContract() throws IOException {
+        // when
         Set<String> implementedButUndocumented = new TreeSet<>(routesFromSpringMvc());
         implementedButUndocumented.removeAll(routesFromOpenApiContract());
 
+        // then
         assertThat(implementedButUndocumented)
                 .as("routes implemented outside docs/openapi.yaml (bypassing the generated contract)")
                 .isEmpty();
@@ -47,9 +49,11 @@ class OpenApiRoutesConsistencyIT {
 
     @Test
     void everyContractOperationIsImplemented() throws IOException {
+        // when
         Set<String> documentedButUnimplemented = new TreeSet<>(routesFromOpenApiContract());
         documentedButUnimplemented.removeAll(routesFromSpringMvc());
 
+        // then
         assertThat(documentedButUnimplemented)
                 .as("operations in docs/openapi.yaml with no matching Spring route")
                 .isEmpty();

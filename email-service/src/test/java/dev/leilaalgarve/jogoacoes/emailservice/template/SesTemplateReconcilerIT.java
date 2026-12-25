@@ -69,11 +69,14 @@ class SesTemplateReconcilerIT {
 
     @Test
     void recreatesATemplateSesLostWithTheDatabaseContent() {
+        // given
         register("welcome");
         loseOnSes("welcome");
 
+        // when
         restart();
 
+        // then
         await().atMost(WAIT).ignoreExceptions().untilAsserted(() -> {
             Template template = sesTemplate("welcome");
             assertThat(template.subjectPart()).isEqualTo("Subject of welcome");
@@ -83,18 +86,22 @@ class SesTemplateReconcilerIT {
 
     @Test
     void recreatesMoreTemplatesThanOnePageOfListTemplates() {
+        // given
         List<String> names = IntStream.rangeClosed(1, 11).mapToObj(i -> "template-" + i).toList();
         names.forEach(this::register);
         names.forEach(this::loseOnSes);
 
+        // when
         restart();
 
+        // then
         await().atMost(WAIT).ignoreExceptions().untilAsserted(() -> names.forEach(name ->
                 assertThat(sesTemplate(name).subjectPart()).isEqualTo("Subject of " + name)));
     }
 
     @Test
     void leavesATemplateThatOnlySesHasAndWarnsAboutIt(CapturedOutput output) {
+        // given
         register("welcome");
         loseOnSes("welcome");
         sesClient.createTemplate(CreateTemplateRequest.builder()
@@ -102,8 +109,10 @@ class SesTemplateReconcilerIT {
                         .subjectPart("Orphan").htmlPart("Orphan").build())
                 .build());
 
+        // when
         restart();
 
+        // then
         await().atMost(WAIT).ignoreExceptions().untilAsserted(() -> {
             assertThat(sesTemplate("welcome").subjectPart()).isEqualTo("Subject of welcome");
             assertThat(output.getOut()).contains("WARN").contains(CLIENT + "__orphan");
@@ -113,6 +122,7 @@ class SesTemplateReconcilerIT {
 
     @Test
     void startsWithSesDownAndRecreatesOnceSesAnswers(CapturedOutput output) {
+        // given
         register("welcome");
         loseOnSes("welcome");
 
@@ -122,14 +132,18 @@ class SesTemplateReconcilerIT {
 
             // Up and answering requests while SES refuses every connection.
             int port = context.getEnvironment().getRequiredProperty("local.server.port", Integer.class);
-            RestAssured.given().port(port).basePath("/api").when().get("/templates")
-                    .then().statusCode(401);
+            int statusWithSesDown = RestAssured.given().port(port).basePath("/api").when().get("/templates")
+                    .statusCode();
             await().atMost(WAIT).ignoreExceptions().untilAsserted(() ->
                     assertThat(output.getOut()).contains("SES template reconciliation failed"));
-            assertThat(sesHas("welcome")).isFalse();
+            boolean recreatedWithSesDown = sesHas("welcome");
 
+            // when
             ses.open();
 
+            // then
+            assertThat(statusWithSesDown).isEqualTo(401);
+            assertThat(recreatedWithSesDown).isFalse();
             await().atMost(WAIT).ignoreExceptions().untilAsserted(() ->
                     assertThat(sesTemplate("welcome").subjectPart()).isEqualTo("Subject of welcome"));
         }

@@ -13,31 +13,43 @@ class CompetitionEmailTest {
 
     @Test
     void inviteToSomeoneWithoutAnAccount() {
+        // when
         CompetitionEmail email = CompetitionEmail.invite(null, "ana@jogo-acoes.test", "Copa", LINK);
 
+        // then
         assertThat(email.templateName()).isEqualTo("invite");
         assertThat(email.templateData()).isEqualTo(Map.of("competitionName", "Copa", "link", LINK));
     }
 
     @Test
     void registrationLinkToSomeoneWithoutAnAccount() {
-        assertThat(CompetitionEmail.registrationLink(null, "ana@jogo-acoes.test", "Copa", LINK).templateName())
-                .isEqualTo("registration-link");
+        // when
+        String templateName = CompetitionEmail.registrationLink(null, "ana@jogo-acoes.test", "Copa", LINK).templateName();
+
+        // then
+        assertThat(templateName).isEqualTo("registration-link");
     }
 
     @Test
     void loginLinkFollowsHowThePlayerGotThere() {
-        assertThat(CompetitionEmail.loginLink(1L, "ana@jogo-acoes.test", "Ana", "Copa", RequestType.INVITE, LINK)
-                .templateName()).isEqualTo("login-link-invite");
-        assertThat(CompetitionEmail.loginLink(1L, "ana@jogo-acoes.test", "Ana", "Copa", RequestType.REQUEST, LINK)
-                .templateName()).isEqualTo("login-link-request");
+        // when
+        CompetitionEmail invited = CompetitionEmail.loginLink(1L, "ana@jogo-acoes.test", "Ana", "Copa",
+                RequestType.INVITE, LINK);
+        CompetitionEmail requested = CompetitionEmail.loginLink(1L, "ana@jogo-acoes.test", "Ana", "Copa",
+                RequestType.REQUEST, LINK);
+
+        // then
+        assertThat(invited.templateName()).isEqualTo("login-link-invite");
+        assertThat(requested.templateName()).isEqualTo("login-link-request");
     }
 
     @Test
     void templateDataCarriesTheNameOfARegisteredPlayer() {
+        // when
         CompetitionEmail email = CompetitionEmail.loginLink(1L, "ana@jogo-acoes.test", "Ana", "Copa",
                 RequestType.INVITE, LINK);
 
+        // then
         assertThat(email.templateData()).isEqualTo(Map.of("name", "Ana", "competitionName", "Copa", "link", LINK));
     }
 }

@@ -11,7 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
  * Spec 05-036: an entry request with no e-mail, against the real Postgres of the docker profile.
@@ -37,13 +37,16 @@ class EntryRequestServiceIT {
     @NullSource
     @ValueSource(strings = {"   "})
     void requestingEntryWithoutAnEmailIsRejectedAndCreatesNothing(String email) {
+        // given
         Competition competition = competitionFixtures.publicCompetition();
         long sentBefore = sentEmailRepository.count();
 
-        assertThatThrownBy(() -> entryRequestService.requestEntry(competition.getId(),
-                new EntryRequest().email(email).captchaToken("not-checked")))
-                .isInstanceOf(EntryRequestValidationException.class);
+        // when
+        Throwable thrown = catchThrowable(() -> entryRequestService.requestEntry(competition.getId(),
+                new EntryRequest().email(email).captchaToken("not-checked")));
 
+        // then
+        assertThat(thrown).isInstanceOf(EntryRequestValidationException.class);
         assertThat(participationRepository.findByCompetition_Id(competition.getId())).isEmpty();
         assertThat(sentEmailRepository.count()).isEqualTo(sentBefore);
     }

@@ -65,8 +65,10 @@ class ProductionProfileSuppressesLoggingAspectsIT {
 
     @Test
     void noneOfTheThreeAspectsLogUnderTheProductionProfile(CapturedOutput output) {
+        // when
         competitionRepository.findAll();
 
+        // then
         assertThat(output).doesNotContain("ControllerLoggingAspect", "RepositoryLoggingAspect", "EmailServiceLoggingAspect");
     }
 

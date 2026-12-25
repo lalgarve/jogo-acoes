@@ -36,16 +36,20 @@ class SwaggerUiAccessIT {
 
     @Test
     void swaggerUiPageOpensWithoutApiKey() {
+        // when
         Response response = withoutApiKey().get("/swagger-ui.html");
 
+        // then
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(response.asString()).contains("swagger-ui");
     }
 
     @Test
     void contractOpensWithoutApiKeyAndIsTheStaticOne() {
+        // when
         Response response = withoutApiKey().get("/openapi.yaml");
 
+        // then
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(response.asString()).contains("title: Serviço de E-mail");
     }
@@ -53,13 +57,19 @@ class SwaggerUiAccessIT {
     /** The page fetches this on load; a 401 here shows "Failed to load remote configuration". */
     @Test
     void swaggerUiConfigurationOpensWithoutApiKey() {
-        assertThat(withoutApiKey().get("/v3/api-docs/swagger-config").statusCode()).isEqualTo(200);
+        // when
+        int status = withoutApiKey().get("/v3/api-docs/swagger-config").statusCode();
+
+        // then
+        assertThat(status).isEqualTo(200);
     }
 
     @Test
     void apiRoutesStillAskForAnApiKey() {
+        // when
         Response response = withoutApiKey().get("/templates");
 
+        // then
         assertThat(response.statusCode()).isEqualTo(401);
         assertThat(response.jsonPath().getString("message")).isEqualTo("Missing or invalid X-API-Key");
     }
@@ -67,8 +77,10 @@ class SwaggerUiAccessIT {
     /** Contract-first: nothing is generated from the code's annotations. */
     @Test
     void noContractIsGeneratedFromAnnotations() {
+        // when
         Response response = withoutApiKey().get("/v3/api-docs");
 
+        // then
         assertThat(response.statusCode()).isEqualTo(200);
         Map<String, Object> paths = response.jsonPath().getMap("paths");
         assertThat(paths == null ? Map.of() : paths).isEmpty();

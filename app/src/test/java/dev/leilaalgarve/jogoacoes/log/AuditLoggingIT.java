@@ -100,12 +100,15 @@ class AuditLoggingIT {
 
     @Test
     void creatingAPrivateCompetitionAuditsTheCompetitionAndEachInvite() {
+        // given
         User admin = userMother.administrator();
         authenticateAs(admin);
 
         CompetitionCreateRequest request = CompetitionMother.validPrivateCompetition();
+        // when
         Competition competition = competitionService.create(request);
 
+        // then
         List<Log> logs = logRepository.findAll();
         assertThat(logs).anySatisfy(log -> {
             assertThat(log.getLogType()).isEqualTo(LogType.COMPETITION_CREATED);
@@ -126,10 +129,12 @@ class AuditLoggingIT {
 
     @Test
     void sendingInviteEmailsAuditsTheLoginLinkAndTheStatusChange() {
+        // given
         User admin = userMother.administrator();
         authenticateAs(admin);
         Competition competition = competitionService.create(CompetitionMother.validPrivateCompetition());
 
+        // when
         competitionService.decideInviteEmailTiming(competition.getId(), DecideInviteEmailTimingRequest.TimingEnum.NOW);
 
         // LOG is insert-only and shared by every test class against the same real PostgreSQL in
@@ -137,6 +142,7 @@ class AuditLoggingIT {
         // type/message substring, so this asserts "at least these 2 happened" (what the
         // invite-sending actually produces), not "exactly 2 rows of this type exist in the
         // whole table", which isn't this test's concern anyway.
+        // then
         List<Log> logs = logRepository.findAll();
         assertThat(logs).filteredOn(log -> log.getLogType() == LogType.LOGIN_LINK_ISSUED)
                 .hasSizeGreaterThanOrEqualTo(2);
@@ -146,12 +152,15 @@ class AuditLoggingIT {
 
     @Test
     void confirmingEntryAsALoggedInPlayerAuditsTheStatusChange() {
+        // given
         Competition publicCompetition = competitionFixtures.publicCompetition();
         User player = userMother.registeredPlayer();
         authenticateAs(player);
 
+        // when
         Participation participation = entryRequestService.confirmEntry(publicCompetition.getId());
 
+        // then
         List<Log> logs = logRepository.findAll();
         assertThat(logs).anySatisfy(log -> {
             assertThat(log.getLogType()).isEqualTo(LogType.PARTICIPATION_STATUS_CHANGED);
@@ -163,8 +172,10 @@ class AuditLoggingIT {
 
     @Test
     void requestingALoginLinkAuditsTheIssuance() {
+        // given
         User user = userMother.registeredPlayer();
 
+        // when
         loginController.requestLoginLink(new RequestLoginLinkRequest().email(user.getEmail()));
 
         // anySatisfy evaluates its lambda against every row, including other tests' leaked
@@ -173,6 +184,7 @@ class AuditLoggingIT {
         // NullPointerException from log.getUser().getId() on one of those would abort the whole
         // test instead. Filter null users out before asserting (Issue #41 -- same shared-table
         // exposure, different failure shape).
+        // then
         List<Log> logs = logRepository.findAll();
         assertThat(logs)
                 .filteredOn(log -> log.getUser() != null)
@@ -184,6 +196,7 @@ class AuditLoggingIT {
 
     @Test
     void completingRegistrationAuditsTheStatusChange() {
+        // given
         Competition publicCompetition = competitionFixtures.publicCompetition();
         String email = unique("newplayer");
         LinkRecord link = loginLinkFixtures.pendingParticipationLink(publicCompetition, email, RequestType.REQUEST);
@@ -191,9 +204,11 @@ class AuditLoggingIT {
                 .findByCompetition_IdAndEmailAndStatusNot(publicCompetition.getId(), email, ParticipationStatus.IN_COMPETITION)
                 .orElseThrow().getId();
 
+        // when
         loginController.completeRegistration(link.getToken(), new CompleteRegistrationRequest().name("New Player"),
                 null, null, null, null);
 
+        // then
         List<Log> logs = logRepository.findAll();
         assertThat(logs).anySatisfy(log -> {
             assertThat(log.getLogType()).isEqualTo(LogType.PARTICIPATION_STATUS_CHANGED);
@@ -204,23 +219,26 @@ class AuditLoggingIT {
 
     @Test
     void invitingAndThenRemovingAPlayerAuditsBothTheIssuanceAndTheRemoval() {
+        // given
         Competition competition = competitionFixtures.privateCompetition();
         User admin = userMother.administrator();
         authenticateAs(admin);
         String email = unique("invitee");
 
+        // when
         playerManagementService.invitePlayers(competition.getId(), List.of(email));
         Long participationId = participationRepository.findByCompetition_Id(competition.getId()).get(0).getId();
+        List<Log> logsAfterTheInvite = logRepository.findAll();
+        playerManagementService.removePlayer(competition.getId(), participationId);
 
-        assertThat(logRepository.findAll())
+        // then
+        assertThat(logsAfterTheInvite)
                 .anySatisfy(log -> assertThat(log.getLogType()).isEqualTo(LogType.LOGIN_LINK_ISSUED))
                 .anySatisfy(log -> {
                     assertThat(log.getLogType()).isEqualTo(LogType.PARTICIPATION_STATUS_CHANGED);
                     assertThat(log.getRelatedObjectId()).isEqualTo(participationId);
                     assertThat(log.getMessage()).contains("EMAIL_SENT");
                 });
-
-        playerManagementService.removePlayer(competition.getId(), participationId);
 
         // The removal log outlives the participation row it refers to -- LOG.related_object_id
         // is deliberately not a real FK (der.md), precisely so an audit trail survives deletion.

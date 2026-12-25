@@ -19,7 +19,7 @@ import java.util.Map;
 
 import static dev.leilaalgarve.jogoacoes.common.testsupport.TestEmails.fixed;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.Mockito.when;
 
 /** The dedicated verification test spec 05-003 requires for every LinkHandler implementation. */
@@ -34,18 +34,26 @@ class LoginLinkHandlerTest {
 
     @Test
     void keyIsLogin() {
+        // given
         LoginLinkHandler handler = new LoginLinkHandler(new UserService(userRepository, userRoleRepository));
 
-        assertThat(handler.key()).isEqualTo(LoginLinkHandler.KEY);
+        // when
+        String key = handler.key();
+
+        // then
+        assertThat(key).isEqualTo(LoginLinkHandler.KEY);
     }
 
     @Test
     void consumeRedirectsARegisteredPlayerToTheCompetitionsList() {
+        // given
         when(userRoleRepository.findByUser_Id(1L)).thenReturn(List.of(userRoleWithRole(RoleName.PLAYER)));
         LoginLinkHandler handler = new LoginLinkHandler(new UserService(userRepository, userRoleRepository));
 
+        // when
         LinkOutcome outcome = handler.consume(new LinkPayload(1L, fixed("player"), Map.of()));
 
+        // then
         assertThat(outcome.isPending()).isFalse();
         assertThat(outcome.userId()).isEqualTo(1L);
         assertThat(outcome.redirectData()).containsEntry("redirectTo", "/competitions/mine");
@@ -53,42 +61,55 @@ class LoginLinkHandlerTest {
 
     @Test
     void consumeRedirectsAnAdministratorToTheAdminPage() {
+        // given
         when(userRoleRepository.findByUser_Id(2L)).thenReturn(List.of(userRoleWithRole(RoleName.ADMINISTRATOR)));
         LoginLinkHandler handler = new LoginLinkHandler(new UserService(userRepository, userRoleRepository));
 
+        // when
         LinkOutcome outcome = handler.consume(new LinkPayload(2L, fixed("admin"), Map.of()));
 
+        // then
         assertThat(outcome.redirectData()).containsEntry("redirectTo", "/admin");
     }
 
     @Test
     void alreadyAuthenticatedRedirectsUsingTheCurrentSessionUserNotThePayloadsOwner() {
+        // given
         when(userRoleRepository.findByUser_Id(2L)).thenReturn(List.of(userRoleWithRole(RoleName.ADMINISTRATOR)));
         LoginLinkHandler handler = new LoginLinkHandler(new UserService(userRepository, userRoleRepository));
 
+        // when
         // payload targets user 1 (a plain player), but user 2 (an administrator) is already
         // authenticated on this device -- the redirect must reflect user 2, per login.feature.
         LinkOutcome outcome = handler.alreadyAuthenticated(2L, new LinkPayload(1L, fixed("player"), Map.of()));
 
+        // then
         assertThat(outcome.userId()).isEqualTo(2L);
         assertThat(outcome.redirectData()).containsEntry("redirectTo", "/admin");
     }
 
     @Test
     void consumeHonorsAnAlreadyValidatedReturnToOverTheRoleBasedDefault() {
+        // given
         LoginLinkHandler handler = new LoginLinkHandler(new UserService(userRepository, userRoleRepository));
 
+        // when
         LinkOutcome outcome = handler.consume(new LinkPayload(1L, fixed("player"), Map.of("returnTo", "/competitions/42")));
 
+        // then
         assertThat(outcome.redirectData()).containsEntry("redirectTo", "/competitions/42");
     }
 
     @Test
     void consumeRejectsAPayloadWithoutAUserId() {
+        // given
         LoginLinkHandler handler = new LoginLinkHandler(new UserService(userRepository, userRoleRepository));
 
-        assertThatThrownBy(() -> handler.consume(new LinkPayload(null, fixed("someone"), Map.of())))
-                .isInstanceOf(IllegalArgumentException.class);
+        // when
+        Throwable thrown = catchThrowable(() -> handler.consume(new LinkPayload(null, fixed("someone"), Map.of())));
+
+        // then
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     private UserRole userRoleWithRole(String roleName) {

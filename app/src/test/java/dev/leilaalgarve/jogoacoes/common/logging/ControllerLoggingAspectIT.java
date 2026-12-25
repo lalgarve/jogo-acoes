@@ -33,11 +33,14 @@ class ControllerLoggingAspectIT {
 
     @Test
     void logsEntryAndExitOfAControllerMethodWithATruncatedListReturn(CapturedOutput output) {
+        // given
         competitionFixtures.publicCompetition();
         competitionFixtures.publicCompetition();
 
+        // when
         competitionsController.listPublicCompetitions();
 
+        // then
         assertThat(output).contains("--> CompetitionsController.listPublicCompetitions()");
         // \d+, not a hardcoded 1: real PUBLIC/OPEN competitions already exist from other test
         // classes against the same shared PostgreSQL in the same Maven run (Issue #41), so the

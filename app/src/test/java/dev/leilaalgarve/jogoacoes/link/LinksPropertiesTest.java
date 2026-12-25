@@ -6,6 +6,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.context.properties.bind.validation.BindValidationException;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
+import java.util.concurrent.atomic.AtomicReference;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -20,23 +22,41 @@ class LinksPropertiesTest {
 
     @Test
     void missingBaseUrlStopsTheContext() {
-        runner.run(context -> assertThat(context).hasFailed()
-                .getFailure().rootCause().isInstanceOf(BindValidationException.class));
+        // given
+        AtomicReference<Throwable> startupFailure = new AtomicReference<>();
+
+        // when
+        runner.run(context -> startupFailure.set(context.getStartupFailure()));
+
+        // then
+        assertThat(startupFailure.get()).isNotNull().rootCause().isInstanceOf(BindValidationException.class);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"localhost:8080/api", "/api", "ftp://localhost/api", " "})
     void nonAbsoluteHttpBaseUrlStopsTheContext(String baseUrl) {
+        // given
+        AtomicReference<Throwable> startupFailure = new AtomicReference<>();
+
+        // when
         runner.withPropertyValues("links.base-url=" + baseUrl)
-                .run(context -> assertThat(context).hasFailed()
-                        .getFailure().rootCause().isInstanceOf(BindValidationException.class));
+                .run(context -> startupFailure.set(context.getStartupFailure()));
+
+        // then
+        assertThat(startupFailure.get()).isNotNull().rootCause().isInstanceOf(BindValidationException.class);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"http://localhost:8080/api", "http://localhost:8080/api/"})
     void loginLinkUrlIsBaseUrlPlusLoginLinksPath(String baseUrl) {
+        // given
+        AtomicReference<String> url = new AtomicReference<>();
+
+        // when
         runner.withPropertyValues("links.base-url=" + baseUrl)
-                .run(context -> assertThat(context.getBean(LinksProperties.class).loginLinkUrl("abc"))
-                        .isEqualTo("http://localhost:8080/api/login-links/abc"));
+                .run(context -> url.set(context.getBean(LinksProperties.class).loginLinkUrl("abc")));
+
+        // then
+        assertThat(url.get()).isEqualTo("http://localhost:8080/api/login-links/abc");
     }
 }
