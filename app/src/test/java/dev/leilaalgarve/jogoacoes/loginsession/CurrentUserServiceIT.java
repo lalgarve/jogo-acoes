@@ -17,10 +17,11 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
 
 import java.util.List;
+import java.util.Optional;
 
 import static dev.leilaalgarve.jogoacoes.common.testsupport.TestEmails.unique;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 // Real PostgreSQL, same setup as LogRepositoryIT (specs/05-028-testes-exigem-docker-real).
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -44,38 +45,64 @@ class CurrentUserServiceIT {
 
     @Test
     void anonymousRequestHasNoCurrentUser() {
+        // given
         SecurityContextHolder.getContext().setAuthentication(new AnonymousAuthenticationToken(
                 "key", "anonymousUser", AuthorityUtils.createAuthorityList("ROLE_ANONYMOUS")));
 
-        assertThat(currentUserService.currentUserId()).isEmpty();
-        assertThat(currentUserService.currentUserIsAdministrator()).isFalse();
-        assertThatThrownBy(() -> currentUserService.currentUser()).isInstanceOf(IllegalStateException.class);
+        // when
+        Optional<Long> currentUserId = currentUserService.currentUserId();
+        boolean administrator = currentUserService.currentUserIsAdministrator();
+        Throwable thrown = catchThrowable(() -> currentUserService.currentUser());
+
+        // then
+        assertThat(currentUserId).isEmpty();
+        assertThat(administrator).isFalse();
+        assertThat(thrown).isInstanceOf(IllegalStateException.class);
     }
 
     @Test
     void noAuthenticationAtAllHasNoCurrentUser() {
-        assertThat(currentUserService.currentUserId()).isEmpty();
-        assertThat(currentUserService.currentUserIsAdministrator()).isFalse();
-        assertThatThrownBy(() -> currentUserService.currentUser()).isInstanceOf(IllegalStateException.class);
+        // when
+        Optional<Long> currentUserId = currentUserService.currentUserId();
+        boolean administrator = currentUserService.currentUserIsAdministrator();
+        Throwable thrown = catchThrowable(() -> currentUserService.currentUser());
+
+        // then
+        assertThat(currentUserId).isEmpty();
+        assertThat(administrator).isFalse();
+        assertThat(thrown).isInstanceOf(IllegalStateException.class);
     }
 
     @Test
     void authenticatedPlayerIsResolvedByTheEmailInTheAuthentication() {
+        // given
         User player = userProvisioningService.createUser(unique("player"), "Player", List.of(RoleName.PLAYER));
         authenticateAs(player, RoleName.PLAYER);
 
-        assertThat(currentUserService.currentUser()).isEqualTo(player);
-        assertThat(currentUserService.currentUserId()).contains(player.getId());
-        assertThat(currentUserService.currentUserIsAdministrator()).isFalse();
+        // when
+        User currentUser = currentUserService.currentUser();
+        Optional<Long> currentUserId = currentUserService.currentUserId();
+        boolean administrator = currentUserService.currentUserIsAdministrator();
+
+        // then
+        assertThat(currentUser).isEqualTo(player);
+        assertThat(currentUserId).contains(player.getId());
+        assertThat(administrator).isFalse();
     }
 
     @Test
     void authenticatedAdministratorIsRecognizedAsSuch() {
+        // given
         User admin = userProvisioningService.createUser(unique("admin"), "Admin", List.of(RoleName.ADMINISTRATOR));
         authenticateAs(admin, RoleName.ADMINISTRATOR);
 
-        assertThat(currentUserService.currentUser()).isEqualTo(admin);
-        assertThat(currentUserService.currentUserIsAdministrator()).isTrue();
+        // when
+        User currentUser = currentUserService.currentUser();
+        boolean administrator = currentUserService.currentUserIsAdministrator();
+
+        // then
+        assertThat(currentUser).isEqualTo(admin);
+        assertThat(administrator).isTrue();
     }
 
     // Same shape LoginLinkSessionService.establish() builds: name = e-mail, authorities = ROLE_*.

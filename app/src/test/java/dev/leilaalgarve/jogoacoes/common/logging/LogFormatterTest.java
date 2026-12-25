@@ -7,55 +7,84 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 class LogFormatterTest {
 
     @Test
     void truncatesAListOfMoreThanOneItemToTheFirstPlusRemainingCount() {
+        // given
         List<String> emails = List.of("joao@exemplo.com", "maria@exemplo.com", "ana@exemplo.com",
                 "carlos@exemplo.com", "beatriz@exemplo.com", "lucas@exemplo.com", "paula@exemplo.com",
                 "rafael@exemplo.com", "sofia@exemplo.com", "tiago@exemplo.com");
 
-        assertThat(LogFormatter.summarize(emails)).isEqualTo("joao@***+[9]");
+        // when
+        String summary = LogFormatter.summarize(emails);
+
+        // then
+        assertThat(summary).isEqualTo("joao@***+[9]");
     }
 
     @Test
     void truncatesAMapOfMoreThanOneItemToTheFirstEntryPlusRemainingCount() {
+        // given
         Map<String, String> headers = new LinkedHashMap<>();
         headers.put("Sec-CH-UA-Platform", "Windows");
         headers.put("Sec-CH-UA-Mobile", "?0");
 
-        assertThat(LogFormatter.summarize(headers)).isEqualTo("Sec-CH-UA-Platform=Windows+[1]");
+        // when
+        String summary = LogFormatter.summarize(headers);
+
+        // then
+        assertThat(summary).isEqualTo("Sec-CH-UA-Platform=Windows+[1]");
     }
 
     @Test
     void aCollectionWithZeroItemsIsNotTruncated() {
-        assertThat(LogFormatter.summarize(List.of())).isEqualTo("[]");
+        // when
+        String summary = LogFormatter.summarize(List.of());
+
+        // then
+        assertThat(summary).isEqualTo("[]");
     }
 
     @Test
     void aCollectionWithOneItemIsNotTruncated() {
-        assertThat(LogFormatter.summarize(List.of("joao@exemplo.com"))).isEqualTo("[\"joao@***\"]");
+        // when
+        String summary = LogFormatter.summarize(List.of("joao@exemplo.com"));
+
+        // then
+        assertThat(summary).isEqualTo("[\"joao@***\"]");
     }
 
     @Test
     void anOrdinaryObjectIsSerializedWhole() {
+        // given
         record Point(int x, int y) {
         }
 
-        assertThat(LogFormatter.summarize(new Point(1, 2))).isEqualTo("{\"x\":1,\"y\":2}");
+        // when
+        String summary = LogFormatter.summarize(new Point(1, 2));
+
+        // then
+        assertThat(summary).isEqualTo("{\"x\":1,\"y\":2}");
     }
 
     @Test
     void anObjectWithACyclicReferenceFallsBackToToStringInsteadOfThrowing() {
+        // given
         Node a = new Node("a");
         Node b = new Node("b");
         a.other = b;
         b.other = a;
 
-        assertThatCode(() -> LogFormatter.summarize(a)).doesNotThrowAnyException();
-        assertThat(LogFormatter.summarize(a)).isEqualTo(a.toString());
+        // when
+        Throwable thrown = catchThrowable(() -> LogFormatter.summarize(a));
+        String summary = LogFormatter.summarize(a);
+
+        // then
+        assertThat(thrown).doesNotThrowAnyException();
+        assertThat(summary).isEqualTo(a.toString());
     }
 
     @Test

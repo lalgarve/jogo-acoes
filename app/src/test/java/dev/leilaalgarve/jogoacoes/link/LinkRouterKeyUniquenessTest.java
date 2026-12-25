@@ -18,7 +18,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
  * Requirement from spec 05-003: every LinkHandler implementation must declare a key that is
@@ -64,10 +64,15 @@ class LinkRouterKeyUniquenessTest {
 
     @Test
     void twoHandlersDeclaringTheSameKeyFailFastAtConstruction() {
+        // given
         LinkHandler first = fakeHandler("duplicate-key");
         LinkHandler second = fakeHandler("duplicate-key");
 
-        assertThatThrownBy(() -> new LinkRouter(List.of(first, second)))
+        // when
+        Throwable thrown = catchThrowable(() -> new LinkRouter(List.of(first, second)));
+
+        // then
+        assertThat(thrown)
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("duplicate-key");
     }

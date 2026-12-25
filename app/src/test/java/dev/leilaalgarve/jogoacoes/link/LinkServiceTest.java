@@ -11,7 +11,8 @@ import java.util.Map;
 import java.util.Optional;
 
 import static dev.leilaalgarve.jogoacoes.common.testsupport.TestEmails.fixed;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -34,6 +35,7 @@ class LinkServiceTest {
 
     @Test
     void completeFailsWhenTheLinkIsAlreadyUsed() {
+        // given
         LinkRecord record = new LinkRecord();
         record.setToken("some-token");
         record.setServiceKey("competition-entry");
@@ -41,13 +43,14 @@ class LinkServiceTest {
         record.setExpiresAt(LocalDateTime.now().plusDays(1));
         record.setUsedAt(LocalDateTime.now().minusMinutes(1));
         when(linkRecordRepository.findByToken("some-token")).thenReturn(Optional.of(record));
-
         LinkService linkService = new LinkService(linkRecordRepository, linkRouter, linkSessionService, jacksonObjectMapper(),
                 new LinksProperties("http://localhost:8080/api"));
 
-        assertThatThrownBy(() -> linkService.complete("some-token", Map.of("name", "New Player")))
-                .isInstanceOf(LoginLinkInvalidException.class);
+        // when
+        Throwable thrown = catchThrowable(() -> linkService.complete("some-token", Map.of("name", "New Player")));
 
+        // then
+        assertThat(thrown).isInstanceOf(LoginLinkInvalidException.class);
         verifyNoInteractions(linkRouter, linkSessionService);
     }
 

@@ -219,23 +219,26 @@ class AuditLoggingIT {
 
     @Test
     void invitingAndThenRemovingAPlayerAuditsBothTheIssuanceAndTheRemoval() {
+        // given
         Competition competition = competitionFixtures.privateCompetition();
         User admin = userMother.administrator();
         authenticateAs(admin);
         String email = unique("invitee");
 
+        // when
         playerManagementService.invitePlayers(competition.getId(), List.of(email));
         Long participationId = participationRepository.findByCompetition_Id(competition.getId()).get(0).getId();
+        List<Log> logsAfterTheInvite = logRepository.findAll();
+        playerManagementService.removePlayer(competition.getId(), participationId);
 
-        assertThat(logRepository.findAll())
+        // then
+        assertThat(logsAfterTheInvite)
                 .anySatisfy(log -> assertThat(log.getLogType()).isEqualTo(LogType.LOGIN_LINK_ISSUED))
                 .anySatisfy(log -> {
                     assertThat(log.getLogType()).isEqualTo(LogType.PARTICIPATION_STATUS_CHANGED);
                     assertThat(log.getRelatedObjectId()).isEqualTo(participationId);
                     assertThat(log.getMessage()).contains("EMAIL_SENT");
                 });
-
-        playerManagementService.removePlayer(competition.getId(), participationId);
 
         // The removal log outlives the participation row it refers to -- LOG.related_object_id
         // is deliberately not a real FK (der.md), precisely so an audit trail survives deletion.

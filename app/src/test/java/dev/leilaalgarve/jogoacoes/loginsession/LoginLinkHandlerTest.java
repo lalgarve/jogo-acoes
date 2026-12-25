@@ -19,7 +19,7 @@ import java.util.Map;
 
 import static dev.leilaalgarve.jogoacoes.common.testsupport.TestEmails.fixed;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.Mockito.when;
 
 /** The dedicated verification test spec 05-003 requires for every LinkHandler implementation. */
@@ -34,9 +34,14 @@ class LoginLinkHandlerTest {
 
     @Test
     void keyIsLogin() {
+        // given
         LoginLinkHandler handler = new LoginLinkHandler(new UserService(userRepository, userRoleRepository));
 
-        assertThat(handler.key()).isEqualTo(LoginLinkHandler.KEY);
+        // when
+        String key = handler.key();
+
+        // then
+        assertThat(key).isEqualTo(LoginLinkHandler.KEY);
     }
 
     @Test
@@ -97,10 +102,14 @@ class LoginLinkHandlerTest {
 
     @Test
     void consumeRejectsAPayloadWithoutAUserId() {
+        // given
         LoginLinkHandler handler = new LoginLinkHandler(new UserService(userRepository, userRoleRepository));
 
-        assertThatThrownBy(() -> handler.consume(new LinkPayload(null, fixed("someone"), Map.of())))
-                .isInstanceOf(IllegalArgumentException.class);
+        // when
+        Throwable thrown = catchThrowable(() -> handler.consume(new LinkPayload(null, fixed("someone"), Map.of())));
+
+        // then
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     private UserRole userRoleWithRole(String roleName) {

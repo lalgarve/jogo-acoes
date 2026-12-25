@@ -16,7 +16,7 @@ import java.util.UUID;
 
 import static dev.leilaalgarve.jogoacoes.common.testsupport.TestEmails.fixed;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 // Guards against @DataJpaTest's default behavior of swapping in an embedded database --
 // not that one is even on the classpath to swap in (specs/05-028-testes-exigem-docker-real/
@@ -48,13 +48,16 @@ class StubEmailSenderIT {
     // exactly one, instead of assuming the table starts empty.
     @Test
     void recordsTheSendWithTheAssociatedUser() {
+        // given
         emailSender = newStubEmailSender();
         User user = userRepository.save(newUser(fixed("alice")));
         long before = sentEmailRepository.count();
         String link = "https://jogo-acoes.example/login/" + UUID.randomUUID();
 
+        // when
         emailSender.send(new TestEmail(user.getId(), fixed("alice"), link, "login-link"));
 
+        // then
         assertThat(sentEmailRepository.count()).isEqualTo(before + 1);
         SentEmail sent = sentEmailRepository.findByLink(link).orElseThrow();
         assertThat(sent.getUser().getId()).isEqualTo(user.getId());
@@ -66,12 +69,15 @@ class StubEmailSenderIT {
 
     @Test
     void recordsTheSendWithoutAUserWhenRecipientHasNoAccountYet() {
+        // given
         emailSender = newStubEmailSender();
         long before = sentEmailRepository.count();
         String link = "https://jogo-acoes.example/entry/" + UUID.randomUUID();
 
+        // when
         emailSender.send(new TestEmail(null, fixed("bob"), link, "registration-link"));
 
+        // then
         assertThat(sentEmailRepository.count()).isEqualTo(before + 1);
         SentEmail sent = sentEmailRepository.findByLink(link).orElseThrow();
         assertThat(sent.getUser()).isNull();
@@ -80,14 +86,18 @@ class StubEmailSenderIT {
 
     @Test
     void rejectsAnUnknownUserId() {
+        // given
         emailSender = newStubEmailSender();
 
+        // when
         // Long.MAX_VALUE, not a low fixed ID like 999L: this shared database accumulates
         // rows across the whole test run (see class-level note above), so a low ID could
         // eventually collide with a real user once enough tests have run before this one.
-        assertThatThrownBy(() -> emailSender.send(new TestEmail(Long.MAX_VALUE, fixed("carol"),
-                "https://jogo-acoes.example/invite/qqq", "invite")))
-                .isInstanceOf(IllegalStateException.class);
+        Throwable thrown = catchThrowable(() -> emailSender.send(new TestEmail(Long.MAX_VALUE, fixed("carol"),
+                "https://jogo-acoes.example/invite/qqq", "invite")));
+
+        // then
+        assertThat(thrown).isInstanceOf(IllegalStateException.class);
     }
 
     /** Spec 05-061: the stub only records; which client built the e-mail doesn't matter here. */

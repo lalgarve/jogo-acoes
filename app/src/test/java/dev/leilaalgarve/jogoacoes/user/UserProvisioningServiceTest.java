@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -31,45 +31,60 @@ class UserProvisioningServiceTest {
 
     @Test
     void createUserWithOneRoleSavesTheUserAndOneUserRole() {
+        // given
         service = new UserProvisioningService(userRepository, roleRepository, userRoleRepository);
         User savedUser = userWithId(1L);
         when(userRepository.save(any())).thenReturn(savedUser);
         when(roleRepository.findByName(RoleName.ADMINISTRATOR)).thenReturn(Optional.of(roleWithId(RoleName.ADMINISTRATOR, 10L)));
 
+        // when
         User result = service.createUser("admin@example.com", "Administrator", List.of(RoleName.ADMINISTRATOR));
 
+        // then
         assertThat(result).isSameAs(savedUser);
         verify(userRoleRepository).save(any());
     }
 
     @Test
     void createUserWithTwoRolesSavesTwoUserRoles() {
+        // given
         service = new UserProvisioningService(userRepository, roleRepository, userRoleRepository);
         when(userRepository.save(any())).thenReturn(userWithId(2L));
         when(roleRepository.findByName(RoleName.ADMINISTRATOR)).thenReturn(Optional.of(roleWithId(RoleName.ADMINISTRATOR, 10L)));
         when(roleRepository.findByName(RoleName.PLAYER)).thenReturn(Optional.of(roleWithId(RoleName.PLAYER, 20L)));
 
+        // when
         service.createUser("both@example.com", "Both Roles", List.of(RoleName.ADMINISTRATOR, RoleName.PLAYER));
 
+        // then
         verify(userRoleRepository, times(2)).save(any());
     }
 
     @Test
     void existsAnyWithRoleDelegatesToTheRepository() {
+        // given
         service = new UserProvisioningService(userRepository, roleRepository, userRoleRepository);
         when(userRoleRepository.existsByRole_Name(RoleName.ADMINISTRATOR)).thenReturn(true);
 
-        assertThat(service.existsAnyWithRole(RoleName.ADMINISTRATOR)).isTrue();
+        // when
+        boolean exists = service.existsAnyWithRole(RoleName.ADMINISTRATOR);
+
+        // then
+        assertThat(exists).isTrue();
     }
 
     @Test
     void createUserWithAnUnseededRoleThrows() {
+        // given
         service = new UserProvisioningService(userRepository, roleRepository, userRoleRepository);
         when(userRepository.save(any())).thenReturn(userWithId(3L));
         when(roleRepository.findByName("GHOST")).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.createUser("ghost@example.com", "Ghost", List.of("GHOST")))
-                .isInstanceOf(IllegalStateException.class);
+        // when
+        Throwable thrown = catchThrowable(() -> service.createUser("ghost@example.com", "Ghost", List.of("GHOST")));
+
+        // then
+        assertThat(thrown).isInstanceOf(IllegalStateException.class);
     }
 
     private User userWithId(Long id) {

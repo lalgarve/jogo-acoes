@@ -11,6 +11,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -52,6 +53,7 @@ class PlayerSearchQueryIT {
 
     @Test
     void competitionTypeKeepsOnlyConfirmedEntriesOfThatType() {
+        // given
         User publicPlayer = player("Public");
         participate(publicPlayer, CompetitionType.PUBLIC, ParticipationStatus.IN_COMPETITION);
         User privatePlayer = player("Private");
@@ -59,28 +61,43 @@ class PlayerSearchQueryIT {
         User pendingPlayer = player("Pending");
         participate(pendingPlayer, CompetitionType.PUBLIC, ParticipationStatus.LINK_CLICKED);
 
-        assertThat(search(CompetitionType.PUBLIC, domain, null)).containsExactly(publicPlayer.getId());
-        assertThat(search(CompetitionType.PRIVATE, domain, null)).containsExactly(privatePlayer.getId());
+        // when
+        List<Long> inPublic = search(CompetitionType.PUBLIC, domain, null);
+        List<Long> inPrivate = search(CompetitionType.PRIVATE, domain, null);
+
+        // then
+        assertThat(inPublic).containsExactly(publicPlayer.getId());
+        assertThat(inPrivate).containsExactly(privatePlayer.getId());
     }
 
     @Test
     void emailDomainIsExactAndIgnoresLetterCase() {
+        // given
         User lower = player("Lower");
         User upper = userMother.registeredPlayer("Upper", "upper@" + domain.toUpperCase(Locale.ROOT));
         userMother.registeredPlayer("Subdomain", "sub@sub." + domain);
 
-        assertThat(search(null, domain.toUpperCase(Locale.ROOT), null))
-                .containsExactlyInAnyOrder(lower.getId(), upper.getId());
+        // when
+        List<Long> found = search(null, domain.toUpperCase(Locale.ROOT), null);
+
+        // then
+        assertThat(found).containsExactlyInAnyOrder(lower.getId(), upper.getId());
     }
 
     @Test
     void ownerFilterSplitsCreatorsFromEveryoneElse() {
+        // given
         User creator = player("Creator");
         competitionFixtures.createdBy(creator, CompetitionType.PUBLIC, CompetitionStatus.OPEN);
         User nonCreator = player("Non-creator");
 
-        assertThat(search(null, domain, true)).containsExactly(creator.getId());
-        assertThat(search(null, domain, false)).containsExactly(nonCreator.getId());
+        // when
+        List<Long> owners = search(null, domain, true);
+        List<Long> others = search(null, domain, false);
+
+        // then
+        assertThat(owners).containsExactly(creator.getId());
+        assertThat(others).containsExactly(nonCreator.getId());
     }
 
     @Test

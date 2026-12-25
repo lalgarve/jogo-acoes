@@ -46,6 +46,7 @@ class LogoutWithoutLoginSessionIT {
 
     @Test
     void logoutDeletesTheHttpSessionEvenWithoutAnActiveLoginSession() {
+        // given
         User player = userMother.registeredPlayer();
         assertThat(request().get("/login-links/{token}", activeLinkFor(player).getToken()).statusCode())
                 .isEqualTo(200);
@@ -59,8 +60,11 @@ class LogoutWithoutLoginSessionIT {
                 .as("still authenticated -- only our own row was ended")
                 .isEqualTo(200);
 
-        assertThat(request().delete("/sessions/current").statusCode()).isEqualTo(204);
+        // when
+        int logoutStatus = request().delete("/sessions/current").statusCode();
 
+        // then
+        assertThat(logoutStatus).isEqualTo(204);
         assertThat(request().get("/sessions").statusCode()).isEqualTo(401);
     }
 

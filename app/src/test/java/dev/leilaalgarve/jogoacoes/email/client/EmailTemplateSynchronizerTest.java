@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
  * How app composes its template sources before registering them in email-service (spec 05-034)
@@ -18,17 +18,25 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 class EmailTemplateSynchronizerTest {
 
-    private final List<EmailServiceTemplate> templates = new EmailTemplateSynchronizer(null,
-            List.of(new CompetitionEmailTemplates(), new LoginEmailTemplates())).templates();
+    private final EmailTemplateSynchronizer appSynchronizer = new EmailTemplateSynchronizer(null,
+            List.of(new CompetitionEmailTemplates(), new LoginEmailTemplates()));
 
     @Test
     void composesOneTemplatePerEmailAppSends() {
+        // when
+        List<EmailServiceTemplate> templates = appSynchronizer.templates();
+
+        // then
         assertThat(templates).extracting(EmailServiceTemplate::name).containsExactly(
                 "invite", "registration-link", "login-link-invite", "login-link-request", "login-link");
     }
 
     @Test
     void everyTemplateGetsTheSharedHeaderAndFooterAroundItsOwnContent() {
+        // when
+        List<EmailServiceTemplate> templates = appSynchronizer.templates();
+
+        // then
         assertThat(templates).allSatisfy(template -> {
             assertThat(template.body())
                     .startsWith("<!DOCTYPE html>")
@@ -40,6 +48,10 @@ class EmailTemplateSynchronizerTest {
 
     @Test
     void subjectsKeepTheirVariablesForSesToSubstitute() {
+        // when
+        List<EmailServiceTemplate> templates = appSynchronizer.templates();
+
+        // then
         assertThat(templates).filteredOn(template -> template.name().equals("registration-link"))
                 .extracting(EmailServiceTemplate::subject)
                 .containsExactly("Finalize seu cadastro em {{competitionName}}");
@@ -48,11 +60,16 @@ class EmailTemplateSynchronizerTest {
     /** Spec 05-061: two clients with the same template name would silently overwrite each other. */
     @Test
     void twoSourcesDeclaringTheSameTemplateNameStopTheStartup() {
+        // given
         EmailTemplateSource another = () -> List.of(new TemplateDefinition("login-link", "Outro", "<p>outro</p>"));
         EmailTemplateSynchronizer synchronizer = new EmailTemplateSynchronizer(null,
                 List.of(new LoginEmailTemplates(), another));
 
-        assertThatThrownBy(synchronizer::templates)
+        // when
+        Throwable thrown = catchThrowable(synchronizer::templates);
+
+        // then
+        assertThat(thrown)
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("login-link")
                 .hasMessageContaining(LoginEmailTemplates.class.getName());
