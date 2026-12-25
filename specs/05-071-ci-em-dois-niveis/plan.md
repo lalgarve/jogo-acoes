@@ -42,3 +42,9 @@ pom.xml                                # perfis/plugins: pitest-maven (withHisto
   classes alteradas.
 - **Check de given/when/then depende da 05-067**: esta spec liga o Checkstyle sem ele e o acrescenta
   quando o artefato existir.
+- **O check 0.1.0 ainda não pode ser ligado como está.** Dois pontos do TST-005 da spec 05-068:
+  - ele acusa as 40 regras de arquitetura escritas com `@Test`, que a constitution isenta. As opções
+    estão no [`analise.md`](../05-068-analise-do-codigo-com-skills/analise.md), TST-005;
+  - ele ignora o método que tem comentário antes da anotação `@Test`, e deixaria passar erros nele
+    ([registro](../05-069-refatoracao-guiada-pela-analise/registro/TST-005.md)). O conserto é no
+    próprio check, no `dev-process`.

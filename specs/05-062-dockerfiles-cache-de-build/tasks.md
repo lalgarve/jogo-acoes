@@ -89,5 +89,6 @@ docker compose down -v
 git status --short
 ```
 
-Esperado: `app.jar`, `jacocoagent.jar` e `jacococli.jar`; o `docker-up.sh` sobe tudo e termina
+Esperado: só `app.jar` (desde o APP-016 da spec 05-069, os jars do JaCoCo ficam apenas na imagem
+`jogo-acoes-app-blackbox`); o `docker-up.sh` sobe tudo e termina
 com `exit=0`; nenhuma linha no `git status` (os arquivos `t062` apagados e os YAML restaurados).

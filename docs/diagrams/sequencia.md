@@ -420,7 +420,7 @@ sequenceDiagram
     Svc->>Sender: send(EmailRequest)
     Sender->>Sender: templateNameFor + templateDataFor<br/>(1 dos 5 templates, name/competitionName/link)
     Sender->>GW: sendEmail(templateName, email, templateData)
-    GW->>ESvc: POST /emails (X-API-Key), sem retry
+    GW->>ESvc: POST /emails (X-API-Key, Idempotency-Key),<br/>até 3 tentativas com a mesma chave
     alt aceito
         ESvc->>ESvc: grava email_send (Postgres do email-service)
         ESvc->>SQS: send(EmailQueueMessage{correlationId=email_send.id,<br/>templateName=jogo-acoes__nome, templateData})
