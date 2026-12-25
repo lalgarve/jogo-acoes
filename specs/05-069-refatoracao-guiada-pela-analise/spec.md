@@ -1,7 +1,7 @@
 # Spec: refatoração guiada pela análise
 
 **Status:** rascunho
-**Issue:** —
+**Issue:** [#225](https://github.com/lalgarve/jogo-acoes/issues/225)
 **Iteração:** iteration-5
 
 ## Resumo

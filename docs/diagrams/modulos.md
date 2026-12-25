@@ -471,9 +471,11 @@ definem. As classes de `email/client/` (`EmailServiceClientConfiguration`,
 configurado. `EmailServiceGateway` é a única classe que usa a API gerada (OpenFeign, a partir de
 `docs/openapi-email-service.yaml`) e traduz `FeignException` em exceções do módulo: indisponível
 ou 5xx vira `EmailServiceUnavailableException` (503 na API do `app`), 401 vira
-`EmailServiceAuthenticationException` e o resto vira `EmailServiceRejectedException`. Só
-`GET`/`PUT`/preview são repetidos em caso de falha; `POST /emails` nunca, porque uma repetição
-depois de uma resposta perdida poderia enviar o e-mail duas vezes (spec 05-034).
+`EmailServiceAuthenticationException` e o resto vira `EmailServiceRejectedException`. O
+`EmailServiceRetry` faz até 3 tentativas quando o `email-service` está indisponível, em `GET`, `PUT`,
+preview e `POST /emails`. O `POST /emails` pode ser repetido porque todas as tentativas levam a mesma
+`Idempotency-Key`, e o `email-service` registra o envio uma vez só (spec 05-059). O
+`POST /templates` não é repetido.
 
 `app` não renderiza mais e-mail nem fala com fila: os 5 templates Handlebars ficam em
 `app/src/main/resources/email-templates/` e o `EmailTemplateSynchronizer` os cadastra no
@@ -497,7 +499,7 @@ sequenceDiagram
     Sender->>Sender: templateNameFor(EmailRequest)<br/>1 dos 5 templates (template + competitionName + origin)
     Sender->>Sender: templateDataFor(EmailRequest)<br/>name, competitionName, link (só os não nulos)
     Sender->>GW: sendEmail(templateName, email, templateData)
-    GW->>ESvc: POST /emails (X-API-Key), sem retry
+    GW->>ESvc: POST /emails (X-API-Key, Idempotency-Key),<br/>até 3 tentativas com a mesma chave
     alt aceito
         ESvc-->>GW: 202 {id}
         GW-->>Sender: UUID emailServiceId
