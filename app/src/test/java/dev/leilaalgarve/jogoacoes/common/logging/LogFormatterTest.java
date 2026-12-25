@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
@@ -77,14 +78,14 @@ class LogFormatterTest {
         Node b = new Node("b");
         a.other = b;
         b.other = a;
+        AtomicReference<String> summary = new AtomicReference<>();
 
         // when
-        Throwable thrown = catchThrowable(() -> LogFormatter.summarize(a));
-        String summary = LogFormatter.summarize(a);
+        Throwable thrown = catchThrowable(() -> summary.set(LogFormatter.summarize(a)));
 
         // then
         assertThat(thrown).doesNotThrowAnyException();
-        assertThat(summary).isEqualTo(a.toString());
+        assertThat(summary.get()).isEqualTo(a.toString());
     }
 
     @Test
