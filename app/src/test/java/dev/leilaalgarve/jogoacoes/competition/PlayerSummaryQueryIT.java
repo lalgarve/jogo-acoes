@@ -33,15 +33,19 @@ class PlayerSummaryQueryIT {
 
     @Test
     void userWithNothingHasAllCountsZero() {
+        // given
         User player = userMother.registeredPlayer();
 
+        // when
         PlayerSummaryView summary = participationRepository.findPlayerSummaryById(player.getId()).orElseThrow();
 
+        // then
         assertThat(summary).isEqualTo(new PlayerSummaryView(player.getId(), player.getName(), player.getEmail(), 0, 0, 0));
     }
 
     @Test
     void countsOnlyConfirmedEntriesWhateverTheCompetitionStatus() {
+        // given
         User player = userMother.registeredPlayer();
         participate(player, CompetitionType.PUBLIC, CompetitionStatus.OPEN, ParticipationStatus.IN_COMPETITION);
         participate(player, CompetitionType.PUBLIC, CompetitionStatus.CLOSED, ParticipationStatus.IN_COMPETITION);
@@ -50,8 +54,10 @@ class PlayerSummaryQueryIT {
         participate(player, CompetitionType.PRIVATE, CompetitionStatus.AWAITING_INVITES, ParticipationStatus.EMAIL_NOT_SENT);
         participate(player, CompetitionType.PRIVATE, CompetitionStatus.OPEN, ParticipationStatus.EMAIL_SENT);
 
+        // when
         PlayerSummaryView summary = participationRepository.findPlayerSummaryById(player.getId()).orElseThrow();
 
+        // then
         assertThat(summary.publicCount()).isEqualTo(2);
         assertThat(summary.privateCount()).isEqualTo(1);
         assertThat(summary.ownedCount()).isZero();
@@ -59,14 +65,17 @@ class PlayerSummaryQueryIT {
 
     @Test
     void countsCreatedCompetitionsAndIgnoresOtherUsersRows() {
+        // given
         User administrator = userMother.administrator();
         competitionFixtures.createdBy(administrator, CompetitionType.PUBLIC, CompetitionStatus.OPEN);
         competitionFixtures.createdBy(administrator, CompetitionType.PRIVATE, CompetitionStatus.CLOSED);
         User someoneElse = userMother.registeredPlayer();
         participate(someoneElse, CompetitionType.PUBLIC, CompetitionStatus.OPEN, ParticipationStatus.IN_COMPETITION);
 
+        // when
         PlayerSummaryView summary = participationRepository.findPlayerSummaryById(administrator.getId()).orElseThrow();
 
+        // then
         assertThat(summary.ownedCount()).isEqualTo(2);
         assertThat(summary.publicCount()).isZero();
         assertThat(summary.privateCount()).isZero();
@@ -74,11 +83,14 @@ class PlayerSummaryQueryIT {
 
     @Test
     void findsByEmailIgnoringLetterCase() {
+        // given
         User player = userMother.registeredPlayer();
 
+        // when
         Optional<PlayerSummaryView> summary =
                 participationRepository.findPlayerSummaryByEmail(player.getEmail().toUpperCase(Locale.ROOT));
 
+        // then
         assertThat(summary).map(PlayerSummaryView::userId).contains(player.getId());
     }
 

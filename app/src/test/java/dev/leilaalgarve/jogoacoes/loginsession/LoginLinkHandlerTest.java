@@ -41,11 +41,14 @@ class LoginLinkHandlerTest {
 
     @Test
     void consumeRedirectsARegisteredPlayerToTheCompetitionsList() {
+        // given
         when(userRoleRepository.findByUser_Id(1L)).thenReturn(List.of(userRoleWithRole(RoleName.PLAYER)));
         LoginLinkHandler handler = new LoginLinkHandler(new UserService(userRepository, userRoleRepository));
 
+        // when
         LinkOutcome outcome = handler.consume(new LinkPayload(1L, fixed("player"), Map.of()));
 
+        // then
         assertThat(outcome.isPending()).isFalse();
         assertThat(outcome.userId()).isEqualTo(1L);
         assertThat(outcome.redirectData()).containsEntry("redirectTo", "/competitions/mine");
@@ -53,33 +56,42 @@ class LoginLinkHandlerTest {
 
     @Test
     void consumeRedirectsAnAdministratorToTheAdminPage() {
+        // given
         when(userRoleRepository.findByUser_Id(2L)).thenReturn(List.of(userRoleWithRole(RoleName.ADMINISTRATOR)));
         LoginLinkHandler handler = new LoginLinkHandler(new UserService(userRepository, userRoleRepository));
 
+        // when
         LinkOutcome outcome = handler.consume(new LinkPayload(2L, fixed("admin"), Map.of()));
 
+        // then
         assertThat(outcome.redirectData()).containsEntry("redirectTo", "/admin");
     }
 
     @Test
     void alreadyAuthenticatedRedirectsUsingTheCurrentSessionUserNotThePayloadsOwner() {
+        // given
         when(userRoleRepository.findByUser_Id(2L)).thenReturn(List.of(userRoleWithRole(RoleName.ADMINISTRATOR)));
         LoginLinkHandler handler = new LoginLinkHandler(new UserService(userRepository, userRoleRepository));
 
+        // when
         // payload targets user 1 (a plain player), but user 2 (an administrator) is already
         // authenticated on this device -- the redirect must reflect user 2, per login.feature.
         LinkOutcome outcome = handler.alreadyAuthenticated(2L, new LinkPayload(1L, fixed("player"), Map.of()));
 
+        // then
         assertThat(outcome.userId()).isEqualTo(2L);
         assertThat(outcome.redirectData()).containsEntry("redirectTo", "/admin");
     }
 
     @Test
     void consumeHonorsAnAlreadyValidatedReturnToOverTheRoleBasedDefault() {
+        // given
         LoginLinkHandler handler = new LoginLinkHandler(new UserService(userRepository, userRoleRepository));
 
+        // when
         LinkOutcome outcome = handler.consume(new LinkPayload(1L, fixed("player"), Map.of("returnTo", "/competitions/42")));
 
+        // then
         assertThat(outcome.redirectData()).containsEntry("redirectTo", "/competitions/42");
     }
 

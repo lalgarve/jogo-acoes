@@ -54,11 +54,14 @@ class ImportDisposableDomainsJobIT {
 
     @Test
     void aListOfOneHundredThousandLinesIsImportedInAFewSeconds() throws Exception {
+        // given
         long sourceId = registerSource(uploadList(LINES));
 
         Instant start = Instant.now();
+        // when
         DisposableDomainImport finished = awaitEnd(startImport(sourceId));
 
+        // then
         assertThat(finished.getStatus()).as(String.valueOf(finished.getExitMessage())).isEqualTo("COMPLETED");
         assertThat(Duration.between(start, Instant.now())).isLessThan(Duration.ofSeconds(30));
         assertThat(finished.getRead()).isEqualTo(LINES);

@@ -69,11 +69,14 @@ class SesTemplateReconcilerIT {
 
     @Test
     void recreatesATemplateSesLostWithTheDatabaseContent() {
+        // given
         register("welcome");
         loseOnSes("welcome");
 
+        // when
         restart();
 
+        // then
         await().atMost(WAIT).ignoreExceptions().untilAsserted(() -> {
             Template template = sesTemplate("welcome");
             assertThat(template.subjectPart()).isEqualTo("Subject of welcome");
@@ -83,18 +86,22 @@ class SesTemplateReconcilerIT {
 
     @Test
     void recreatesMoreTemplatesThanOnePageOfListTemplates() {
+        // given
         List<String> names = IntStream.rangeClosed(1, 11).mapToObj(i -> "template-" + i).toList();
         names.forEach(this::register);
         names.forEach(this::loseOnSes);
 
+        // when
         restart();
 
+        // then
         await().atMost(WAIT).ignoreExceptions().untilAsserted(() -> names.forEach(name ->
                 assertThat(sesTemplate(name).subjectPart()).isEqualTo("Subject of " + name)));
     }
 
     @Test
     void leavesATemplateThatOnlySesHasAndWarnsAboutIt(CapturedOutput output) {
+        // given
         register("welcome");
         loseOnSes("welcome");
         sesClient.createTemplate(CreateTemplateRequest.builder()
@@ -102,8 +109,10 @@ class SesTemplateReconcilerIT {
                         .subjectPart("Orphan").htmlPart("Orphan").build())
                 .build());
 
+        // when
         restart();
 
+        // then
         await().atMost(WAIT).ignoreExceptions().untilAsserted(() -> {
             assertThat(sesTemplate("welcome").subjectPart()).isEqualTo("Subject of welcome");
             assertThat(output.getOut()).contains("WARN").contains(CLIENT + "__orphan");

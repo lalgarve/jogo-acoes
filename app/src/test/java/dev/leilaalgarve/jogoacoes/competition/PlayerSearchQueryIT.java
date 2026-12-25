@@ -40,10 +40,13 @@ class PlayerSearchQueryIT {
 
     @Test
     void withoutFiltersEveryUserMatches() {
+        // given
         player("Someone");
 
+        // when
         Page<PlayerSummaryView> page = participationRepository.searchPlayerSummaries(null, null, null, PageRequest.of(0, 20));
 
+        // then
         assertThat(page.getTotalElements()).isEqualTo(userRepository.count());
     }
 
@@ -82,14 +85,17 @@ class PlayerSearchQueryIT {
 
     @Test
     void pagesAreOrderedByNameThenIdAndAPagePastTheEndIsEmpty() {
+        // given
         User b = player("B");
         User a1 = player("A");
         User a2 = player("A");
 
+        // when
         Page<PlayerSummaryView> first = participationRepository.searchPlayerSummaries(null, domain, null, PageRequest.of(0, 2));
         Page<PlayerSummaryView> second = participationRepository.searchPlayerSummaries(null, domain, null, PageRequest.of(1, 2));
         Page<PlayerSummaryView> past = participationRepository.searchPlayerSummaries(null, domain, null, PageRequest.of(5, 2));
 
+        // then
         assertThat(first.getContent()).extracting(PlayerSummaryView::userId).containsExactly(a1.getId(), a2.getId());
         assertThat(second.getContent()).extracting(PlayerSummaryView::userId).containsExactly(b.getId());
         assertThat(past.getContent()).isEmpty();
@@ -98,13 +104,16 @@ class PlayerSearchQueryIT {
 
     @Test
     void itemsCarryTheSameCountsAsTheSingleSummary() {
+        // given
         User player = player("Counted");
         participate(player, CompetitionType.PUBLIC, ParticipationStatus.IN_COMPETITION);
         participate(player, CompetitionType.PRIVATE, ParticipationStatus.IN_COMPETITION);
 
+        // when
         PlayerSummaryView fromSearch = participationRepository
                 .searchPlayerSummaries(null, domain, null, PageRequest.of(0, 20)).getContent().get(0);
 
+        // then
         assertThat(fromSearch).isEqualTo(participationRepository.findPlayerSummaryById(player.getId()).orElseThrow());
     }
 

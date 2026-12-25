@@ -82,46 +82,58 @@ class EmailLinkUrlIT {
 
     @Test
     void loginRequestSendsAnAbsoluteLink() {
+        // given
         User player = userMother.registeredPlayer();
 
+        // when
         loginController.requestLoginLink(new RequestLoginLinkRequest().email(player.getEmail()));
 
+        // then
         assertSentLinkIsAbsolute(player.getEmail());
     }
 
     @Test
     void sendingPrivateCompetitionInvitesSendsAbsoluteLinks() {
+        // given
         Competition competition = competitionFixtures.custom(CompetitionType.PRIVATE, CompetitionStatus.AWAITING_INVITES);
         String email = TestEmails.unique("invite-now");
         participationRepository.save(participation(competition, email, ParticipationStatus.EMAIL_NOT_SENT));
         authenticateAs(competition.getCreator());
 
+        // when
         competitionService.decideInviteEmailTiming(competition.getId(), DecideInviteEmailTimingRequest.TimingEnum.NOW);
 
+        // then
         assertSentLinkIsAbsolute(email);
     }
 
     @Test
     void publicCompetitionEntryRequestSendsAnAbsoluteLink() throws Exception {
+        // given
         Competition competition = competitionFixtures.publicCompetition();
         String email = TestEmails.unique("entry-request");
 
+        // when
         entryRequestService.requestEntry(competition.getId(),
                 new EntryRequest().email(email).captchaToken(validCaptchaToken()));
 
+        // then
         assertSentLinkIsAbsolute(email);
     }
 
     @Test
     void resendingAnInviteSendsAnAbsoluteLink() {
+        // given
         Competition competition = competitionFixtures.custom(CompetitionType.PRIVATE, CompetitionStatus.OPEN);
         String email = TestEmails.unique("invite-resend");
         Participation participation = participationRepository.save(
                 participation(competition, email, ParticipationStatus.EMAIL_SENT));
         authenticateAs(competition.getCreator());
 
+        // when
         playerManagementService.resendInviteEmail(competition.getId(), participation.getId());
 
+        // then
         assertSentLinkIsAbsolute(email);
     }
 

@@ -27,10 +27,13 @@ class SpringSessionSmokeIT {
 
     @Test
     void sessionIsPersistedToTheDatabaseNotJustKeptInMemory() {
+        // given
         Session session = sessionRepository.createSession();
         session.setAttribute("greeting", "ola");
+        // when
         sessionRepository.save(session);
 
+        // then
         Integer rowCount = jdbcTemplate.queryForObject(
                 "select count(*) from spring_session where session_id = ?",
                 Integer.class, session.getId());

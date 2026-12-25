@@ -40,12 +40,14 @@ class ConfigServerClientIT {
         @Test
         void dockerConfigurationComesFromConfigServer() {
             // Skips "configurationProperties", Spring Boot's own view over every other source.
+            // when
             PropertySource<?> source = StreamSupport.stream(environment.getPropertySources().spliterator(), false)
                     .filter(candidate -> !candidate.getName().equals("configurationProperties"))
                     .filter(candidate -> candidate.containsProperty("links.base-url"))
                     .findFirst()
                     .orElseThrow();
 
+            // then
             assertThat(source.getName()).startsWith("configserver:").endsWith("jogo-acoes-docker.yml");
             assertThat(environment.getProperty("links.base-url")).isEqualTo("http://localhost:8080/api");
         }

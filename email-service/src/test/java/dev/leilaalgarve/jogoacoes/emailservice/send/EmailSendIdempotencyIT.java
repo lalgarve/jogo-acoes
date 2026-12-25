@@ -147,12 +147,15 @@ class EmailSendIdempotencyIT {
 
     @Test
     void theSameKeyWithAnotherBodyIsRejectedAndRecordsNothing() {
+        // given
         String recipient = unique("reused");
         String key = UUID.randomUUID().toString();
         send(TEST_KEY, key, body("welcome", recipient, "Ada")).then().statusCode(202);
 
+        // when
         Response reused = send(TEST_KEY, key, body("welcome", recipient, "Bia"));
 
+        // then
         assertThat(reused.statusCode()).isEqualTo(422);
         assertThat(reused.jsonPath().getString("message"))
                 .isEqualTo("Idempotency-Key already used with a different request");
@@ -178,10 +181,13 @@ class EmailSendIdempotencyIT {
 
     @Test
     void withoutTheHeaderTheRequestIsMalformedAndRecordsNothing() {
+        // given
         String recipient = unique("noheader");
 
+        // when
         Response response = request(TEST_KEY).body(body("welcome", recipient, "Ada")).when().post("/emails");
 
+        // then
         assertThat(response.statusCode()).isEqualTo(400);
         assertThat(response.jsonPath().getString("message")).contains("Idempotency-Key");
         assertThat(sendsTo(recipient)).isZero();
@@ -189,10 +195,13 @@ class EmailSendIdempotencyIT {
 
     @Test
     void aKeyLongerThan255CharactersIsMalformedAndRecordsNothing() {
+        // given
         String recipient = unique("longkey");
 
+        // when
         Response response = send(TEST_KEY, "k".repeat(256), body("welcome", recipient, "Ada"));
 
+        // then
         assertThat(response.statusCode()).isEqualTo(400);
         assertThat(response.jsonPath().getString("message")).contains("Idempotency-Key");
         assertThat(sendsTo(recipient)).isZero();
@@ -211,6 +220,7 @@ class EmailSendIdempotencyIT {
 
     @Test
     void simultaneousRequestsWithTheSameKeyRecordOneSend() throws Exception {
+        // given
         int requests = 8;
         String recipient = unique("simultaneous");
         String key = UUID.randomUUID().toString();
@@ -224,8 +234,10 @@ class EmailSendIdempotencyIT {
                     return send(TEST_KEY, key, body("welcome", recipient, "Ada"));
                 }, pool));
             }
+            // when
             start.countDown();
 
+            // then
             List<String> ids = new ArrayList<>();
             for (CompletableFuture<Response> response : responses) {
                 Response done = response.get();
@@ -245,6 +257,7 @@ class EmailSendIdempotencyIT {
      */
     @Test
     void theRepeatOfAnAcceptedSendIgnoresASenderRemovedSince() {
+        // given
         String recipient = unique("sender-removed");
         String key = UUID.randomUUID().toString();
         String first = send(TEST_KEY, key, body("welcome", recipient, "Ada"))
@@ -254,8 +267,10 @@ class EmailSendIdempotencyIT {
         try {
             send(TEST_KEY, UUID.randomUUID().toString(), body("welcome", recipient, "Ada")).then().statusCode(409);
 
+            // when
             Response repeat = send(TEST_KEY, key, body("welcome", recipient, "Ada"));
 
+            // then
             assertThat(repeat.statusCode()).isEqualTo(202);
             assertThat(repeat.jsonPath().getString("id")).isEqualTo(first);
             assertThat(sendsTo(recipient)).isEqualTo(1);
@@ -267,6 +282,7 @@ class EmailSendIdempotencyIT {
     /** Same as above, with the recipient's domain on a disposable-domain list since (spec 05-048). */
     @Test
     void theRepeatOfAnAcceptedSendIgnoresADomainThatBecameDisposable() {
+        // given
         String recipient = unique("disposable");
         String key = UUID.randomUUID().toString();
         String first = send(TEST_KEY, key, body("welcome", recipient, "Ada"))
@@ -279,8 +295,10 @@ class EmailSendIdempotencyIT {
         try {
             send(TEST_KEY, UUID.randomUUID().toString(), body("welcome", recipient, "Ada")).then().statusCode(422);
 
+            // when
             Response repeat = send(TEST_KEY, key, body("welcome", recipient, "Ada"));
 
+            // then
             assertThat(repeat.statusCode()).isEqualTo(202);
             assertThat(repeat.jsonPath().getString("id")).isEqualTo(first);
             assertThat(sendsTo(recipient)).isEqualTo(1);
@@ -291,10 +309,13 @@ class EmailSendIdempotencyIT {
 
     @Test
     void anEmptyKeyIsMalformedAndRecordsNothing() {
+        // given
         String recipient = unique("emptykey");
 
+        // when
         Response response = send(TEST_KEY, "", body("welcome", recipient, "Ada"));
 
+        // then
         assertThat(response.statusCode()).isEqualTo(400);
         assertThat(response.jsonPath().getString("message")).contains("Idempotency-Key");
         assertThat(sendsTo(recipient)).isZero();
@@ -303,10 +324,13 @@ class EmailSendIdempotencyIT {
     /** plan.md, "Chave em branco": refused, like an empty one. */
     @Test
     void aKeyOfOnlySpacesIsMalformedAndRecordsNothing() {
+        // given
         String recipient = unique("blankkey");
 
+        // when
         Response response = send(TEST_KEY, "   ", body("welcome", recipient, "Ada"));
 
+        // then
         assertThat(response.statusCode()).isEqualTo(400);
         assertThat(response.jsonPath().getString("message")).contains("Idempotency-Key");
         assertThat(sendsTo(recipient)).isZero();

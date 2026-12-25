@@ -32,13 +32,16 @@ class ApiExceptionHandlerTest {
 
     @Test
     void aConstrainedParameterThatIsNotAHeaderIsNamedByItsJavaName() throws Exception {
+        // given
         Method find = Lookup.class.getMethod("find", String.class);
         Set<ConstraintViolation<Lookup>> violations = validation.getValidator().forExecutables()
                 .validateParameters(new Lookup(), find, new Object[]{""});
 
+        // when
         ResponseEntity<Error> response = new ApiExceptionHandler()
                 .handleInvalidParameter(new ConstraintViolationException(violations));
 
+        // then
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(response.getBody().getMessage()).isEqualTo("name size must be between 1 and 10");
     }

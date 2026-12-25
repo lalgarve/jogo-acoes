@@ -40,14 +40,17 @@ class AuditLogServiceIT {
     // own row instead of assuming the table starts empty.
     @Test
     void recordsAnEntryWithTheActingUser() {
+        // given
         auditLogService = new AuditLogService(logRepository);
         User actor = userRepository.save(newUser(unique("alice")));
 
+        // when
         auditLogService.record(LogType.COMPETITION_CREATED, 42L, actor, "Competition \"Test\" created");
 
         // Filtering by this test's own freshly created user isolates its log entry from any
         // rows left by other tests -- no pre-existing row can reference a user id that didn't
         // exist before this test ran.
+        // then
         Page<Log> logs = logRepository.findFiltered(null, actor.getId(), null, null, PageRequest.of(0, 10));
         assertThat(logs.getContent()).hasSize(1);
         Log log = logs.getContent().get(0);
@@ -60,12 +63,15 @@ class AuditLogServiceIT {
 
     @Test
     void recordsAnEntryWithoutAnActorWhenTheEventIsNotUserInitiated() {
+        // given
         auditLogService = new AuditLogService(logRepository);
         long before = logRepository.count();
         String message = "Login link issued to " + unique("bob");
 
+        // when
         auditLogService.record(LogType.LOGIN_LINK_ISSUED, 7L, null, message);
 
+        // then
         assertThat(logRepository.count()).isEqualTo(before + 1);
         Log log = logRepository.findAll().stream()
                 .filter(candidate -> message.equals(candidate.getMessage()))

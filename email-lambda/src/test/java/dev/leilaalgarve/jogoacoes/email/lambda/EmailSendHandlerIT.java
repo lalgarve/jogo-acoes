@@ -70,6 +70,7 @@ class EmailSendHandlerIT {
 
     @Test
     void sendsTheTemplateFromTheClientSenderWithTheCorrelationIdTag() throws Exception {
+        // given
         String sender = "no-reply+" + UUID.randomUUID() + "@client-a.example";
         String recipient = "success+player@simulator.amazonses.com";
         String templateName = "client-a__welcome-" + UUID.randomUUID();
@@ -77,9 +78,11 @@ class EmailSendHandlerIT {
         verify(sender);
         createTemplate(templateName);
 
+        // when
         handler.handleRequest(eventWith(message(correlationId, sender, recipient, templateName,
                 Map.of("name", "Ada"))), null);
 
+        // then
         JsonNode sent = singleMessageSentBy(sender);
         assertThat(sent.get("Source").asText()).isEqualTo(sender);
         assertThat(sent.get("Destination").get("ToAddresses").get(0).asText()).isEqualTo(recipient);
@@ -92,14 +95,17 @@ class EmailSendHandlerIT {
 
     @Test
     void sendsAnEmptyObjectWhenTheMessageHasNoTemplateData() throws Exception {
+        // given
         String sender = "no-reply+" + UUID.randomUUID() + "@client-a.example";
         String templateName = "client-a__welcome-" + UUID.randomUUID();
         verify(sender);
         createTemplate(templateName);
 
+        // when
         handler.handleRequest(eventWith(message(UUID.randomUUID().toString(), sender,
                 "success+player@simulator.amazonses.com", templateName, null)), null);
 
+        // then
         JsonNode sent = singleMessageSentBy(sender);
         assertThat(objectMapper.readTree(sent.get("TemplateData").asText())).isEqualTo(objectMapper.createObjectNode());
     }

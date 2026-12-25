@@ -58,10 +58,12 @@ class SesUnavailableIT {
 
     @Test
     void registeringATemplateAnswers503AndStoresNothing() {
+        // when
         Response response = request()
                 .body(Map.of("name", "welcome", "subject", "Welcome!", "body", "Hello {{name}}"))
                 .when().post("/templates");
 
+        // then
         assertThat(response.statusCode()).isEqualTo(503);
         assertThat(response.jsonPath().getString("message")).isNotBlank();
         assertThat(templateRepository.existsByClientIdAndName(CLIENT, "welcome")).isFalse();
@@ -69,12 +71,15 @@ class SesUnavailableIT {
 
     @Test
     void updatingATemplateAnswers503AndKeepsTheStoredContent() {
+        // given
         storeWithoutSes("welcome");
 
+        // when
         Response response = request()
                 .body(Map.of("subject", "Updated", "body", "Updated {{name}}"))
                 .when().put("/templates/{name}", "welcome");
 
+        // then
         assertThat(response.statusCode()).isEqualTo(503);
         assertThat(templateRepository.findByClientIdAndName(CLIENT, "welcome").orElseThrow().getSubject())
                 .isEqualTo("Welcome!");
@@ -82,12 +87,15 @@ class SesUnavailableIT {
 
     @Test
     void previewingATemplateAnswers503() {
+        // given
         storeWithoutSes("welcome");
 
+        // when
         Response response = request()
                 .body(Map.of("variables", Map.of("name", "Ada")))
                 .when().post("/templates/{name}/preview", "welcome");
 
+        // then
         assertThat(response.statusCode()).isEqualTo(503);
     }
 

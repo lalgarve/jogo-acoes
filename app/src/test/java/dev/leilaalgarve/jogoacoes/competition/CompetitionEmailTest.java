@@ -13,8 +13,10 @@ class CompetitionEmailTest {
 
     @Test
     void inviteToSomeoneWithoutAnAccount() {
+        // when
         CompetitionEmail email = CompetitionEmail.invite(null, "ana@jogo-acoes.test", "Copa", LINK);
 
+        // then
         assertThat(email.templateName()).isEqualTo("invite");
         assertThat(email.templateData()).isEqualTo(Map.of("competitionName", "Copa", "link", LINK));
     }
@@ -35,9 +37,11 @@ class CompetitionEmailTest {
 
     @Test
     void templateDataCarriesTheNameOfARegisteredPlayer() {
+        // when
         CompetitionEmail email = CompetitionEmail.loginLink(1L, "ana@jogo-acoes.test", "Ana", "Copa",
                 RequestType.INVITE, LINK);
 
+        // then
         assertThat(email.templateData()).isEqualTo(Map.of("name", "Ana", "competitionName", "Copa", "link", LINK));
     }
 }

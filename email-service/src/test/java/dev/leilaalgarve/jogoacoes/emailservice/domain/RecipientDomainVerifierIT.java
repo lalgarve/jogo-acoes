@@ -38,6 +38,7 @@ class RecipientDomainVerifierIT {
 
     @Test
     void tenSimultaneousSendsToTheSameNewDomainApproveItOnce() throws Exception {
+        // given
         ExecutorService executor = Executors.newFixedThreadPool(10);
         try {
             List<Callable<Void>> sends = new ArrayList<>();
@@ -48,6 +49,7 @@ class RecipientDomainVerifierIT {
                     return null;
                 });
             }
+            // when
             for (Future<Void> send : executor.invokeAll(sends)) {
                 send.get();
             }
@@ -55,6 +57,7 @@ class RecipientDomainVerifierIT {
             executor.shutdown();
         }
 
+        // then
         assertThat(approvedDomains.findAll())
                 .filteredOn(domain -> domain.getDomain().equals("with-mx.test"))
                 .singleElement()

@@ -45,8 +45,10 @@ class ReturnToValidatorTest {
 
     @Test
     void aSingleSlashIsAcceptedAsIs() {
+        // when
         // Edge case, not a security concern -- there's no second character to inspect.
         Optional<String> result = ReturnToValidator.validate("/");
+        // then
         assertThat(result).contains("/");
     }
 }

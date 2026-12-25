@@ -37,17 +37,21 @@ class ConfigServerIT {
 
     @Test
     void servesAppDockerConfigurationWithPlaceholdersLeftForTheClient() {
+        // when
         Map<String, Object> source = singleSource("jogo-acoes", "docker");
 
         // Returned raw: the client resolves ${...} against its own environment variables.
+        // then
         assertThat(source).containsEntry("links.base-url", "${LINKS_BASE_URL:http://localhost:8080/api}");
         assertThat(source).containsKey("spring.datasource.url");
     }
 
     @Test
     void servesEmailServiceDockerConfiguration() {
+        // when
         Map<String, Object> source = singleSource("email-service", "docker");
 
+        // then
         assertThat(source).containsEntry("spring.cloud.aws.ses.endpoint",
                 "${SPRING_CLOUD_AWS_SES_ENDPOINT:http://localhost:4566}");
     }
@@ -55,8 +59,10 @@ class ConfigServerIT {
     @ParameterizedTest
     @CsvSource({"jogo-acoes,staging", "jogo-acoes,production", "email-service,staging", "email-service,production"})
     void secretsOutsideDockerAreEnvironmentPlaceholdersWithoutDefault(String application, String profile) {
+        // when
         Map<String, Object> source = singleSource(application, profile);
 
+        // then
         assertThat(source).isNotEmpty();
         source.forEach((key, value) -> {
             if (SECRET_KEY.matcher(key).matches()) {

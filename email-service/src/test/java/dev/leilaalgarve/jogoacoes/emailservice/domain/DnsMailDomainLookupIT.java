@@ -53,10 +53,13 @@ class DnsMailDomainLookupIT {
 
     @Test
     void aServerThatNeverAnswersIsUnavailableWithinTheTimeout() {
+        // given
         long start = System.nanoTime();
 
+        // when
         MailDomainCheck check = lookup.check("unavailable.test");
 
+        // then
         assertThat(check).isInstanceOf(MailDomainCheck.Unavailable.class);
         assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofSeconds(5));
     }

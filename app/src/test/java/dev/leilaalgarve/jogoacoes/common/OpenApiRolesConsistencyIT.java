@@ -50,8 +50,10 @@ class OpenApiRolesConsistencyIT {
 
     @Test
     void everyOperationsXRolesMatchesTheRealAuthorizationDecision() throws IOException {
+        // given
         List<String> failures = new ArrayList<>();
 
+        // when
         for (Operation operation : operationsFromOpenApiContract()) {
             String uri = operation.path().replaceAll("\\{[^}]+}", DUMMY_PATH_VARIABLE_VALUE);
             check(operation, "ANONYMOUS", uri, ANONYMOUS, operation.xRoles().isEmpty(), failures);
@@ -61,6 +63,7 @@ class OpenApiRolesConsistencyIT {
                     operation.xRoles().isEmpty() || operation.xRoles().contains("ADMINISTRATOR"), failures);
         }
 
+        // then
         assertThat(failures)
                 .as("x-roles vs. the real authorization decision (WebInvocationPrivilegeEvaluator)")
                 .isEmpty();
