@@ -122,6 +122,7 @@ class SesTemplateReconcilerIT {
 
     @Test
     void startsWithSesDownAndRecreatesOnceSesAnswers(CapturedOutput output) {
+        // given
         register("welcome");
         loseOnSes("welcome");
 
@@ -131,14 +132,18 @@ class SesTemplateReconcilerIT {
 
             // Up and answering requests while SES refuses every connection.
             int port = context.getEnvironment().getRequiredProperty("local.server.port", Integer.class);
-            RestAssured.given().port(port).basePath("/api").when().get("/templates")
-                    .then().statusCode(401);
+            int statusWithSesDown = RestAssured.given().port(port).basePath("/api").when().get("/templates")
+                    .statusCode();
             await().atMost(WAIT).ignoreExceptions().untilAsserted(() ->
                     assertThat(output.getOut()).contains("SES template reconciliation failed"));
-            assertThat(sesHas("welcome")).isFalse();
+            boolean recreatedWithSesDown = sesHas("welcome");
 
+            // when
             ses.open();
 
+            // then
+            assertThat(statusWithSesDown).isEqualTo(401);
+            assertThat(recreatedWithSesDown).isFalse();
             await().atMost(WAIT).ignoreExceptions().untilAsserted(() ->
                     assertThat(sesTemplate("welcome").subjectPart()).isEqualTo("Subject of welcome"));
         }

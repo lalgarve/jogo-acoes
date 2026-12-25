@@ -42,19 +42,29 @@ class ApiKeyIntegrationVerificationIT {
      */
     @Test
     void theTestKeyIsValidForItsClientWithTheDefaultPermission() {
-        assertThat(validator.validate(TEST_KEY))
-                .isEqualTo(new ApiKeyValidationResult.Valid("jogo-acoes", Set.of("email:send")));
+        // when
+        ApiKeyValidationResult result = validator.validate(TEST_KEY);
+
+        // then
+        assertThat(result).isEqualTo(new ApiKeyValidationResult.Valid("jogo-acoes", Set.of("email:send")));
     }
 
     @Test
     void theOperationsTestKeyOnlyManagesTheDisposableDomainLists() {
-        assertThat(validator.validate(OPERATIONS_TEST_KEY))
+        // when
+        ApiKeyValidationResult result = validator.validate(OPERATIONS_TEST_KEY);
+
+        // then
+        assertThat(result)
                 .isEqualTo(new ApiKeyValidationResult.Valid("operations", Set.of("disposable-email:admin")));
     }
 
     @Test
     void aWellFormedKeyThatWasNeverIssuedIsNotFound() {
-        assertThat(validator.validate(UNKNOWN_KEY))
-                .isEqualTo(new ApiKeyValidationResult.Invalid(ApiKeyFailureReason.NOT_FOUND));
+        // when
+        ApiKeyValidationResult result = validator.validate(UNKNOWN_KEY);
+
+        // then
+        assertThat(result).isEqualTo(new ApiKeyValidationResult.Invalid(ApiKeyFailureReason.NOT_FOUND));
     }
 }

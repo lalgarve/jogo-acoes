@@ -29,26 +29,39 @@ class SchemaLayoutIT {
 
     @Test
     void tablesLiveInTheModuleSchema() {
-        assertThat(tablesIn(SCHEMA))
+        // when
+        List<String> tables = tablesIn(SCHEMA);
+
+        // then
+        assertThat(tables)
                 .contains(HISTORY_TABLE, "email_template", "client_sender", "email_send", "approved_domain",
                         "disposable_domain_source", "disposable_domain", "batch_job_instance", "batch_job_execution");
     }
 
     @Test
     void nothingIsCreatedInThePublicSchema() {
-        assertThat(tablesIn("public")).isEmpty();
-        assertThat(jdbcTemplate.queryForList(
+        // when
+        List<String> tables = tablesIn("public");
+        List<String> sequences = jdbcTemplate.queryForList(
                 "select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace"
                         + " where n.nspname = 'public' and c.relkind = 'S'",
-                String.class)).isEmpty();
+                String.class);
+
+        // then
+        assertThat(tables).isEmpty();
+        assertThat(sequences).isEmpty();
     }
 
     @Test
     void flywayHistoryUsesTheSchemaNamedTableOnly() {
-        assertThat(jdbcTemplate.queryForList(
+        // when
+        List<String> defaultHistoryTables = jdbcTemplate.queryForList(
                 "select table_schema || '.' || table_name from information_schema.tables"
                         + " where table_name = 'flyway_schema_history'",
-                String.class)).isEmpty();
+                String.class);
+
+        // then
+        assertThat(defaultHistoryTables).isEmpty();
     }
 
     private List<String> tablesIn(String schema) {

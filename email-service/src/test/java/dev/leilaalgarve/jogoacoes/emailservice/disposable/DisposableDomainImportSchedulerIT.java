@@ -14,7 +14,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
  * Spec 05-048: the scheduled import starts every repository, and when one is still being
@@ -49,12 +49,16 @@ class DisposableDomainImportSchedulerIT {
 
     @Test
     void aScheduledRunWhileAnImportIsRunningStartsNothingAndDoesNotFail() throws IOException {
+        // given
         jdbcTemplate.update("DELETE FROM email_service.disposable_domain_source");
         long sourceId = registerSource(heldServerUrl());
-
         scheduler.importEveryRepository();
-        assertThatCode(scheduler::importEveryRepository).doesNotThrowAnyException();
 
+        // when
+        Throwable thrown = catchThrowable(scheduler::importEveryRepository);
+
+        // then
+        assertThat(thrown).doesNotThrowAnyException();
         assertThat(executionsOf(sourceId)).isEqualTo(1);
     }
 
