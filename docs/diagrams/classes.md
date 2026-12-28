@@ -241,10 +241,14 @@ classDiagram
     class EmailServiceGateway {
         -TemplatesApi templates
         -EmailsApi emails
+        -EmailServiceRetry retry
         +sendEmail(String templateName, String recipientEmail, Map templateData) UUID
         +findTemplate(String name) Optional~EmailServiceTemplate~
         +upsertTemplate(EmailServiceTemplate template)
         +preview(String name, Map variables) TemplatePreview
+    }
+    class EmailServiceRetry {
+        ~retrying(Supplier~T~ idempotentCall) T
     }
     class EmailTemplateSynchronizer {
         -EmailServiceGateway gateway
@@ -266,6 +270,7 @@ classDiagram
     EmailTemplateSource ..> TemplateDefinition : devolve
     StubEmailSender ..> SentEmailRecorder : usa
     EmailServiceEmailSender ..> EmailServiceGateway : usa
+    EmailServiceGateway ..> EmailServiceRetry : repete chamadas idempotentes\n(até 3 tentativas)
     EmailServiceEmailSender ..> SentEmailRecorder : usa
     EmailTemplateSynchronizer ..> EmailTemplateSource : lê os templates\nde cada cliente
     EmailTemplateSynchronizer ..> EmailServiceGateway : cadastra na subida,\ncom o layout comum

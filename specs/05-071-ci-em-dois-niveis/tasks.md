@@ -16,7 +16,7 @@ Depende da refatoração (spec 05-069), que deixa os testes separados no build. 
 | T007 | Constitution, "CI e cobertura de testes" e seção do verification loop (resumo + link para o detalhe) | T001 | [P] | — |
 | T008 | Conferir: PR só de documentação não sobe infra; PR que toca um módulo roda só os `*IT` dele; PR para `master` roda tudo. Registrar tempos abaixo | T004–T006 | | — |
 | T010 | Skill do verification loop no repositório de skills (pt + en, com a checagem de pares), chamando o `scripts/verify.sh`; o `jogo-acoes` atualiza a versão fixada do plugin | T003, 05-067 | | — |
-| T009 | Quando a 05-067 publicar o check de given/when/then, ligá-lo no Checkstyle de `master` | 05-067 | | — |
+| T009 | Quando a 05-067 publicar o check de given/when/then, ligá-lo no Checkstyle de `master`, depois de resolver os dois pontos do risco correspondente no `plan.md` (regras de arquitetura e comentário antes do `@Test`) | 05-067 | | — |
 
 ## Registro
 
