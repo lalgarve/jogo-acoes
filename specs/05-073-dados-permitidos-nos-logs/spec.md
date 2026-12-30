@@ -12,7 +12,7 @@ Cada requisito diz de onde veio: **[Leila]** é decisão dela, em 2026-12-28 ou 
 
 Os logs de execução do `app` passam a mostrar só o que foi marcado para aparecer. A classe diz que
 pode ser registrada (`Loggable`), e cada campo que aparece é anotado (`@LogField`), com ordem e
-formato. O que não foi marcado sai só com o nome do tipo.
+formato. O que não foi marcado é omitido.
 
 O e-mail inteiro também sai de dois lugares no banco: as mensagens novas da auditoria e o log do
 servidor PostgreSQL.
@@ -58,10 +58,12 @@ public class LinkRecord implements Loggable {
 | Situação | Hoje | Com esta spec |
 |---|---|---|
 | `LinkRecordRepository.save(link)` | JSON com todos os campos, menos `token` | `save(LinkRecord(id=2, serviceKey=login, email=joao@***))` |
-| `findByToken(token)` | `findByToken([omitted])`, porque o nome está na lista | `findByToken(String)` |
+| `findByToken(token)` | `findByToken([omitted])`, porque o nome está na lista | `findByToken()` |
 | `findById(12)` | `findById(12)` | `findById(12)` (decisão 1) |
-| `createCompetition(pedido)` | JSON do pedido | `createCompetition(CompetitionCreateRequest)` (decisão 2) |
+| `createCompetition(pedido)` | JSON do pedido | `createCompetition()` |
 | Lista de 10 participações | JSON da primeira, seguido de `+[9]` | `Participation(id=39, …)+[9]` |
+| Lista de 5 itens não marcados | JSON do primeiro, seguido de `+[4]` | `+[5]` (decisão 12) |
+| Retorno não marcado | JSON | `<-- … returned`, sem valor (decisão 12) |
 | Exceção | mensagem e pilha inteiras | `threw DataIntegrityViolationException` (decisão 3) |
 
 O método não pode se chamar `toString()`: o Java não aceita `toString()` como método padrão de
@@ -82,7 +84,8 @@ arquitetura, a planejar no `tests.md`.
    interface traz o método padrão `toLogString()`, então a classe não escreve código de log.
 2. **[Leila] Campo.** Só aparece o campo anotado, na ordem e no formato da anotação. Um campo sem
    anotação não aparece, nem o nome dele.
-3. **[proposta] Formatos.** São dois:
+3. **[Leila] Formatos.** A spec começa com dois, e outros podem ser criados quando forem necessários
+   (2026-12-30). Os dois iniciais são **[proposta]**:
    - `PLAIN`, o padrão: o valor como ele é;
    - `EMAIL_WITHOUT_DOMAIN`: tudo antes do último `@`, seguido de `@***`. Um valor sem `@` sai como
      `***`.
@@ -92,24 +95,33 @@ arquitetura, a planejar no `tests.md`.
 
 ### O que aparece para cada valor
 
-4. **[proposta] Objeto `Loggable`:** `Classe(campo=valor, campo=valor)`.
+4. **[proposta] Objeto `Loggable`:** `Classe(campo=valor, campo=valor)`, com o nome da classe na
+   frente (decisão 13).
 5. **[proposta] `Loggable` dentro de outro:** só o primeiro campo dele, em geral o `id`. Ex.:
    `Participation(id=39, competition=Competition(id=13), …)`. Se esse primeiro campo for outro
-   `Loggable`, sai só o tipo (decisão 5).
+   `Loggable`, o campo é omitido (decisão 5).
 6. **[Leila] Listas e mapas** seguem as mesmas regras, item por item, e nunca usam o `toString()`
    da coleção.
 7. **[proposta] Corte das coleções.** Continua a regra da 05-011: o primeiro item, seguido de
-   `+[N]`. Ela passa a valer também para coleções dentro de um objeto (decisão 4).
+   `+[N]`. Ela passa a valer também para coleções dentro de um objeto (decisão 4). Se os
+   itens não podem aparecer, sai só a quantidade: `+[5]` quer dizer cinco itens omitidos. Uma coleção
+   vazia sai como `[]` (decisão 12).
 8. **[proposta] Embalagens.** `Optional` e `ResponseEntity` mostram o conteúdo; um `Optional` vazio
    e um valor ausente saem como `null`. `Page` segue a regra das listas. Hoje uma `Page` não é
    cortada, porque não é uma `Collection`: a busca de jogadores registra a página inteira.
 9. **[proposta] Números, booleanos, enums, datas e horas** soltos mostram o valor (decisão 1).
-10. **[proposta] Qualquer outra coisa** sai só com o nome simples do tipo. Isso inclui `String` e
-    `UUID` soltos, classes geradas pelo OpenAPI e classes de bibliotecas, como `PageRequest`.
+10. **[Leila] O que não foi marcado é omitido**, sem o nome do tipo no lugar, porque o tipo não traz
+    informação (2026-12-30). A regra vale para campos, `String` e `UUID` soltos, classes geradas pelo
+    OpenAPI e classes de bibliotecas, como `PageRequest`:
+    - **argumento:** some da lista, e os demais mantêm a ordem. `findByCompetition_IdAndUser_Id(13, 7)`
+      sai inteiro; `existsByCompetition_IdAndIdNotAndEmailIgnoreCase` sai com `(13, 41)` se o
+      parâmetro `email` não estiver anotado;
+    - **retorno [proposta]:** a linha termina em `returned`, sem valor. Um retorno `null` ou vazio
+      continua aparecendo como `null`: é o que mostra que uma busca não achou nada (decisão 12).
 11. **[proposta] Parâmetro anotado.** Um valor solto pode ser liberado por anotação no parâmetro.
     Ex.: `findByEmail(@LogParam(format = EMAIL_WITHOUT_DOMAIN) String email)`. Entram os parâmetros
     `email` dos repositórios e o de `PlayerDirectoryController.findPlayerByEmail`. Sem isso, a linha
-    seria `findByEmail(String)`.
+    seria `findByEmail()`.
 12. **[proposta] Exceções.** Os aspectos registram só o tipo, sem mensagem nem pilha (decisão 3).
     Hoje a linha sai com um defeito: `threw {}`, com as chaves literais, seguido da mensagem e da
     pilha. O Logback trata a exceção à parte e não preenche o `{}` (conferido com a versão 1.5.34,
@@ -203,9 +215,10 @@ Um `UUID` num campo anotado, como `emailServiceId`, mostra o valor: a anotação
 
 ## Requisitos não-funcionais
 
-- **O log nunca interfere na chamada.** Uma falha ao formatar resulta só no nome do tipo.
-- **O log nunca consulta o banco.** Uma referência preguiçosa do Hibernate ainda não carregada sai
-  só com o tipo. Hoje não há nenhuma: todas as relações usam a carga imediata padrão.
+- **O log nunca interfere na chamada.** Uma falha ao formatar resulta na omissão do
+  valor.
+- **O log nunca consulta o banco.** Uma referência preguiçosa do Hibernate ainda não carregada é
+  omitida. Hoje não há nenhuma: todas as relações usam a carga imediata padrão.
 - **Ciclos não travam.** Hoje nenhuma entidade aponta de volta para outra. Com o requisito 5, um
   ciclo futuro também não causa problema.
 - **Uma linha por registro.** Quebras de linha e outros caracteres de controle nos textos são
@@ -288,9 +301,9 @@ O caderno do `email-service` não muda: aquele serviço não tem esses aspectos.
 
 | # | Pergunta | Recomendação |
 |---|---|---|
-| 1 | O que fazer com valores soltos? | Mostrar números, booleanos, enums, datas e horas; dos demais, só o tipo. Sem isso, `findById(12)` viraria `findById(Long)`, e o log perderia quase toda a utilidade. O token de hoje é `String`, então fica escondido. O risco é um código secreto numérico no futuro |
-| 2 | O que mostrar das classes geradas pelo OpenAPI? | Só o tipo. O gerador aceita `x-implements` e `x-field-extra-annotation`, mas isso poria nomes de classes Java no contrato público |
-| 3 | O que mostrar das exceções nos aspectos? | Só o tipo. A mensagem do banco traz o e-mail. O custo é perder a mensagem e a pilha no DEBUG; as exceções não tratadas ainda saem na linha ERROR do Spring |
+| 1 | O que fazer com valores soltos? | Mostrar números, booleanos, enums, datas e horas. Os demais são omitidos (Leila, 2026-12-30). Se os números também fossem, `findById(12)` viraria `findById()`, e não daria para saber qual registro foi lido. O token de hoje é `String`, então fica escondido. O risco é um código secreto numérico no futuro |
+| ~~2~~ | ~~O que mostrar das classes geradas pelo OpenAPI?~~ | **Resolvida (Leila, 2026-12-30):** nada, como tudo que não foi marcado. A alternativa era anotá-las: o gerador aceita `x-implements` e `x-field-extra-annotation`, mas isso poria nomes de classes Java no contrato público |
+| 3 | O que mostrar das exceções nos aspectos? | Só o tipo: aqui ele é a informação, porque diz qual foi o erro. A mensagem do banco traz o e-mail. O custo é perder a mensagem e a pilha no DEBUG; as exceções não tratadas ainda saem na linha ERROR do Spring |
 | 4 | Manter o corte `+[N]`, também dentro dos objetos? | Sim. Sem ele, um convite com muitos jogadores enche o log |
 | 5 | Quanto mostrar de um objeto dentro de outro? | Só o primeiro campo dele. Hoje uma participação traz junto a competição e o criador dela, inteiros |
 | 6 | A lista de classes e campos marcados está certa? O nome do jogador aparece? | A tabela acima, sem o nome do jogador: o `id` e o e-mail sem domínio bastam para identificá-lo |
@@ -299,3 +312,5 @@ O caderno do `email-service` não muda: aquele serviço não tem esses aspectos.
 | 9 | Criar os testes de arquitetura e o `toString()` dos `record`s (requisitos 14 e 18)? | Sim. Sem eles, as regras dependem só da revisão |
 | 10 | Os textos novos da auditoria estão bons? | Sim, os da tabela do requisito 15. A troca do e-mail de um convidado não gera registro de auditoria: a participação mostra só o e-mail atual, e o anterior fica apenas no `link_record` dos links já emitidos. Se nenhum link tiver sido emitido, o anterior se perde; hoje ele aparece na mensagem de criação, se o convidado entrou junto com a competição |
 | 11 | Usar `terse` nos dois bancos? | Sim. O do `email-service` também guarda destinatários. O custo é perder no log do servidor as linhas `DETAIL`, `HINT` e `CONTEXT` de todos os erros, não só as que têm e-mail |
+| 12 | Como mostrar um retorno ou uma lista que não pode aparecer? | O retorno termina em `returned`, sem valor, e a lista mostra só a quantidade, como `+[5]`. A quantidade não expõe dado e diz se a busca trouxe resultado |
+| 13 | Manter o nome da classe antes dos campos, como em `LinkRecord(id=2)`? | Sim. Dentro de outro objeto e nas listas, ele diz a que o `id` se refere |
