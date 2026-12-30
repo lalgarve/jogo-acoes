@@ -14,6 +14,9 @@ Os logs de execução do `app` passam a mostrar só o que foi marcado para apare
 pode ser registrada (`Loggable`), e cada campo que aparece é anotado (`@LogField`), com ordem e
 formato. O que não foi marcado sai só com o nome do tipo.
 
+O e-mail inteiro também sai de dois lugares no banco: as mensagens novas da auditoria e o log do
+servidor PostgreSQL.
+
 ## Motivação
 
 Os aspectos da spec [05-011](../05-011-logging-aspectos/spec.md) registram tudo o que entra e sai
@@ -129,13 +132,49 @@ arquitetura, a planejar no `tests.md`.
     `toLogString()`: `LinkCreationResult`, `LinkPayload`, `CompetitionEmail` e `LoginLinkEmail`. Os
     aspectos não os registram hoje; a proteção é para um log escrito à mão.
 
+### Banco
+
+A Leila decidiu incluir a auditoria e o servidor PostgreSQL nesta spec (2026-12-30). A forma de
+fazer, nos requisitos 15 e 17, é proposta.
+
+15. **[proposta] Auditoria sem o e-mail inteiro** (decisão 10). Seis mensagens de `Log.message`
+    mudam:
+
+    | Onde | Hoje | Proposta |
+    |---|---|---|
+    | `CompetitionService.create` | `Participation for <e-mail> created with status EMAIL_NOT_SENT` | `Participation created with status EMAIL_NOT_SENT` |
+    | `CompetitionService.decideInviteEmailTiming` | `Invite login link issued to <e-mail>` | `Invite login link issued` |
+    | `PlayerManagementService`, envio de convite | `Invite login link issued to <e-mail>` | `Invite login link issued` |
+    | `PlayerManagementService.removePlayer` | `Participation for <e-mail> removed from competition` | `Participation for joao@*** removed from competition` |
+    | `EntryRequestService`, pedido de entrada | `Entry request login link issued to <e-mail>` | `Entry request login link issued` |
+    | `LoginLinkRequestService` | `Login link issued to <e-mail>` | `Login link issued` |
+
+    O `related_object_id` já aponta para o `link_record` ou a `participation`, que guardam o e-mail.
+    A remoção é diferente: a participação é apagada, e a mensagem mantém a parte antes do `@`.
+16. **[Leila] Registros antigos** não recebem tratamento, nem migration de dados (2026-12-30). O
+    sistema não está em produção, e todos os e-mails usados até aqui são inventados, de teste.
+17. **[proposta] Servidor PostgreSQL** com `log_error_verbosity=terse`, nos bancos do `app` e do
+    `email-service` (decisão 11). A linha `DETAIL` deixa de ser escrita. Onde configurar em cada
+    ambiente fica para o `plan.md`.
+
+    Testado em 2026-12-30 num PostgreSQL 16.16 descartável, fora do projeto, com um e-mail repetido:
+
+    | Onde | Padrão | `terse` |
+    |---|---|---|
+    | Log do servidor, e-mail como parâmetro da consulta | aparece em `DETAIL` | não aparece |
+    | Log do servidor, e-mail escrito no próprio SQL | aparece em `DETAIL` e `STATEMENT` | aparece em `STATEMENT` |
+    | Erro que o cliente recebe | aparece | **aparece** |
+
+    Por isso, a configuração não resolve a linha ERROR do Spring, que usa o erro recebido pelo
+    cliente.
+
 ### Proteções
 
-15. **[proposta] Testes de arquitetura** recusam:
+18. **[proposta] Testes de arquitetura** recusam:
     - uma classe que sobrescreve `toLogString()`;
     - um `record` `Loggable` cujo `toString()` não chama `toLogString()`;
     - dois campos da mesma classe com a mesma ordem.
-16. **[proposta] O que sai do código.** A lista de nomes, a expressão regular e a conversão para
+19. **[proposta] O que sai do código.** A lista de nomes, a expressão regular e a conversão para
     JSON deixam o `LogFormatter`. Também sai o recurso ao `toString()` quando a conversão falha: ele
     mostraria o que não foi marcado.
 
@@ -154,7 +193,7 @@ requisito 14 completam a lista (decisão 6).
 | `LinkRecord` | `id`, `serviceKey`, `userId`, `email` (sem domínio), `emailSentAt`, `expiresAt`, `usedAt`, `invalidatedAt` | `token`, `extraJson` |
 | `LoginSession` | `id`, `userId`, `linkRecord`, `createdAt`, `endedAt` | `httpSessionId`, `deviceId` (pode ser o `User-Agent` inteiro) |
 | `SentEmail` | `id`, `template`, `email` (sem domínio), `user`, `sentAt`, `emailServiceId` | `link` |
-| `Log` | `id`, `logType`, `relatedObjectId`, `user`, `createdAt` | `message` (seis das mensagens trazem o e-mail na frase) |
+| `Log` | `id`, `logType`, `relatedObjectId`, `user`, `createdAt` | `message` (texto livre: uma mensagem futura poderia trazer um dado que ninguém marcou) |
 | `PlayerSummaryView` | `userId`, `email` (sem domínio), `ownedCount`, `publicCount`, `privateCount` | `name` |
 | `LinkCreationResult` | `id` | `token`, `url` |
 | `LinkPayload` | `userId`, `email` (sem domínio) | `extra` |
@@ -178,7 +217,9 @@ Um `UUID` num campo anotado, como `emailServiceId`, mostra o valor: a anotação
   módulo que não depende de nenhum outro. O nome dele fica para o `plan.md`.
 - **Níveis iguais aos de hoje.** Os aspectos registram em DEBUG, que fica desligado em staging e
   produção.
-- **Fase vermelha.** O conteúdo do log muda, então os testes vêm antes do código.
+- **A auditoria continua imutável.** A aplicação segue sem permissão para alterar ou apagar
+  registros da tabela `log`.
+- **Fase vermelha.** O conteúdo do log e da auditoria muda, então os testes vêm antes do código.
 
 ## O que esta spec não garante
 
@@ -209,7 +250,7 @@ Problemas da Issue #245:
 | 3. Texto que não é e-mail é escondido | Resolvido, pelo mesmo motivo |
 | 4. Texto muito longo estoura a pilha | Resolvido, pelo mesmo motivo |
 | 5. Mensagens fora do DEBUG | Resolvido se a decisão 7 for aprovada |
-| 6. Mensagens de auditoria com e-mail | Resolvido no log: `Log.message` não é marcado. **Continua** o e-mail gravado inteiro no banco |
+| 6. Mensagens de auditoria com e-mail | Resolvido no log e nos registros novos do banco, se a decisão 10 for aprovada |
 
 ## Impacto no caderno de testes
 
@@ -229,6 +270,7 @@ visualizador de e-mails. O que muda é a comparação dos trechos de log:
 
   A resposta HTTP e o banco continuam comprovando cada passo.
 - **As linhas de `LogRepository.save`** perdem a mensagem e mantêm `logType` e `relatedObjectId`.
+- **A auditoria no banco** não afeta o caderno: nenhuma consulta dele lê a tabela `log`.
 
 O caderno do `email-service` não muda: aquele serviço não tem esses aspectos.
 
@@ -236,9 +278,9 @@ O caderno do `email-service` não muda: aquele serviço não tem esses aspectos.
 
 - **Logs do próprio Spring e do Hibernate**, como a linha ERROR de uma exceção não tratada. A Issue
   #245 sugere `logServerErrorDetail=false` na conexão com o PostgreSQL, ainda não testado.
-- **Log do servidor PostgreSQL**, que pode trazer os valores de uma chave repetida. Não foi testado.
-- **O que a auditoria grava no banco** (`Log.message`).
-- **`email-service` e `email-lambda`.** Não têm esses aspectos e são serviços sem código Java em
+- **O e-mail nas outras tabelas** (`app_user`, `participation`, `link_record`, `sent_email`): é dado
+  do sistema, não log.
+- **O código do `email-service` e da `email-lambda`.** Não têm esses aspectos e são serviços sem código Java em
   comum com o `app`.
 - **A skill `sensitive-data`** do repositório `dev-process`. Só depois desta solução aprovada.
 
@@ -254,4 +296,6 @@ O caderno do `email-service` não muda: aquele serviço não tem esses aspectos.
 | 6 | A lista de classes e campos marcados está certa? O nome do jogador aparece? | A tabela acima, sem o nome do jogador: o `id` e o e-mail sem domínio bastam para identificá-lo |
 | 7 | Corrigir também as linhas WARN, INFO e ERROR com e-mail? | Sim, como no requisito 13. No domínio recusado, a linha deixa de dizer qual jogador ficou sem convite; ele continua com `EMAIL_NOT_SENT` ou com o status anterior no banco |
 | 8 | Os nomes estão bons? | `Loggable`, `toLogString()`, `@LogField`, `@LogParam` e `LogFormat` (`PLAIN`, `EMAIL_WITHOUT_DOMAIN`) |
-| 9 | Criar os testes de arquitetura e o `toString()` dos `record`s (requisitos 14 e 15)? | Sim. Sem eles, as regras dependem só da revisão |
+| 9 | Criar os testes de arquitetura e o `toString()` dos `record`s (requisitos 14 e 18)? | Sim. Sem eles, as regras dependem só da revisão |
+| 10 | Os textos novos da auditoria estão bons? | Sim, os da tabela do requisito 15. A troca do e-mail de um convidado não gera registro de auditoria: a participação mostra só o e-mail atual, e o anterior fica apenas no `link_record` dos links já emitidos. Se nenhum link tiver sido emitido, o anterior se perde; hoje ele aparece na mensagem de criação, se o convidado entrou junto com a competição |
+| 11 | Usar `terse` nos dois bancos? | Sim. O do `email-service` também guarda destinatários. O custo é perder no log do servidor as linhas `DETAIL`, `HINT` e `CONTEXT` de todos os erros, não só as que têm e-mail |
